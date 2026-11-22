@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import PageCentree from '@/components/PageCentree'
+import PageCentree from '@/components/commun/PageCentree'
 
 export default function Connexion() {
   useEffect(() => {

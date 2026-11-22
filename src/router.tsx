@@ -3,13 +3,14 @@ import { createBrowserRouter, Navigate } from 'react-router'
 import AppLayout from '@/layouts/AppLayout'
 import type { InfosRoute } from '@/layouts/navigation'
 import Bienvenue from '@/pages/Bienvenue'
-import Calendrier from '@/pages/Calendrier'
+import Aide from '@/pages/Aide'
 import Connexion from '@/pages/Connexion'
 import FicheProspect from '@/pages/FicheProspect'
 import Opportunites from '@/pages/Opportunites'
 import PageIntrouvable from '@/pages/PageIntrouvable'
 import Parametres from '@/pages/Parametres'
 import Prospects from '@/pages/Prospects'
+import RendezVous from '@/pages/RendezVous'
 import TableauDeBord from '@/pages/TableauDeBord'
 
 const infos = (i: InfosRoute) => i
@@ -29,8 +30,9 @@ export const router = createBrowserRouter([
         element: <FicheProspect />,
         handle: infos({ titre: 'Fiche prospect', parent: { libelle: 'Prospects', chemin: '/prospects' } }),
       },
-      { path: '/calendrier', element: <Calendrier />, handle: infos({ titre: 'Calendrier' }) },
+      { path: '/rendez-vous', element: <RendezVous />, handle: infos({ titre: 'Rendez-vous' }) },
       { path: '/parametres', element: <Parametres />, handle: infos({ titre: 'Paramètres' }) },
+      { path: '/aide', element: <Aide />, handle: infos({ titre: 'Aide' }) },
     ],
   },
   { path: '*', element: <PageIntrouvable /> },

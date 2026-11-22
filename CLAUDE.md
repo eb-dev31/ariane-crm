@@ -39,8 +39,12 @@ Personas : **Laure** (principale — product designer, prospecte en panique, oub
 
 ```
 src/
-  components/ui/      composants shadcn (générés par la CLI)
-  components/         composants Ariane (CarteOpportunite, LigneAction, BadgeCible…)
+  components/ui/               composants shadcn (générés par la CLI, ne pas déplacer)
+  components/layout/           barre latérale, barre du haut, menu profil, navigation mobile
+  components/commun/           composants partagés entre écrans (Logo, EnTetePage, BadgeCible…)
+  components/opportunites/     composants du kanban (CarteOpportunite…)
+  components/fiche-prospect/   composants de la fiche prospect
+  components/tableau-de-bord/  composants du tableau de bord (LigneAction…)
   pages/              un fichier par écran
   layouts/            AppLayout (barre latérale + en-tête)
   lib/supabase.ts     client Supabase
@@ -54,6 +58,10 @@ supabase/
 docs/prd.md
 maquettes/
 ```
+
+Règles d'organisation :
+- `src/components/` est rangé **par groupe, un dossier par groupe** (layout, commun, opportunites, fiche-prospect, tableau-de-bord). Un composant utilisé par un seul écran va dans le dossier de cet écran ; dès qu'il sert à deux écrans, il passe dans `commun/`.
+- **Pas de SCSS** (incompatible avec Tailwind v4). Le style passe par les classes Tailwind et les variables du thème. Si un groupe a besoin de CSS sur mesure, crée un fichier `.css` dans son dossier (ex. `components/opportunites/opportunites.css`), importé dans `src/index.css`.
 
 Routes (en français) : `/connexion`, `/bienvenue` (parcours de démarrage), `/tableau-de-bord`, `/opportunites`, `/prospects`, `/prospects/:id`, `/rendez-vous`, `/parametres`, `/aide`.
 
@@ -187,7 +195,7 @@ Responsive : utilisable dès la plus petite largeur de téléphone courante.
 
 Toutes les tables ont `id uuid`, `user_id uuid references auth.users`, `created_at`, `updated_at`, et **une RLS dès leur création** : un utilisateur ne lit et n'écrit que les lignes où `user_id = auth.uid()`. Supprimer une entreprise supprime en cascade ses contacts, opportunités, échanges, actions, notes et documents.
 
-- `reglages` : offre, rythme (quotidien / hebdo), jours (liste), delai_relance (7 par défaut), objectif_mois, parcours_termine, prenom_affiche.
+- `reglages` : offre, rythme (quotidien / hebdo), jours (liste), delai_relance (7 par défaut), objectif_mois, parcours_termine, prenom_affiche (« Bonjour Elise »), nom_affiche (profil : « Elise B »).
 - `criteres` : critere (type_cible, secteur, zone, effectif, site…), valeur, importance (1 à 3).
 - `entreprises` : nom, siret, adresse, ville, secteur_code, secteur_libelle, effectif, type_cible (tpe_pme, porteur_projet, agence), site_web, site_statut (renseigne, pas_de_site, a_verifier), auto_completee (booléen), notes.
 - `contacts` : entreprise_id, prenom, nom, fonction, email, telephone, linkedin, est_principal.

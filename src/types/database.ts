@@ -69,7 +69,8 @@ export interface Reglages extends LigneBase {
   delai_relance: number // 7 par défaut
   objectif_mois: number | null
   parcours_termine: boolean
-  prenom_affiche: string | null
+  prenom_affiche: string | null // « Bonjour Elise »
+  nom_affiche: string | null // profil : « Elise B »
 }
 
 export interface Critere extends LigneBase {

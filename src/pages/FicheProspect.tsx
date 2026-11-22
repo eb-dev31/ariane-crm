@@ -1,5 +1,5 @@
-import EcranAVenir from '@/components/EcranAVenir'
-import EnTetePage from '@/components/EnTetePage'
+import EcranAVenir from '@/components/commun/EcranAVenir'
+import EnTetePage from '@/components/commun/EnTetePage'
 
 export default function FicheProspect() {
   return (

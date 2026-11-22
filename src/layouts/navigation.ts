@@ -13,12 +13,12 @@ export interface EntreeNavigation {
   icone: Icon
 }
 
-/** Entrées de la barre latérale (ordinateur) et de la barre du bas (téléphone) */
+/** Entrées principales de la barre latérale (ordinateur) et de la barre du bas (téléphone). « Aide » est à part, en bas de la barre latérale. */
 export const NAVIGATION: EntreeNavigation[] = [
   { libelle: 'Tableau de bord', chemin: '/tableau-de-bord', icone: SquaresFourIcon },
   { libelle: 'Opportunités', chemin: '/opportunites', icone: KanbanIcon },
   { libelle: 'Prospects', chemin: '/prospects', icone: UsersThreeIcon },
-  { libelle: 'Calendrier', chemin: '/calendrier', icone: CalendarBlankIcon },
+  { libelle: 'Rendez-vous', chemin: '/rendez-vous', icone: CalendarBlankIcon },
   { libelle: 'Paramètres', chemin: '/parametres', icone: GearSixIcon },
 ]
 

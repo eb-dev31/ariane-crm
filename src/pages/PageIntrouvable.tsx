@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import PageCentree from '@/components/PageCentree'
+import PageCentree from '@/components/commun/PageCentree'
 import { Button } from '@/components/ui/button'
 
 export default function PageIntrouvable() {

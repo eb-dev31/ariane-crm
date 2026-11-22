@@ -52,7 +52,8 @@ export const reglages: Reglages = {
   delai_relance: 7,
   objectif_mois: 15,
   parcours_termine: true,
-  prenom_affiche: 'Camille',
+  prenom_affiche: 'Elise',
+  nom_affiche: 'Elise B',
 }
 
 export const criteres: Critere[] = [
@@ -249,6 +250,9 @@ export const echanges: Echange[] = [
   { ...base('echange', 6), ...echangeVide, opportunite_id: O.atelierNord, contact_id: C.sophie, type: 'email', sens: 'envoye', date: '2026-11-10T14:00:00+01:00', resume: 'Premier message de présentation avec deux exemples de sites d’artisans.' },
   { ...base('echange', 7), ...echangeVide, opportunite_id: O.projetElan, contact_id: C.thomas, type: 'visio', date: '2026-11-17T10:00:00+01:00', duree_min: 30, resume: 'Visio de découverte : ouverture prévue en avril, budget à préciser.' },
   { ...base('echange', 8), ...echangeVide, opportunite_id: O.studioForma, contact_id: C.lea, type: 'email', sens: 'recu', date: '2026-11-18T09:30:00+01:00', resume: 'Devis accepté, démarrage le 1er décembre.' },
+  { ...base('echange', 9), ...echangeVide, opportunite_id: O.studioAlto, contact_id: C.marc, type: 'rencontre', date: '2026-11-19T17:00:00+01:00', resume: 'Rencontré au salon des indépendants : l’agence cherche un renfort pour des refontes.' },
+  { ...base('echange', 10), ...echangeVide, opportunite_id: O.projetElan, contact_id: C.thomas, type: 'note', date: '2026-11-21T09:15:00+01:00', resume: 'Thomas hésite entre deux noms pour le salon de thé : attendre avant de parler identité.' },
+  { ...base('echange', 11), ...echangeVide, opportunite_id: O.atelierNord, contact_id: C.sophie, type: 'appel', date: '2026-11-22T10:00:00+01:00', duree_min: 5, resume: 'Message laissé sur le répondeur, rappeler en début de semaine.' },
 ]
 
 /* ---------- Actions ---------- */
