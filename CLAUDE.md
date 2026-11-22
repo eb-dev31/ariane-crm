@@ -1,0 +1,256 @@
+# Ariane — CRM de prospection pour freelances
+
+_Le projet s'appelait « Aria » : les maquettes portent encore cet ancien nom. Dans l'interface et le code, utilise toujours « Ariane »._
+
+Projet fil rouge de ma formation (product builder / vibe coding, MVP en 6 semaines). Objectif : un CRM que j'utilise vraiment pour ma prospection freelance, montrable en portfolio et au jury de certification. Pas de projet de commercialisation pour l'instant.
+
+Cibles de prospection : TPE/PME, porteurs de projet, agences web (sous-traitance).
+
+**Documents de référence** (à lire avant de coder une fonctionnalité) :
+- `docs/prd.md` : le PRD complet (fonctionnalités, règles, parcours, critères d'acceptation, hors périmètre).
+- `maquettes/` : wireframes en gris des 3 écrans principaux.
+- `globals.css` : le thème (design system), à copier dans `src/index.css`.
+
+## Le problème et la promesse
+
+Les freelances du web et du design prospectent par à-coups : quand le planning se vide, puis plus du tout dès qu'une mission arrive. Infos éparpillées (Gmail, tableur, carnet), saisie fastidieuse, page blanche, relances oubliées. Les CRM existants (HubSpot, Folk, Pipedrive) sont pensés pour des équipes commerciales et sont abandonnés.
+
+Ariane est un CRM léger qui se tient à jour presque tout seul et dit, au rythme choisi, **qui contacter, quoi écrire et quand relancer**, en quelques minutes par séance. L'utilisateur garde toujours la main : rien n'est enregistré sans validation, rien n'est envoyé à sa place.
+
+Personas : **Laure** (principale — product designer, prospecte en panique, oublie ses relances), **Nathalie** (rencontre ses clients sur le terrain, n'a pas le temps de tout recopier), **Sofiane** (débutant sans réseau, ne sait ni qui contacter ni quoi écrire). Anti-persona : Thomas, à l'aise en vente. On conçoit d'abord pour Laure.
+
+**Objectif SMART** : retrouver ses actions du jour (premier contact, relance, réponse, envoi promis) avec le contexte du dernier échange et un brouillon prêt, et en traiter 3 en moins de 20 minutes, sans en oublier aucune.
+
+## Stack
+
+| Brique | Outil |
+| --- | --- |
+| Front | Vite + React + TypeScript, React Router |
+| UI | Tailwind CSS v4 + shadcn/ui (composants installés avec la CLI shadcn, jamais réécrits à la main), icônes **Phosphor** (`@phosphor-icons/react`, voir « Icônes ») |
+| Base de données, connexion, back-end | Supabase, **région Paris (eu-west-3)** : Postgres, Auth (email + mot de passe), RLS, Storage (documents), Edge Functions (appels à l'IA) |
+| Schéma de base | Fichiers SQL versionnés dans `supabase/migrations/` (Supabase CLI), jamais de modification « à la main » non tracée |
+| Données entreprises | API Recherche d'entreprises de l'État (recherche par nom + ville ou SIRET, sans clé) |
+| IA | API d'un fournisseur d'IA, appelée **uniquement depuis une Edge Function** |
+| Automatisation | Claude Cowork, qui écrit dans la table `actions` (hors de l'app : l'app affiche seulement ce qui s'y trouve) |
+| Code source | GitHub |
+| Mise en ligne | Vercel, déploiement automatique depuis GitHub, HTTPS |
+
+### Organisation du code
+
+```
+src/
+  components/ui/      composants shadcn (générés par la CLI)
+  components/         composants Ariane (CarteOpportunite, LigneAction, BadgeCible…)
+  pages/              un fichier par écran
+  layouts/            AppLayout (barre latérale + en-tête)
+  lib/supabase.ts     client Supabase
+  lib/                fonctions utilitaires (formatage €, dates en français, calcul du score)
+  hooks/              accès aux données (useOpportunites, useActions…)
+  data/               données fictives (phase 1 uniquement)
+  types/              types TypeScript des tables
+supabase/
+  migrations/         schéma SQL + RLS
+  functions/          Edge Functions (IA)
+docs/prd.md
+maquettes/
+```
+
+Routes (en français) : `/connexion`, `/bienvenue` (parcours de démarrage), `/tableau-de-bord`, `/opportunites`, `/prospects`, `/prospects/:id`, `/rendez-vous`, `/parametres`, `/aide`.
+
+### Variables d'environnement
+
+- Dans `.env.local` (jamais commité, vérifier `.gitignore`) : `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (clé publique, protégée par la RLS).
+- La clé `service_role` et la clé de l'API d'IA ne vont **jamais** dans le front ni dans une variable `VITE_` : uniquement dans les secrets des Edge Functions.
+
+## Design system
+
+- Le thème est dans `src/index.css` (copié depuis `globals.css`). C'est la seule source des couleurs : n'utilise jamais de couleur en dur dans les composants, uniquement les variables du thème (`bg-primary`, `text-muted-foreground`, `bg-ia`, `text-success`, `bg-tag-bleu`…).
+- Polices : Plus Jakarta Sans (titres et texte), chargée depuis Google Fonts.
+- Style : SaaS sobre, fond de page `background`, cartes blanches avec bordure fine et ombre légère.
+- Mode sombre : les variables `.dark` existent ; pas prioritaire, mais ne rien coder qui l'empêche.
+
+### Règles de couleur (importantes)
+
+- **Lime (`primary`)** : uniquement en fond, avec du texte `primary-foreground` (#1e2124) dessus. Jamais en texte ni en icône sur fond clair, jamais en trait fin.
+- **Un seul bouton `primary` (lime) par écran** : l'action principale. Les autres boutons sont `outline`, `secondary` ou `ghost`.
+- Petits contrôles (case à cocher, interrupteur, radio, curseur, barre de progression) : utiliser `foreground` (gris foncé), pas `primary`.
+- Texte ou icône "accent" sur fond clair : `text-accent-text` (olive).
+- **Violet (`ia`)** : réservé aux fonctionnalités IA (auto-complétion, score, ajout en une phrase, préparation de message). Ex. : badge « Auto-complété », icône `Sparkle`.
+- **États** : `success` (signé, objectif atteint, hausse), `warning` (relance proche), `destructive` (en retard). Ne jamais utiliser ces couleurs pour décorer.
+- **Tags de catégorie** : TPE/PME = `tag-bleu`, Porteur de projet = `tag-rose`, Agence = `tag-lime` (fond + texte `-text` assorti).
+- Graphiques : variables `chart-1` à `chart-5`.
+
+### Icônes
+
+- **Uniquement Phosphor Icons** (`@phosphor-icons/react`), aucune autre bibliothèque visible dans l'interface.
+- Les composants shadcn importent lucide-react par défaut : si la CLI shadcn propose Phosphor comme bibliothèque d'icônes (`iconLibrary` dans `components.json`), l'utiliser ; sinon, après chaque installation de composant, remplacer ses imports lucide par l'équivalent Phosphor (ex. `ChevronDown` → `CaretDown`, `X` → `X`, `Check` → `Check`). Vérifie lequel des deux cas s'applique avant de commencer, et dis-le-moi.
+- Réglages par défaut via `IconContext.Provider` : taille 20 px, graisse `regular`. Graisse `fill` pour l'entrée de menu active. Icône IA : `Sparkle`.
+- Icône décorative à côté d'un texte : `aria-hidden="true"`. Icône seule dans un bouton : `aria-label` sur le bouton.
+
+## Accessibilité (dès maintenant, pas après)
+
+- HTML sémantique d'abord (`button`, `nav`, `main`, `h1`-`h3`, listes). ARIA seulement quand le HTML natif ne suffit pas.
+- Boutons icônes : toujours un `aria-label` (ex. « Copier l'email », « Plus d'actions »).
+- Focus visible sur tout élément interactif (le thème gère le contour violet, ne pas le supprimer).
+- Aucune information portée par la couleur seule : toujours un texte ou une icône en plus (score en chiffres, « ↑ +4 % », « En retard » avec icône).
+- Contraste AA minimum ; textes de 12 px minimum ; zones cliquables de 40 px de haut minimum.
+- Le glisser-déposer du kanban a toujours une alternative : menu « ⋯ › Déplacer vers… ».
+- Pas de défilement à l'intérieur d'une carte : on tronque et on propose « Voir tout ».
+- Chargements IA : indicateur visible + `aria-live="polite"` pour annoncer le résultat.
+
+## Vocabulaire de l'interface
+
+Français courant, vouvoiement de l'utilisateur dans l'interface. Jamais : « deal », « pipeline », « Score IA », XP, niveaux, « stratégique », « consigner », phrases de remplissage. On dit : opportunités, montant en jeu, montant estimé, score, à savoir, email, échange, prochaine action.
+
+Pas de culpabilisation : une semaine manquée affiche un message neutre et encourageant, jamais de rouge ni d'alerte.
+
+## Fonctionnalités du MVP (détail complet dans `docs/prd.md`)
+
+### F1 — Ajouter un prospect en une phrase et garder la mémoire des échanges (Must)
+- Un champ unique (tapé ou dicté avec le clavier du téléphone) : « Rencontré Julie, gérante de la boulangerie X à Montauban, veut un site pour le printemps, rappeler mi-décembre ».
+- Une Edge Function envoie la phrase à l'IA, qui renvoie un JSON : contact (prénom, nom, fonction), entreprise, ville, note de contexte, date de prochaine action, statut du site. **Champ absent = champ vide : l'IA n'invente rien.**
+- L'app interroge ensuite l'API Recherche d'entreprises : plusieurs résultats → on en propose 3 avec leur ville ; aucun → entreprise enregistrée sans SIRET. Badge « Auto-complété » (violet) + « Source : INSEE (base Sirene) ».
+- Fiche pré-remplie à valider : **rien n'est enregistré avant le clic sur « Valider »**.
+- Sans date dans la phrase : prochaine action proposée selon le rythme de l'utilisateur.
+- Même principe pour ajouter un échange sur la fiche (rencontre, RDV sur place, appel, visio, email, note) : l'IA en tire type, date, contact et résumé, à valider.
+- Plusieurs contacts par entreprise ; chaque échange est rattaché à un contact précis.
+- Objectif : fiche proposée en moins de 30 secondes, validation comprise.
+
+### F2 — Parcours de démarrage guidé (Must)
+- À la première connexion (tant que `parcours_termine = false`), 4 étapes, une par écran, barre de progression :
+  1. Son offre en une phrase (**obligatoire**, l'IA s'en sert), avec 3 exemples cliquables.
+  2. Son client idéal : 3 à 5 critères (type de client, secteur, zone, besoin repéré comme « pas de site / site ancien »), chacun avec une importance de 1 à 3.
+  3. Son rythme : chaque jour, ou 1 à 2 fois par semaine avec les jours choisis.
+  4. Ses premiers prospects (ouvre F1).
+- Étapes 2 à 4 : bouton « Plus tard ». Jamais un champ vide sans exemple ni choix.
+- Tout se retrouve et se modifie dans `/parametres`. Modifier les critères recalcule le score de tous les prospects.
+
+### F3 — Opportunités (kanban) et score (Must)
+- Kanban à 6 colonnes : À contacter, Contacté, En discussion, Proposition envoyée, Signé, Pas pour cette fois (ces libellés remplacent « RDV planifié » et « Perdu » des maquettes).
+- Cartes triées par score décroissant dans chaque colonne. Glisser-déposer + menu « ⋯ › Déplacer vers… ». Sur téléphone : liste par étape avec menu « Changer d'étape ».
+- **Score calculé par règles, pas par l'IA** : chaque critère du client idéal rempli rapporte des points selon son importance, ramené sur 100. Toujours affiché avec sa raison en quelques mots (« TPE · secteur visé · site absent ») et en chiffres. Recalculé quand la fiche ou les critères changent.
+- Seul l'utilisateur change l'étape. Passage en Signé ou Pas pour cette fois : confirmation ; retour en arrière toujours possible.
+- Premier passage en Signé : célébration (une seule fois par opportunité, champ `celebree`). Respecter `prefers-reduced-motion`.
+- Signé / Pas pour cette fois : plus aucune action générée. Cartes Signé : date de signature, sans score. Cartes Pas pour cette fois : motif + « À recontacter le… ».
+- Site web : saisi par l'utilisateur ou repéré dans sa phrase ; sinon « à vérifier ». L'outil ne devine pas.
+- Seuls l'étape et le contact sont obligatoires.
+
+### F4 — Messages et actions préparés par l'IA (Must)
+- Sur la fiche : « Préparer un message » → l'IA propose un angle d'approche en une phrase + un message court, adapté à l'offre, au secteur, à la fonction du contact et à l'historique.
+- Réécriture illimitée : Plus court, Plus chaleureux, Plus formel, Tutoyer / Vouvoyer, et un champ « Ajouter une info ». Une info ajoutée → proposer de l'enregistrer dans « À savoir ».
+- Boutons « Copier » et « Marquer comme envoyé » (crée un échange de type email). **Aucun envoi automatique.**
+- L'IA s'appuie uniquement sur la fiche, l'historique, l'offre de l'utilisateur et le site du prospect s'il est renseigné. Pas de formule commerciale, aucun fait inventé.
+- Actions préparées automatiquement (Claude Cowork) aux jours du rythme : 3 à 5 max par séance, classées par date puis score. Relance proposée après un délai sans réponse (7 jours par défaut, réglable). L'utilisateur peut en ajouter autant qu'il veut.
+- Une action est marquée faite (elle rejoint l'historique) ou reportée.
+- Plan B si Cowork ne peut pas lire Gmail : l'historique repose sur les échanges saisis ; les résumés de mails passent après le MVP. En phase de dev, créer des actions à la main ou via un script de données de test.
+
+### F5 — Tableau de bord (Must)
+- Premier écran après connexion. Ajout d'un prospect en une phrase sans en sortir.
+- Actions du jour avec contexte et brouillon, traitées directement depuis l'écran (Faite / Reporter / Ouvrir la fiche).
+- Pistes en attente : prospects Contacté → Proposition envoyée sans échange depuis le délai réglé, + actions reportées.
+- Progression : actions faites / prévues (ajouts manuels compris), remise à zéro chaque lundi ; se met à jour sans recharger la page.
+- Sans action prévue : proposer d'ajouter un prospect plutôt qu'une page vide.
+- Mise à jour à l'ouverture et à chaque action, pas de temps réel.
+
+### Hors périmètre V1 (ne pas coder, même si c'est tentant)
+Envoi automatique, changement d'étape automatique, LinkedIn, import CSV/Excel, photo de carte de visite, bouton micro intégré, recherche automatique du site du prospect, audit de site, scoring par IA, suggestions par actualité, messages calés sur le ton de l'utilisateur, notifications, temps réel, multi-utilisateurs / équipe / paiement, export CSV, compte démo, app mobile hors connexion.
+
+## Écrans (maquettes de référence dans `maquettes/`)
+
+Les maquettes sont des wireframes en gris : reprends leur **structure**, et applique **le design system** ci-dessus pour l'apparence. Deux séries :
+- `Aria · …jpg` (Figma, nommées avec l'ancien nom du projet) : **référence pour les écrans** Opportunités et Fiche prospect.
+- `… - Stitch.png` : **référence pour la navigation** (barre latérale et barre du haut) et inspiration pour le tableau de bord, dont la mise en page finale est décrite ci-dessous (elle prime sur les deux maquettes).
+
+1. **Tableau de bord** :
+   - En-tête : « Bonjour Camille » + date, ajout en une phrase (placeholder d'exemple) + bouton principal « Ajouter ».
+   - 4 indicateurs compacts, **sans aucun pourcentage** : Opportunités en cours, Montant en jeu, Rendez-vous cette semaine, **Signés ce mois** (nombre, avec le montant signé en sous-texte ; remplace « Taux de signature »).
+   - **Rangée 1 — les prospects** (grille 2/3 + 1/3) :
+     - à gauche, grand bloc **« À faire aujourd'hui »** : compteur, groupes En retard / Aujourd'hui, par tâche une case à cocher, l'heure si besoin, un tag de type (Relance, Email, Proposition, Rendez-vous à préparer), l'entreprise, le contact, une ligne de contexte et un bouton « Ouvrir la fiche » ;
+     - à droite, empilés : **« Prochains rendez-vous »** (date + heure, entreprise, objet, mode : visio / sur place / téléphone ; lien « Agenda ») puis **« Pistes en attente »** (prospects Contacté, En discussion ou Proposition envoyée sans échange depuis le délai réglé, et actions reportées : entreprise, étape, « sans nouvelles depuis X jours », bouton « Ajouter à aujourd'hui »).
+   - **Rangée 2 — les stats** (grille 1/3 + 2/3) :
+     - à gauche, **« Ma progression »** : objectif du mois (12 / 15 avec barre en `foreground`), jours actifs d'affilée, puis **les badges tout en bas du bloc** ;
+     - à droite, **« Évolution »** : barres « Montant en jeu » sur 4 semaines + répartition des opportunités par étape (nombres seulement, aucun pourcentage, libellés d'étapes du kanban).
+   - Sur téléphone, tout s'empile dans cet ordre : indicateurs, À faire, Prochains RDV, Pistes en attente, Ma progression, Évolution.
+2. **Opportunités** : titre + objectif du mois à droite, ajout en une phrase (placeholder d'exemple), filtres (Type de cible, Score, Réinitialiser), totaux (nombre d'opportunités, « Montant en jeu » = total des 4 premières colonnes seulement). Kanban à 6 colonnes avec compteur et total par colonne. Carte : nom, tag de cible, score /100 avec barre, montant, prochaine relance + date, menu « ⋯ ». « + Ajouter une opportunité » en bas de colonne. Légende en pied : « Glissez une carte ou utilisez « ⋯ › Déplacer vers… » » et « Score : priorité suggérée, sur 100 ».
+3. **Fiche prospect** : fil d'Ariane, en-tête 2 colonnes (initiales, nom, tag, ville, score + libellé, dernière activité, montant estimé ; à droite sélecteur d'étape + menu « ⋯ » + bouton principal **« Préparer un message »** avec icône `Sparkle`, qui ouvre le panneau de F4 ; il remplace « Préparer le RDV » de la maquette), 3 cartes de même hauteur (Prochaine action avec « Marquer comme fait », Contact avec boutons copier / appeler, Entreprise auto-complétée), puis historique (2/3 : champ de saisie d'échange, onglets Tous / Emails / Appels / Rendez-vous / Notes, ligne verticale reliant les icônes, le plus récent en haut) et colonne de droite (À savoir, Détail du score par critère, Documents).
+
+**Navigation** (reprendre la maquette Stitch) :
+- **Barre latérale** repliable (icônes seules quand repliée, bouton pour replier/déplier) : en haut, logo + « Ariane » + « CRM freelance » ; pastille « 5 jours actifs d'affilée » ; entrées Tableau de bord, Opportunités, Prospects, Rendez-vous, Paramètres. Entrée active : fond `sidebar-accent`, texte `foreground`, icône en graisse `fill`. **En bas : « Aide »** (à la place du profil).
+- **Barre du haut** : à gauche, fil d'Ariane (chemin de navigation, à ne pas confondre avec le nom de l'outil) + champ de recherche (« Rechercher un prospect, une entreprise… ») ; **à droite : la date du jour, puis les notifications (cloche avec pastille si non lues), puis le profil** (avatar à initiales, menu : Paramètres, Se déconnecter).
+- Sur téléphone : barre de navigation en bas d'écran avec les 5 entrées.
+
+**Prospects** : liste simple triable des entreprises (nom, type de cible, étape, score, prochaine action). **Rendez-vous** : page « Bientôt disponible ». Ces deux pages seront améliorées à la fin si le temps le permet.
+
+Responsive : utilisable dès la plus petite largeur de téléphone courante.
+
+## Données (Supabase)
+
+Toutes les tables ont `id uuid`, `user_id uuid references auth.users`, `created_at`, `updated_at`, et **une RLS dès leur création** : un utilisateur ne lit et n'écrit que les lignes où `user_id = auth.uid()`. Supprimer une entreprise supprime en cascade ses contacts, opportunités, échanges, actions, notes et documents.
+
+- `reglages` : offre, rythme (quotidien / hebdo), jours (liste), delai_relance (7 par défaut), objectif_mois, parcours_termine, prenom_affiche.
+- `criteres` : critere (type_cible, secteur, zone, effectif, site…), valeur, importance (1 à 3).
+- `entreprises` : nom, siret, adresse, ville, secteur_code, secteur_libelle, effectif, type_cible (tpe_pme, porteur_projet, agence), site_web, site_statut (renseigne, pas_de_site, a_verifier), auto_completee (booléen), notes.
+- `contacts` : entreprise_id, prenom, nom, fonction, email, telephone, linkedin, est_principal.
+- `opportunites` : entreprise_id, etape (a_contacter, contacte, en_discussion, proposition_envoyee, signe, pas_pour_cette_fois), offre_visee, montant (facultatif), score, raison_score, date_changement_etape, date_signature, motif_perte, date_recontact, celebree.
+- `echanges` : opportunite_id, contact_id (facultatif), type (rencontre, rdv_sur_place, appel, visio, email, note), sens (envoye, recu — pour les emails), date, duree_min, resume, texte_origine.
+- `actions` : opportunite_id, contact_id, type (premier_contact, relance, reponse, rdv_a_preparer, proposition, document_promis), date_prevue, heure, statut (a_faire, faite, reportee), origine (automatique, manuelle), contexte, brouillon.
+- `messages` : opportunite_id, contact_id, angle, texte, statut (brouillon, envoye).
+- `notes_a_savoir` : entreprise_id, contact_id (facultatif), texte.
+- `documents` : opportunite_id, nom, type (fichier, lien), chemin_storage ou url, description. Fichiers dans un bucket Storage privé, avec politique par `user_id`.
+
+Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou côté client), pas stockés en double, sauf `score` / `raison_score` mis à jour au recalcul.
+
+## RGPD et sécurité
+
+- Données de contacts professionnels : hébergement UE (Supabase Paris), droit d'opposition à respecter (prévoir de pouvoir supprimer un contact proprement).
+- RLS sur toutes les tables et sur le bucket Storage, testée avec deux comptes différents.
+- L'IA ne reçoit que le strict nécessaire à la tâche, jamais de donnée sensible. Plafond de dépense fixé chez le fournisseur.
+- Jamais de clé secrète dans le front, dans le code commité ou dans les logs.
+
+## Feuille de route de développement
+
+1. **Socle** : projet Vite + Tailwind + shadcn + thème + police, layout (barre latérale, en-tête), routes. Dépôt Git local, puis dépôt GitHub **privé** `ariane-crm` sur mon compte `eb-dev31` (avec la CLI `gh` si elle est installée et connectée, sinon guide-moi pour le créer sur github.com) et premier push. Premier déploiement Vercel tout de suite (même vide) pour valider la chaîne GitHub → Vercel.
+2. **Écrans avec données fictives** (`src/data/`), un par un : Opportunités, Fiche prospect, Tableau de bord, puis Parcours de démarrage et Paramètres.
+3. **Supabase** : projet en région Paris, migrations (tables + RLS), Auth (`/connexion`), remplacement des données fictives par les vraies, script de données de test.
+4. **Entreprises** : auto-complétion via l'API Recherche d'entreprises.
+5. **IA** (Edge Functions) : ajout en une phrase, ajout d'un échange, préparation et réécriture de message.
+6. **Score par règles** et recalcul.
+7. **Automatisation** : brancher Claude Cowork sur la table `actions` (ou plan B).
+8. **Finitions** : responsive, accessibilité (test clavier + lecteur d'écran), états vides, célébration.
+9. **Non prioritaire, en dernier** : badges de « Ma progression », amélioration des pages Prospects et Rendez-vous.
+
+## Mise en ligne (Vercel)
+
+- Importer le dépôt GitHub dans Vercel (preset Vite, build `npm run build`, dossier `dist`).
+- Ajouter `VITE_SUPABASE_URL` et `VITE_SUPABASE_ANON_KEY` dans les variables d'environnement Vercel.
+- Ajouter un `vercel.json` qui renvoie toutes les routes vers `index.html` (sinon un rechargement sur `/opportunites` donne une 404) :
+  ```json
+  { "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
+  ```
+- Dans Supabase › Authentication › URL Configuration : ajouter l'URL Vercel (et `http://localhost:5173`) aux URL autorisées.
+- Option : sous-domaine personnel (ex. `crm.elisebasty.fr`) pointé vers Vercel par un enregistrement CNAME chez mon hébergeur.
+- Le plan Hobby gratuit de Vercel est réservé à un usage personnel non commercial : il suffit pour la formation, mais il faudra passer en Pro (ou changer d'hébergement) avant de vendre des abonnements.
+
+## Écarts entre PRD et maquettes
+
+**Tranchés (22 nov.)** — ces décisions priment sur les maquettes :
+- Étapes du kanban : « En discussion » et « Pas pour cette fois » (pas « RDV planifié » ni « Perdu »).
+- Aucun pourcentage sur le tableau de bord : « Taux de signature » est remplacé par « Signés ce mois » (nombre).
+- Bouton principal de la fiche : « Préparer un message » (la préparation de RDV est hors V1).
+- Tableau de bord : mise en page décrite dans « Écrans » (rangée prospects + rangée stats), avec « Pistes en attente » ; le bilan du mois du PRD est couvert par les 4 indicateurs.
+- Badges : gardés, en bas de « Ma progression », codés en dernier (écart assumé avec le PRD).
+- Navigation : celle de Stitch (« Rendez-vous » remplace « Calendrier »), Aide en bas de la barre latérale, profil en haut à droite.
+- Prospects et Rendez-vous : version minimale pour le MVP.
+- Icônes : Phosphor partout.
+
+Il ne reste plus d'écart ouvert. Si tu en trouves un nouveau en codant, signale-le-moi au lieu de choisir seul.
+
+## Façon de travailler avec moi
+
+- Avance écran par écran, et montre-moi le résultat (`npm run dev`) avant de passer au suivant.
+- Explique en une ou deux phrases ce que tu fais, sans jargon inutile.
+- Quand je dois agir moi-même (terminal, Supabase, Vercel), donne-moi les étapes **par lots de 2 ou 3**, jamais plus d'un coup, et attends mon retour.
+- Propose un commit Git à chaque étape qui fonctionne, avec un message clair en français.
+- Si une maquette contredit les règles de ce fichier, ces règles gagnent ; signale-le-moi.
+- Ne code rien de la liste « Hors périmètre V1 » sans me le demander.
+- Je dois pouvoir justifier mes choix de stack devant un jury : quand tu fais un choix technique non évident, dis-le-moi en une phrase.
