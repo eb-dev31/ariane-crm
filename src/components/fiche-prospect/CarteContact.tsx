@@ -11,8 +11,8 @@ import {
 import { Button } from '@/components/ui/button'
 import { initiales, nomContact } from '@/lib/format'
 import type { Contact } from '@/types/database'
-import BlocFiche from './BlocFiche'
-import BoutonCopier from './BoutonCopier'
+import Bloc from '@/components/commun/Bloc'
+import BoutonCopier from '@/components/commun/BoutonCopier'
 
 function Ligne({ icone, children, action }: { icone: ReactNode; children: ReactNode; action: ReactNode }) {
   return (
@@ -41,7 +41,7 @@ export default function CarteContact({ contacts, onAjouter, onModifier }: CarteC
   const [principal, ...autres] = contacts
 
   return (
-    <BlocFiche
+    <Bloc
       id="bloc-contact"
       titre={contacts.length > 1 ? 'Contacts' : 'Contact'}
       aDroite={
@@ -146,6 +146,6 @@ export default function CarteContact({ contacts, onAjouter, onModifier }: CarteC
       ) : (
         <p className="text-sm text-muted-foreground">Aucun contact enregistré.</p>
       )}
-    </BlocFiche>
+    </Bloc>
   )
 }

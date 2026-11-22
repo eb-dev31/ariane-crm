@@ -14,6 +14,7 @@ import { useReglages } from '@/hooks/useReglages'
 import { FILTRES_PAR_DEFAUT, scoreCorrespond, type Filtres } from '@/lib/filtres-opportunites'
 import { euros } from '@/lib/format'
 import { demandeConfirmation, ETAPES_EN_JEU, totalMontant } from '@/lib/opportunites'
+import { ajoutesCeMois } from '@/lib/tableau-de-bord'
 import type { Etape } from '@/types/database'
 import { LIBELLES_ETAPE } from '@/types/libelles'
 import type { OpportuniteDetaillee } from '@/types/vues'
@@ -35,8 +36,7 @@ export default function Opportunites() {
 
   // Objectif du mois : prospects ajoutés depuis le 1er du mois
   const aujourdHui = useAujourdhui()
-  const debutDuMois = new Date(aujourdHui.getFullYear(), aujourdHui.getMonth(), 1)
-  const ajoutesCeMois = opportunites.filter((o) => new Date(o.created_at) >= debutDuMois).length
+  const ajoutes = ajoutesCeMois(opportunites, aujourdHui)
 
   function appliquer(opportunite: OpportuniteDetaillee, etape: Etape, infos?: InfosPasPourCetteFois) {
     changerEtape(opportunite.id, etape, infos)
@@ -52,7 +52,7 @@ export default function Opportunites() {
     <>
       <EnTetePage titre="Opportunités" description="Chaque échange vous rapproche de votre prochain contrat.">
         {reglages.objectif_mois && (
-          <ObjectifMois valeur={ajoutesCeMois} objectif={reglages.objectif_mois} unite="prospects ajoutés" />
+          <ObjectifMois valeur={ajoutes} objectif={reglages.objectif_mois} unite="prospects ajoutés" />
         )}
       </EnTetePage>
 

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { nomContact } from '@/lib/format'
 import type { Contact, NoteASavoir } from '@/types/database'
-import BlocFiche from './BlocFiche'
+import Bloc from '@/components/commun/Bloc'
 
 const NOMBRE_VISIBLE = 3
 
@@ -31,7 +31,7 @@ export default function BlocASavoir({ notes, contacts, onAjouter }: BlocASavoirP
   }
 
   return (
-    <BlocFiche
+    <Bloc
       id="bloc-a-savoir"
       titre="À savoir"
       aDroite={
@@ -89,6 +89,6 @@ export default function BlocASavoir({ notes, contacts, onAjouter }: BlocASavoirP
           {toutVoir ? 'Voir moins' : `Voir tout (${notes.length})`}
         </Button>
       )}
-    </BlocFiche>
+    </Bloc>
   )
 }

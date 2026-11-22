@@ -73,6 +73,7 @@ const E = {
   projetElan: uuid('entreprise', 5),
   studioForma: uuid('entreprise', 6),
   projetHorizon: uuid('entreprise', 7),
+  cafeHalles: uuid('entreprise', 8),
 }
 
 export const entreprises: Entreprise[] = [
@@ -188,6 +189,22 @@ export const entreprises: Entreprise[] = [
     auto_completee: false,
     notes: null,
   },
+  {
+    ...base('entreprise', 8),
+    nom: 'Café des Halles',
+    siret: '88234561900018',
+    adresse: '3 place Victor Hugo',
+    ville: 'Toulouse',
+    departement: '31',
+    secteur_code: '56.30Z',
+    secteur_libelle: 'Débits de boissons',
+    effectif: '3 à 5 salariés',
+    type_cible: 'tpe_pme',
+    site_web: null,
+    site_statut: 'a_verifier',
+    auto_completee: true,
+    notes: null,
+  },
 ]
 
 /* ---------- Contacts ---------- */
@@ -201,6 +218,7 @@ const C = {
   thomas: uuid('contact', 6),
   lea: uuid('contact', 7),
   david: uuid('contact', 8),
+  marion: uuid('contact', 9),
 }
 
 export const contacts: Contact[] = [
@@ -212,6 +230,7 @@ export const contacts: Contact[] = [
   { ...base('contact', 6), entreprise_id: E.projetElan, prenom: 'Thomas', nom: 'Bernard', fonction: 'Porteur de projet', email: 'thomas.bernard@email.fr', telephone: null, linkedin: null, est_principal: true },
   { ...base('contact', 7), entreprise_id: E.studioForma, prenom: 'Léa', nom: 'Morel', fonction: 'Cheffe de projet', email: 'lea@studioforma.fr', telephone: null, linkedin: null, est_principal: true },
   { ...base('contact', 8), entreprise_id: E.projetHorizon, prenom: 'David', nom: 'Klein', fonction: 'Fondateur', email: null, telephone: '07 11 22 33 44', linkedin: null, est_principal: true },
+  { ...base('contact', 9), entreprise_id: E.cafeHalles, prenom: 'Marion', nom: 'Petit', fonction: 'Gérante', email: 'bonjour@cafedeshalles.fr', telephone: null, linkedin: null, est_principal: true },
 ]
 
 /* ---------- Opportunités ---------- */
@@ -224,6 +243,7 @@ const O = {
   projetElan: uuid('opportunite', 5),
   studioForma: uuid('opportunite', 6),
   projetHorizon: uuid('opportunite', 7),
+  cafeHalles: uuid('opportunite', 8),
 }
 
 const opportuniteVide = {
@@ -235,13 +255,14 @@ const opportuniteVide = {
 }
 
 export const opportunites: Opportunite[] = [
-  { ...base('opportunite', 1), ...opportuniteVide, entreprise_id: E.jardinsVerts, etape: 'proposition_envoyee', offre_visee: 'Refonte du site vitrine + demande de devis en ligne', montant: 7500, score: 70, raison_score: 'TPE · secteur visé · Occitanie', date_changement_etape: '2026-11-18T16:20:00+01:00' },
-  { ...base('opportunite', 2), ...opportuniteVide, entreprise_id: E.maisonRivage, etape: 'a_contacter', offre_visee: 'Site vitrine', montant: 2400, score: 100, raison_score: 'TPE · secteur visé · Occitanie · site absent', date_changement_etape: '2026-11-20T11:00:00+01:00' },
-  { ...base('opportunite', 3), ...opportuniteVide, entreprise_id: E.studioAlto, etape: 'a_contacter', offre_visee: 'Sous-traitance intégration', montant: 1200, score: 20, raison_score: 'Occitanie', date_changement_etape: '2026-11-19T09:00:00+01:00' },
-  { ...base('opportunite', 4), ...opportuniteVide, entreprise_id: E.atelierNord, etape: 'contacte', offre_visee: 'Refonte du site', montant: 4500, score: 70, raison_score: 'TPE · secteur visé · Occitanie', date_changement_etape: '2026-11-10T14:00:00+01:00' },
-  { ...base('opportunite', 5), ...opportuniteVide, entreprise_id: E.projetElan, etape: 'en_discussion', offre_visee: 'Site vitrine + identité', montant: 5500, score: 50, raison_score: 'Occitanie · site absent', date_changement_etape: '2026-11-17T10:00:00+01:00' },
-  { ...base('opportunite', 6), ...opportuniteVide, entreprise_id: E.studioForma, etape: 'signe', offre_visee: 'Sous-traitance webdesign', montant: 6400, score: 20, raison_score: 'Occitanie', date_changement_etape: '2026-11-18T09:30:00+01:00', date_signature: '2026-11-18', celebree: true },
-  { ...base('opportunite', 7), ...opportuniteVide, entreprise_id: E.projetHorizon, etape: 'pas_pour_cette_fois', offre_visee: 'Site vitrine', montant: 2500, score: 20, raison_score: 'Occitanie', date_changement_etape: '2026-11-12T17:00:00+01:00', motif_perte: 'Budget reporté', date_recontact: '2027-01-15' },
+  { ...base('opportunite', 1, '2026-10-20T09:00:00+02:00'), ...opportuniteVide, entreprise_id: E.jardinsVerts, etape: 'proposition_envoyee', offre_visee: 'Refonte du site vitrine + demande de devis en ligne', montant: 7500, score: 70, raison_score: 'TPE · secteur visé · Occitanie', date_changement_etape: '2026-11-18T16:20:00+01:00' },
+  { ...base('opportunite', 2, '2026-11-20T11:00:00+01:00'), ...opportuniteVide, entreprise_id: E.maisonRivage, etape: 'a_contacter', offre_visee: 'Site vitrine', montant: 2400, score: 100, raison_score: 'TPE · secteur visé · Occitanie · site absent', date_changement_etape: '2026-11-20T11:00:00+01:00' },
+  { ...base('opportunite', 3, '2026-11-19T17:30:00+01:00'), ...opportuniteVide, entreprise_id: E.studioAlto, etape: 'a_contacter', offre_visee: 'Sous-traitance intégration', montant: 1200, score: 20, raison_score: 'Occitanie', date_changement_etape: '2026-11-19T09:00:00+01:00' },
+  { ...base('opportunite', 4, '2026-10-28T09:00:00+01:00'), ...opportuniteVide, entreprise_id: E.atelierNord, etape: 'contacte', offre_visee: 'Refonte du site', montant: 4500, score: 70, raison_score: 'TPE · secteur visé · Occitanie', date_changement_etape: '2026-11-10T14:00:00+01:00' },
+  { ...base('opportunite', 5, '2026-11-03T09:00:00+01:00'), ...opportuniteVide, entreprise_id: E.projetElan, etape: 'en_discussion', offre_visee: 'Site vitrine + identité', montant: 5500, score: 50, raison_score: 'Occitanie · site absent', date_changement_etape: '2026-11-17T10:00:00+01:00' },
+  { ...base('opportunite', 6, '2026-10-15T09:00:00+02:00'), ...opportuniteVide, entreprise_id: E.studioForma, etape: 'signe', offre_visee: 'Sous-traitance webdesign', montant: 6400, score: 20, raison_score: 'Occitanie', date_changement_etape: '2026-11-18T09:30:00+01:00', date_signature: '2026-11-18', celebree: true },
+  { ...base('opportunite', 7, '2026-10-22T09:00:00+02:00'), ...opportuniteVide, entreprise_id: E.projetHorizon, etape: 'pas_pour_cette_fois', offre_visee: 'Site vitrine', montant: 2500, score: 20, raison_score: 'Occitanie', date_changement_etape: '2026-11-12T17:00:00+01:00', motif_perte: 'Budget reporté', date_recontact: '2027-01-15' },
+  { ...base('opportunite', 8, '2026-11-09T09:00:00+01:00'), ...opportuniteVide, entreprise_id: E.cafeHalles, etape: 'contacte', offre_visee: 'Site vitrine avec la carte et les horaires', montant: 1800, score: 50, raison_score: 'TPE · Occitanie', date_changement_etape: '2026-11-09T10:00:00+01:00' },
 ]
 
 /* ---------- Échanges (historique) ---------- */
@@ -260,6 +281,11 @@ export const echanges: Echange[] = [
   { ...base('echange', 9), ...echangeVide, opportunite_id: O.studioAlto, contact_id: C.marc, type: 'rencontre', date: '2026-11-19T17:00:00+01:00', resume: 'Rencontré au salon des indépendants : l’agence cherche un renfort pour des refontes.' },
   { ...base('echange', 10), ...echangeVide, opportunite_id: O.projetElan, contact_id: C.thomas, type: 'note', date: '2026-11-21T09:15:00+01:00', resume: 'Thomas hésite entre deux noms pour le salon de thé : attendre avant de parler identité.' },
   { ...base('echange', 11), ...echangeVide, opportunite_id: O.atelierNord, contact_id: C.sophie, type: 'appel', date: '2026-11-22T10:00:00+01:00', duree_min: 5, resume: 'Message laissé sur le répondeur, rappeler en début de semaine.' },
+  { ...base('echange', 12), ...echangeVide, opportunite_id: O.cafeHalles, contact_id: C.marion, type: 'email', sens: 'envoye', date: '2026-11-09T10:00:00+01:00', resume: 'Premier message : proposition d’un site simple avec la carte et les horaires.' },
+  // Rendez-vous à venir = échanges datés dans le futur (visio, sur place, appel)
+  { ...base('echange', 13), ...echangeVide, opportunite_id: O.projetElan, contact_id: C.thomas, type: 'visio', date: '2026-11-24T14:30:00+01:00', duree_min: 45, resume: 'Présenter trois pistes de design pour le salon de thé.' },
+  { ...base('echange', 14), ...echangeVide, opportunite_id: O.jardinsVerts, contact_id: C.claire, type: 'rdv_sur_place', date: '2026-11-26T10:00:00+01:00', resume: 'Présenter la proposition à Claire et Paul.' },
+  { ...base('echange', 15), ...echangeVide, opportunite_id: O.atelierNord, contact_id: C.sophie, type: 'appel', date: '2026-11-27T11:15:00+01:00', resume: 'Point sur le budget et le calendrier.' },
 ]
 
 /* ---------- Actions ---------- */
@@ -268,11 +294,11 @@ const actionVide = { heure: null, contexte: null, brouillon: null }
 
 export const actions: Action[] = [
   { ...base('action', 1), ...actionVide, opportunite_id: O.atelierNord, contact_id: C.sophie, type: 'relance', date_prevue: '2026-11-20', statut: 'a_faire', origine: 'automatique', contexte: 'Premier message envoyé le 10 nov., pas de réponse depuis.', brouillon: 'Bonjour Sophie, je me permets de revenir vers vous au sujet de mon message du 10 novembre. Seriez-vous disponible pour un court appel cette semaine ?' },
-  { ...base('action', 2), ...actionVide, opportunite_id: O.jardinsVerts, contact_id: C.claire, type: 'relance', date_prevue: '2026-11-23', statut: 'a_faire', origine: 'automatique', contexte: 'Proposition envoyée le 18 nov. Décision prise à deux avec l’associé.', brouillon: 'Bonjour Claire, avez-vous pu regarder la proposition avec Paul ? Je peux passer vous la présenter si c’est plus simple.' },
-  { ...base('action', 3), ...actionVide, opportunite_id: O.maisonRivage, contact_id: C.julie, type: 'premier_contact', date_prevue: '2026-11-23', statut: 'a_faire', origine: 'automatique', contexte: 'Rencontrée au marché de Noël le 20 nov., veut un site pour le printemps.', brouillon: null },
-  { ...base('action', 4), ...actionVide, opportunite_id: O.projetElan, contact_id: C.thomas, type: 'document_promis', date_prevue: '2026-11-23', heure: '14:30', statut: 'a_faire', origine: 'manuelle', contexte: 'Promis en visio : 3 exemples de sites de salons de thé.', brouillon: null },
+  { ...base('action', 2), ...actionVide, opportunite_id: O.jardinsVerts, contact_id: C.claire, type: 'relance', date_prevue: '2026-11-22', statut: 'a_faire', origine: 'automatique', contexte: 'Proposition envoyée le 18 nov. Décision prise à deux avec l’associé.', brouillon: 'Bonjour Claire, avez-vous pu regarder la proposition avec Paul ? Je peux passer vous la présenter si c’est plus simple.' },
+  { ...base('action', 3), ...actionVide, opportunite_id: O.maisonRivage, contact_id: C.julie, type: 'premier_contact', date_prevue: '2026-11-22', statut: 'a_faire', origine: 'automatique', contexte: 'Rencontrée au marché de Noël le 20 nov., veut un site pour le printemps.', brouillon: null },
+  { ...base('action', 4), ...actionVide, opportunite_id: O.projetElan, contact_id: C.thomas, type: 'document_promis', date_prevue: '2026-11-22', heure: '14:30', statut: 'a_faire', origine: 'manuelle', contexte: 'Promis en visio : 3 exemples de sites de salons de thé.', brouillon: null },
   { ...base('action', 5), ...actionVide, opportunite_id: O.studioAlto, contact_id: C.marc, type: 'premier_contact', date_prevue: '2026-11-19', statut: 'reportee', origine: 'automatique', contexte: 'Agence repérée sur un salon, cherche du renfort.', brouillon: null },
-  { ...base('action', 6), ...actionVide, opportunite_id: O.studioForma, contact_id: C.lea, type: 'reponse', date_prevue: '2026-11-18', statut: 'faite', origine: 'automatique', contexte: 'Léa a accepté le devis.', brouillon: null },
+  { ...base('action', 6, '2026-11-18T10:00:00+01:00'), ...actionVide, opportunite_id: O.studioForma, contact_id: C.lea, type: 'reponse', date_prevue: '2026-11-18', statut: 'faite', origine: 'automatique', contexte: 'Léa a accepté le devis.', brouillon: null },
 ]
 
 /* ---------- Messages préparés ---------- */

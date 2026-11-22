@@ -71,3 +71,19 @@ export function depuis(horodatage: string, maintenant: Date = new Date()): strin
   const jours = Math.round((lireJour(jourISO(new Date(horodatage))).getTime() - lireJour(jourISO(maintenant)).getTime()) / 86400000)
   return RELATIF.format(jours, 'day')
 }
+
+const FORMAT_JOUR_SEMAINE = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })
+
+/** « Mar. 24 nov. · 14h30 » */
+export function jourSemaineEtHeure(horodatage: string): string {
+  const date = new Date(horodatage)
+  const heure = `${date.getHours()}h${String(date.getMinutes()).padStart(2, '0')}`
+  return `${majuscule(FORMAT_JOUR_SEMAINE.format(date))} · ${heure}`
+}
+
+/** « 16 – 22 nov. » (semaine du lundi au dimanche) */
+export function plageSemaine(debut: Date, fin: Date): string {
+  const memeMois = debut.getMonth() === fin.getMonth()
+  const gauche = memeMois ? String(debut.getDate()) : FORMAT_JOUR_MOIS.format(debut)
+  return `${gauche} – ${FORMAT_JOUR_MOIS.format(fin)}`
+}

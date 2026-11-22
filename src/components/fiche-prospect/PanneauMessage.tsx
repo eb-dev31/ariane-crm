@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { nomContact } from '@/lib/format'
 import type { Contact } from '@/types/database'
 import type { OpportuniteDetaillee } from '@/types/vues'
-import BoutonCopier from './BoutonCopier'
+import BoutonCopier from '@/components/commun/BoutonCopier'
 
 const REECRITURES = ['Plus court', 'Plus chaleureux', 'Plus formel', 'Tutoyer']
 

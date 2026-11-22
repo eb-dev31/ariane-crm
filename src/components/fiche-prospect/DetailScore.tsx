@@ -1,12 +1,12 @@
 import { CheckCircleIcon, MinusCircleIcon } from '@phosphor-icons/react'
 
 import type { DetailScore as Detail } from '@/lib/score'
-import BlocFiche from './BlocFiche'
+import Bloc from '@/components/commun/Bloc'
 
 /** Détail du score critère par critère : rempli ou non, et les points rapportés selon l'importance */
 export default function DetailScore({ detail }: { detail: Detail }) {
   return (
-    <BlocFiche
+    <Bloc
       id="bloc-detail-score"
       titre="Détail du score"
       aDroite={
@@ -52,6 +52,6 @@ export default function DetailScore({ detail }: { detail: Detail }) {
           })}
         </ul>
       )}
-    </BlocFiche>
+    </Bloc>
   )
 }

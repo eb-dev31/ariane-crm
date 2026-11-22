@@ -4,7 +4,7 @@ import { ArrowSquareOutIcon, InfoIcon, PencilSimpleIcon, SparkleIcon } from '@ph
 import { Button } from '@/components/ui/button'
 import { siret } from '@/lib/format'
 import type { Entreprise } from '@/types/database'
-import BlocFiche from './BlocFiche'
+import Bloc from '@/components/commun/Bloc'
 
 function SiteWeb({ entreprise }: { entreprise: Entreprise }) {
   if (entreprise.site_statut === 'renseigne' && entreprise.site_web) {
@@ -43,7 +43,7 @@ export default function CarteEntreprise({ entreprise, onModifier }: { entreprise
   ]
 
   return (
-    <BlocFiche
+    <Bloc
       id="bloc-entreprise"
       titre="Entreprise"
       aDroite={
@@ -76,6 +76,6 @@ export default function CarteEntreprise({ entreprise, onModifier }: { entreprise
           Source : INSEE (base Sirene)
         </p>
       )}
-    </BlocFiche>
+    </Bloc>
   )
 }

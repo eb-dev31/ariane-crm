@@ -19,7 +19,7 @@ import { dateEtHeure } from '@/lib/dates'
 import { nomContact } from '@/lib/format'
 import type { Contact, Echange, TypeEchange } from '@/types/database'
 import { LIBELLES_TYPE_ACTION, LIBELLES_TYPE_ECHANGE } from '@/types/libelles'
-import BlocFiche from './BlocFiche'
+import Bloc from '@/components/commun/Bloc'
 
 const ICONES: Record<TypeEchange, Icon> = {
   email: EnvelopeSimpleIcon,
@@ -52,6 +52,8 @@ interface HistoriqueProps {
   opportuniteId: string | null
   contacts: Contact[]
   elements: ElementHistorique[]
+  /** Rendez-vous à venir (échanges datés dans le futur) */
+  aVenir: Echange[]
   aujourdHui: Date
   onAjouter: (echange: { type: TypeEchange; texte: string; contact_id: string | null }) => void
 }
@@ -132,7 +134,7 @@ function SaisieEchange({ contacts, onAjouter }: Pick<HistoriqueProps, 'contacts'
 }
 
 /** Historique des échanges : saisie, onglets, ligne de temps verticale (le plus récent en haut) */
-export default function Historique({ opportuniteId, contacts, elements, aujourdHui, onAjouter }: HistoriqueProps) {
+export default function Historique({ opportuniteId, contacts, elements, aVenir, aujourdHui, onAjouter }: HistoriqueProps) {
   const [onglet, setOnglet] = useState<Onglet>('tous')
   const [toutVoir, setToutVoir] = useState(false)
 
@@ -144,7 +146,7 @@ export default function Historique({ opportuniteId, contacts, elements, aujourdH
   const contactDe = (id: string | null) => contacts.find((c) => c.id === id)
 
   return (
-    <BlocFiche
+    <Bloc
       id="bloc-historique"
       titre="Historique des échanges"
       aDroite={
@@ -154,6 +156,31 @@ export default function Historique({ opportuniteId, contacts, elements, aujourdH
         </span>
       }
     >
+      {aVenir.length > 0 && (
+        <section aria-labelledby="titre-a-venir" className="mb-5 rounded-lg bg-secondary p-4">
+          <h3 id="titre-a-venir" className="text-sm font-semibold">
+            À venir
+          </h3>
+          <ul className="mt-2 flex flex-col gap-2">
+            {aVenir.map((e) => {
+              const Icone = ICONES[e.type]
+              return (
+                <li key={e.id} className="flex items-start gap-3 text-sm">
+                  <Icone aria-hidden="true" className="mt-0.5 shrink-0" />
+                  <div className="min-w-0">
+                    <p>
+                      <span className="font-semibold">{titreEchange(e)}</span>
+                      <span className="text-muted-foreground"> · {dateEtHeure(e.date, aujourdHui)}</span>
+                    </p>
+                    <p className="text-muted-foreground">{e.resume}</p>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
       {opportuniteId && <SaisieEchange contacts={contacts} onAjouter={onAjouter} />}
 
       <Tabs
@@ -222,6 +249,6 @@ export default function Historique({ opportuniteId, contacts, elements, aujourdH
       )}
         </TabsContent>
       </Tabs>
-    </BlocFiche>
+    </Bloc>
   )
 }

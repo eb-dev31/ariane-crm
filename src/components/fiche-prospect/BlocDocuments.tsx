@@ -2,12 +2,12 @@ import { ArrowSquareOutIcon, FileTextIcon, LinkSimpleIcon } from '@phosphor-icon
 
 import { Button } from '@/components/ui/button'
 import type { Document } from '@/types/database'
-import BlocFiche from './BlocFiche'
+import Bloc from '@/components/commun/Bloc'
 
 /** Documents de l'opportunité : fichiers (Storage, étape 3) et liens */
 export default function BlocDocuments({ documents }: { documents: Document[] }) {
   return (
-    <BlocFiche id="bloc-documents" titre="Documents">
+    <Bloc id="bloc-documents" titre="Documents">
       {documents.length === 0 ? (
         <p className="text-sm text-muted-foreground">Aucun document pour l’instant.</p>
       ) : (
@@ -35,6 +35,6 @@ export default function BlocDocuments({ documents }: { documents: Document[] }) 
           })}
         </ul>
       )}
-    </BlocFiche>
+    </Bloc>
   )
 }

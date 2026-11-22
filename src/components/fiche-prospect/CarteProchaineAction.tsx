@@ -6,7 +6,7 @@ import { nomContact } from '@/lib/format'
 import type { Contact } from '@/types/database'
 import { LIBELLES_TYPE_ACTION } from '@/types/libelles'
 import type { OpportuniteDetaillee } from '@/types/vues'
-import BlocFiche from './BlocFiche'
+import Bloc from '@/components/commun/Bloc'
 
 interface CarteProchaineActionProps {
   opportunite: OpportuniteDetaillee | null
@@ -39,7 +39,7 @@ export default function CarteProchaineAction({ opportunite, contacts, aujourdHui
   const contact = action ? contacts.find((c) => c.id === action.contact_id) : undefined
 
   return (
-    <BlocFiche
+    <Bloc
       id="bloc-prochaine-action"
       titre="Prochaine action"
       aDroite={action && <Etat datePrevue={action.date_prevue} aujourdHui={aujourdHui} />}
@@ -68,6 +68,6 @@ export default function CarteProchaineAction({ opportunite, contacts, aujourdHui
             : 'Aucune action prévue. Préparez un message pour relancer la discussion.'}
         </p>
       )}
-    </BlocFiche>
+    </Bloc>
   )
 }

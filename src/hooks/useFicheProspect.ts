@@ -14,6 +14,7 @@ import type {
   TypeEchange,
 } from '@/types/database'
 import type { OpportuniteDetaillee } from '@/types/vues'
+import { useAujourdhui } from './useAujourdhui'
 import { detailler } from './useOpportunites'
 import { useTable } from './useTable'
 
@@ -26,8 +27,10 @@ export interface FicheProspect {
   entreprise: Entreprise
   opportunite: OpportuniteDetaillee | null
   contacts: Contact[]
-  /** Le plus récent en haut */
+  /** Le plus récent en haut (échanges passés et actions faites) */
   historique: ElementHistorique[]
+  /** Rendez-vous à venir : échanges datés dans le futur, le plus proche en haut */
+  aVenir: Echange[]
   notes: NoteASavoir[]
   documents: Document[]
   /** Date du dernier échange ou de la dernière action faite */
@@ -43,6 +46,7 @@ export function useFicheProspect(entrepriseId: string | undefined): FicheProspec
   const actions = useTable(tables.actions)
   const notes = useTable(tables.notesASavoir)
   const documents = useTable(tables.documents)
+  const ouverture = useAujourdhui().getTime()
 
   return useMemo(() => {
     const entreprise = entreprises.find((e) => e.id === entrepriseId)
@@ -52,14 +56,18 @@ export function useFicheProspect(entrepriseId: string | undefined): FicheProspec
     const opportunite = ligne ? detailler(ligne, entreprises, contacts, actions) : null
     const idOpp = opportunite?.id
 
+    const temps = (date: string) => new Date(date).getTime()
+    // Rendez-vous à venir : daté après l'ouverture de l'écran ET après sa saisie (un échange tout juste ajouté reste passé)
+    const estAVenir = (e: Echange) => temps(e.date) > ouverture && temps(e.date) > temps(e.created_at)
+    const sesEchanges = echanges.filter((e) => e.opportunite_id === idOpp)
     const historique: ElementHistorique[] = [
-      ...echanges
-        .filter((e) => e.opportunite_id === idOpp)
+      ...sesEchanges
+        .filter((e) => !estAVenir(e))
         .map((e) => ({ genre: 'echange' as const, id: e.id, date: e.date, echange: e })),
       ...actions
         .filter((a) => a.opportunite_id === idOpp && a.statut === 'faite')
         .map((a) => ({ genre: 'action' as const, id: a.id, date: a.updated_at, action: a })),
-    ].sort((a, b) => b.date.localeCompare(a.date))
+    ].sort((a, b) => temps(b.date) - temps(a.date))
 
     return {
       entreprise,
@@ -68,19 +76,15 @@ export function useFicheProspect(entrepriseId: string | undefined): FicheProspec
         .filter((c) => c.entreprise_id === entreprise.id)
         .sort((a, b) => Number(b.est_principal) - Number(a.est_principal)),
       historique,
+      aVenir: sesEchanges.filter(estAVenir).sort((a, b) => temps(a.date) - temps(b.date)),
       notes: notes.filter((n) => n.entreprise_id === entreprise.id),
       documents: documents.filter((d) => d.opportunite_id === idOpp),
       derniereActivite: historique[0]?.date ?? null,
     }
-  }, [entrepriseId, entreprises, contacts, opportunites, echanges, actions, notes, documents])
+  }, [ouverture, entrepriseId, entreprises, contacts, opportunites, echanges, actions, notes, documents])
 }
 
 /* ---------- Ce que l'utilisateur peut faire depuis la fiche ---------- */
-
-/** Une action marquée faite rejoint l'historique */
-export function marquerActionFaite(id: string) {
-  tables.actions.modifier(id, { statut: 'faite' })
-}
 
 /** Ajoute un échange à l'historique (étape 5 : l'IA en tirera type, date, contact et résumé, à valider) */
 export function ajouterEchange(echange: {

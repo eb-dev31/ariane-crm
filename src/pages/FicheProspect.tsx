@@ -17,13 +17,13 @@ import EnTeteFiche from '@/components/fiche-prospect/EnTeteFiche'
 import Historique from '@/components/fiche-prospect/Historique'
 import PanneauMessage from '@/components/fiche-prospect/PanneauMessage'
 import { Button } from '@/components/ui/button'
+import { marquerActionFaite } from '@/hooks/useActions'
 import { useAujourdhui } from '@/hooks/useAujourdhui'
 import { useCriteres } from '@/hooks/useCriteres'
 import {
   ajouterEchange,
   ajouterNoteASavoir,
   enregistrerContact,
-  marquerActionFaite,
   marquerMessageEnvoye,
   modifierEntreprise,
   modifierOpportunite,
@@ -124,6 +124,7 @@ export default function FicheProspect() {
           opportuniteId={opportunite?.id ?? null}
           contacts={contacts}
           elements={fiche.historique}
+          aVenir={fiche.aVenir}
           aujourdHui={aujourdHui}
           onAjouter={(echange) => {
             if (!opportunite) return
