@@ -47,7 +47,7 @@ export default function MenuCarte({ opportunite, onDeplacer, aPlat = false }: Me
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuItem asChild className="min-h-10 gap-2.5">
-          <Link to={`/prospects/${opportunite.entreprise_id}`}>
+          <Link to={`/prospects/${opportunite.entreprise_id}`} state={{ depuis: 'opportunites' }}>
             <ArrowSquareOutIcon aria-hidden="true" />
             Ouvrir la fiche
           </Link>

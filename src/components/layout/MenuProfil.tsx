@@ -9,12 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-
-/** Initiales : « Elise B » → « EB », « Elise » → « EL » */
-function initialesDe(nom: string): string {
-  const mots = nom.trim().split(/\s+/)
-  return (mots.length > 1 ? mots[0][0] + mots[1][0] : nom.slice(0, 2)).toUpperCase()
-}
+import { initiales as initialesDe } from '@/lib/format'
 
 /** Avatar à initiales en haut à droite, avec le menu Paramètres / Se déconnecter */
 export default function MenuProfil({ nom }: { nom: string }) {

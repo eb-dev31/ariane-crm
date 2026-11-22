@@ -197,7 +197,7 @@ Toutes les tables ont `id uuid`, `user_id uuid references auth.users`, `created_
 
 - `reglages` : offre, rythme (quotidien / hebdo), jours (liste), delai_relance (7 par défaut), objectif_mois, parcours_termine, prenom_affiche (« Bonjour Elise »), nom_affiche (profil : « Elise B »).
 - `criteres` : critere (type_cible, secteur, zone, effectif, site…), valeur, importance (1 à 3).
-- `entreprises` : nom, siret, adresse, ville, secteur_code, secteur_libelle, effectif, type_cible (tpe_pme, porteur_projet, agence), site_web, site_statut (renseigne, pas_de_site, a_verifier), auto_completee (booléen), notes.
+- `entreprises` : nom, siret, adresse, ville, departement (code, ex. « 31 », sert au critère de zone du score), secteur_code, secteur_libelle, effectif, type_cible (tpe_pme, porteur_projet, agence), site_web, site_statut (renseigne, pas_de_site, a_verifier), auto_completee (booléen), notes.
 - `contacts` : entreprise_id, prenom, nom, fonction, email, telephone, linkedin, est_principal.
 - `opportunites` : entreprise_id, etape (a_contacter, contacte, en_discussion, proposition_envoyee, signe, pas_pour_cette_fois), offre_visee, montant (facultatif), score, raison_score, date_changement_etape, date_signature, motif_perte, date_recontact, celebree.
 - `echanges` : opportunite_id, contact_id (facultatif), type (rencontre, rdv_sur_place, appel, visio, email, note), sens (envoye, recu — pour les emails), date, duree_min, resume, texte_origine.

@@ -84,6 +84,7 @@ export interface Entreprise extends LigneBase {
   siret: string | null
   adresse: string | null
   ville: string | null
+  departement: string | null // code du département (« 31 »), fourni par l'API Recherche d'entreprises
   secteur_code: string | null
   secteur_libelle: string | null
   effectif: string | null

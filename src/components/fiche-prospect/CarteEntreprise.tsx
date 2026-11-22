@@ -1,0 +1,81 @@
+import type { ReactNode } from 'react'
+import { ArrowSquareOutIcon, InfoIcon, PencilSimpleIcon, SparkleIcon } from '@phosphor-icons/react'
+
+import { Button } from '@/components/ui/button'
+import { siret } from '@/lib/format'
+import type { Entreprise } from '@/types/database'
+import BlocFiche from './BlocFiche'
+
+function SiteWeb({ entreprise }: { entreprise: Entreprise }) {
+  if (entreprise.site_statut === 'renseigne' && entreprise.site_web) {
+    const url = entreprise.site_web.startsWith('http') ? entreprise.site_web : `https://${entreprise.site_web}`
+    return (
+      <a
+        href={url}
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex items-center gap-1 font-medium underline underline-offset-2"
+      >
+        {entreprise.site_web}
+        <ArrowSquareOutIcon aria-hidden="true" size={16} />
+        <span className="sr-only">(nouvel onglet)</span>
+      </a>
+    )
+  }
+  if (entreprise.site_statut === 'pas_de_site') return <>Pas de site</>
+  // L'outil ne devine pas le site : il reste « à vérifier » tant que l'utilisateur ne l'a pas saisi
+  return <span className="text-muted-foreground">À vérifier</span>
+}
+
+/** Données de l'entreprise, auto-complétées depuis la base Sirene quand c'est le cas */
+export default function CarteEntreprise({ entreprise, onModifier }: { entreprise: Entreprise; onModifier: () => void }) {
+  const lignes: [string, ReactNode][] = [
+    ['Raison sociale', entreprise.nom],
+    ['SIRET', entreprise.siret ? siret(entreprise.siret) : 'Non trouvé'],
+    ['Secteur', entreprise.secteur_libelle ?? 'Non renseigné'],
+    ['Effectif', entreprise.effectif ?? 'Non renseigné'],
+    [
+      'Adresse',
+      [entreprise.adresse, entreprise.ville].filter(Boolean).join(', ') +
+        (entreprise.departement ? ` (${entreprise.departement})` : '') || 'Non renseignée',
+    ],
+    ['Site web', <SiteWeb key="site" entreprise={entreprise} />],
+  ]
+
+  return (
+    <BlocFiche
+      id="bloc-entreprise"
+      titre="Entreprise"
+      aDroite={
+        <div className="-mr-2 flex items-center gap-1">
+          {entreprise.auto_completee && (
+            <span className="inline-flex items-center gap-1 rounded-md bg-ia/10 px-2 py-0.5 text-xs font-medium text-ia">
+              <SparkleIcon aria-hidden="true" size={14} weight="fill" />
+              Auto-complété
+            </span>
+          )}
+          <Button variant="ghost" size="icon" className="size-10" aria-label="Modifier l’entreprise" onClick={onModifier}>
+            <PencilSimpleIcon aria-hidden="true" />
+          </Button>
+        </div>
+      }
+    >
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+        {lignes.map(([libelle, valeur]) => (
+          <div key={libelle} className="contents">
+            <dt className="text-muted-foreground">{libelle}</dt>
+            <dd className="min-w-0 truncate" title={typeof valeur === 'string' ? valeur : undefined}>
+              {valeur}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      {entreprise.auto_completee && (
+        <p className="mt-auto flex items-center gap-1.5 pt-4 text-xs text-muted-foreground">
+          <InfoIcon aria-hidden="true" size={16} />
+          Source : INSEE (base Sirene)
+        </p>
+      )}
+    </BlocFiche>
+  )
+}

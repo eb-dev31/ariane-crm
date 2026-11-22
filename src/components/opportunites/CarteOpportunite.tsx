@@ -97,7 +97,7 @@ export default function CarteOpportunite({
       <header className="flex items-start justify-between gap-2">
         <div className="min-w-0 space-y-1.5">
           <h3 className="font-semibold leading-snug">
-            <Link to={`/prospects/${opportunite.entreprise_id}`} className="rounded-sm hover:underline">
+            <Link to={`/prospects/${opportunite.entreprise_id}`} state={{ depuis: 'opportunites' }} className="rounded-sm hover:underline">
               {entreprise.nom}
             </Link>
           </h3>
