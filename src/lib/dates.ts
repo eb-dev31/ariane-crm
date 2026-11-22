@@ -35,3 +35,20 @@ export function jourISO(date: Date): string {
   const j = String(date.getDate()).padStart(2, '0')
   return `${a}-${m}-${j}`
 }
+
+const FORMAT_JOUR_MOIS = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
+const FORMAT_JOUR_MOIS_ANNEE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
+
+/** Lit une date « AAAA-MM-JJ » comme un jour local (sans décalage de fuseau) */
+export function lireJour(jour: string): Date {
+  const [a, m, j] = jour.slice(0, 10).split('-').map(Number)
+  return new Date(a, m - 1, j)
+}
+
+/** « 23 nov. » (l'année est ajoutée si ce n'est pas l'année en cours : « 15 janv. 2027 ») */
+export function jourCourt(jour: string, reference: Date = new Date()): string {
+  const date = lireJour(jour)
+  return date.getFullYear() === reference.getFullYear()
+    ? FORMAT_JOUR_MOIS.format(date)
+    : FORMAT_JOUR_MOIS_ANNEE.format(date)
+}

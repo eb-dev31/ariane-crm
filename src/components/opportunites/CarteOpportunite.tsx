@@ -1,0 +1,124 @@
+import type { HTMLAttributes, ReactNode, Ref } from 'react'
+import { Link } from 'react-router'
+import { WarningCircleIcon } from '@phosphor-icons/react'
+
+import BadgeCible from '@/components/commun/BadgeCible'
+import { useAujourdhui } from '@/hooks/useAujourdhui'
+import Score from '@/components/commun/Score'
+import { jourCourt, jourISO } from '@/lib/dates'
+import { euros } from '@/lib/format'
+import { cn } from '@/lib/utils'
+import type { Etape } from '@/types/database'
+import { LIBELLES_TYPE_ACTION } from '@/types/libelles'
+import type { OpportuniteDetaillee } from '@/types/vues'
+import MenuCarte from './MenuCarte'
+
+interface CarteOpportuniteProps extends HTMLAttributes<HTMLElement> {
+  opportunite: OpportuniteDetaillee
+  onDeplacer: (etape: Etape) => void
+  menuAPlat?: boolean
+  /** Copie affichée sous le pointeur pendant le glisser-déposer */
+  fantome?: boolean
+  ref?: Ref<HTMLElement>
+}
+
+/** Ligne du bas : prochaine action (ou date de signature, ou date de recontact) */
+function LignePied({ opportunite }: { opportunite: OpportuniteDetaillee }) {
+  const { etape, prochaineAction } = opportunite
+  const aujourdHui = useAujourdhui()
+
+  if (etape === 'signe') {
+    return (
+      <Pied libelle="Date de signature" valeur={opportunite.date_signature ? jourCourt(opportunite.date_signature) : '—'} />
+    )
+  }
+  if (etape === 'pas_pour_cette_fois') {
+    return opportunite.date_recontact ? (
+      <Pied libelle="À recontacter le" valeur={jourCourt(opportunite.date_recontact)} />
+    ) : (
+      <p className="text-xs text-muted-foreground">Pas de date de recontact</p>
+    )
+  }
+  if (!prochaineAction) {
+    return <p className="text-xs text-muted-foreground">Aucune action prévue</p>
+  }
+
+  const enRetard = prochaineAction.date_prevue < jourISO(aujourdHui)
+  return (
+    <Pied
+      libelle={LIBELLES_TYPE_ACTION[prochaineAction.type]}
+      valeur={
+        enRetard ? (
+          <span className="inline-flex items-center gap-1 font-semibold text-destructive">
+            <WarningCircleIcon size={14} weight="fill" aria-hidden="true" />
+            En retard · {jourCourt(prochaineAction.date_prevue)}
+          </span>
+        ) : (
+          jourCourt(prochaineAction.date_prevue)
+        )
+      }
+    />
+  )
+}
+
+function Pied({ libelle, valeur }: { libelle: string; valeur: ReactNode }) {
+  return (
+    <p className="flex items-center justify-between gap-2 text-xs">
+      <span className="truncate text-muted-foreground">{libelle}</span>
+      <span className="shrink-0 font-medium">{valeur}</span>
+    </p>
+  )
+}
+
+/** Carte d'une opportunité dans le kanban (ou la liste sur téléphone) */
+export default function CarteOpportunite({
+  opportunite,
+  onDeplacer,
+  menuAPlat,
+  fantome = false,
+  className,
+  ref,
+  ...props
+}: CarteOpportuniteProps) {
+  const { entreprise, etape } = opportunite
+  const avecScore = etape !== 'signe' && etape !== 'pas_pour_cette_fois'
+
+  return (
+    <article
+      ref={ref}
+      aria-label={entreprise.nom}
+      className={cn(
+        'flex flex-col gap-3 rounded-lg border border-border bg-card p-3.5 shadow-sm',
+        fantome && 'rotate-1 shadow-lg',
+        className,
+      )}
+      {...props}
+    >
+      <header className="flex items-start justify-between gap-2">
+        <div className="min-w-0 space-y-1.5">
+          <h3 className="font-semibold leading-snug">
+            <Link to={`/prospects/${opportunite.entreprise_id}`} className="rounded-sm hover:underline">
+              {entreprise.nom}
+            </Link>
+          </h3>
+          <BadgeCible type={entreprise.type_cible} />
+        </div>
+        {!fantome && <MenuCarte opportunite={opportunite} onDeplacer={onDeplacer} aPlat={menuAPlat} />}
+      </header>
+
+      {avecScore && <Score score={opportunite.score} raison={opportunite.raison_score} />}
+
+      {etape === 'pas_pour_cette_fois' && opportunite.motif_perte && (
+        <p className="text-sm text-muted-foreground">Motif : {opportunite.motif_perte}</p>
+      )}
+
+      <p className={cn('font-bold', opportunite.montant === null ? 'text-sm font-normal text-muted-foreground' : 'text-lg')}>
+        {opportunite.montant === null ? 'Montant à définir' : euros(opportunite.montant)}
+      </p>
+
+      <div className="border-t border-border pt-2.5">
+        <LignePied opportunite={opportunite} />
+      </div>
+    </article>
+  )
+}

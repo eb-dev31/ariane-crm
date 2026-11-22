@@ -1,9 +1,10 @@
-import { useState } from 'react'
+
 import { Link } from 'react-router'
 import { BellIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
 
 import Logo from '@/components/commun/Logo'
 import MenuProfil from '@/components/layout/MenuProfil'
+import { useAujourdhui } from '@/hooks/useAujourdhui'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -79,8 +80,8 @@ function BoutonNotifications({ nonLues }: { nonLues: number }) {
 }
 
 export default function BarreDuHaut({ infos, nom, notificationsNonLues }: BarreDuHautProps) {
-  // Date figée à l'ouverture de l'écran (pas de temps réel)
-  const [aujourdHui] = useState(() => new Date())
+
+  const aujourdHui = useAujourdhui()
   return (
     <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-6 border-b border-border bg-card px-4 md:px-8">
       {/* Téléphone : logo à la place du fil d'Ariane */}
