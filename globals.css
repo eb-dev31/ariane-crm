@@ -2,66 +2,89 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Thème Ariane — CRM de prospection
+/* Thème Ariane — CRM de prospection (refonte de la charte : violet, rose, barre latérale foncée)
+   Format oklch ; la valeur hexadécimale d'origine est rappelée en commentaire.
    Règles d'usage :
-   - primary (lime) : uniquement en fond, avec du texte #1e2124 dessus. Jamais en texte ni en icône sur fond clair.
-   - accent-text (olive) : texte et icônes "accent" sur fond clair.
-   - ia (violet) : réservé aux fonctionnalités IA (auto-complétion, score, ajout en une phrase, préparation de RDV).
-   - success / warning / destructive : réservés aux états (signé, relance proche, en retard / perdu).
-   - tag-* : catégories (types de cible, indicateurs du tableau de bord). */
+   - primary (violet) : bouton principal, un seul par écran ; texte blanc dessus.
+   - accent (rose) : fond d'accent avec texte blanc ; accent-text (rose foncé) pour du texte ou une icône sur fond clair.
+   - ia : fonctionnalités IA (auto-complétion, score, ajout en une phrase, préparation de message).
+   - success / warning / destructive : réservés aux états (signé, relance proche, en retard).
+   - priority-* : niveaux de priorité, toujours accompagnés d'un libellé (jamais la couleur seule).
+   - stage-* : fonds pastel des étapes du kanban, texte foreground dessus.
+   - tag-* : catégories (TPE/PME bleu, Porteur de projet rose, Agence violet).
+   Polices : Outfit pour les titres (--font-heading), Manrope pour le texte (--font-sans). */
 
 :root {
-  --background: #fafafa;
-  --foreground: #1e2124;
-  --card: #ffffff;
-  --card-foreground: #1e2124;
-  --popover: #ffffff;
-  --popover-foreground: #1e2124;
-  --primary: #c8f04b;
-  --primary-foreground: #1e2124;
-  --secondary: #f0f1f3;
-  --secondary-foreground: #1e2124;
-  --muted: #f5f5f5;
-  --muted-foreground: #5f6670;
-  --accent: #eff9cd;
-  --accent-foreground: #1e2124;
-  --destructive: #ae2941;
-  --destructive-foreground: #ffffff;
-  --border: #e3e5e8;
-  --input: #e3e5e8;
-  --ring: #5d21d0;
+  /* Base */
+  --background: oklch(0.964 0.012 291.3); /* #f3f2fb */
+  --foreground: oklch(0.237 0.047 291.6); /* #1f1a33 */
+  --card: oklch(1.000 0.000 0); /* #ffffff */
+  --card-foreground: oklch(0.237 0.047 291.6); /* #1f1a33 */
+  --popover: oklch(1.000 0.000 0); /* #ffffff */
+  --popover-foreground: oklch(0.237 0.047 291.6); /* #1f1a33 */
+  --primary: oklch(0.521 0.228 289.0); /* #6d3fe0 */
+  --primary-foreground: oklch(1.000 0.000 0); /* #ffffff */
+  --secondary: oklch(0.942 0.018 293.1); /* #eceaf7 */
+  --secondary-foreground: oklch(0.237 0.047 291.6); /* #1f1a33 */
+  --muted: oklch(0.954 0.013 295.3); /* #f0eef8 */
+  --muted-foreground: oklch(0.476 0.044 294.9); /* #5e5873 */
+  --accent: oklch(0.595 0.225 352.2); /* #d9268c */
+  --accent-foreground: oklch(1.000 0.000 0); /* #ffffff */
+  --destructive: oklch(0.500 0.168 16.1); /* #ae2941 */
+  --destructive-foreground: oklch(1.000 0.000 0); /* #ffffff */
+  --border: oklch(0.911 0.023 294.0); /* #e2dff0 */
+  --input: oklch(0.883 0.029 294.5); /* #d9d5ea */
+  --ring: oklch(0.521 0.228 289.0); /* #6d3fe0 */
 
-  --chart-1: #5d21d0;
-  --chart-2: #c8f04b;
-  --chart-3: #10a674;
-  --chart-4: #0160c1;
-  --chart-5: #5f6670;
+  /* Graphiques */
+  --chart-1: oklch(0.521 0.228 289.0); /* #6d3fe0 */
+  --chart-2: oklch(0.595 0.225 352.2); /* #d9268c */
+  --chart-3: oklch(0.643 0.137 162.7); /* #10a674 */
+  --chart-4: oklch(0.501 0.170 255.9); /* #0160c1 */
+  --chart-5: oklch(0.508 0.018 257.2); /* #5f6670 */
 
   /* Couleurs propres à Ariane */
-  --ia: #5d21d0;
-  --ia-foreground: #ffffff;
-  --success: #0b7a55;
-  --success-bg: #e5f6ec;
-  --warning: #8a5a00;
-  --warning-bg: #fff4db;
-  --accent-text: #4d6b00;
-  --tag-bleu: #e2f5fe;
-  --tag-bleu-text: #0160c1;
-  --tag-rose: #feecf6;
-  --tag-rose-text: #a42c71;
-  --tag-lime: #f3fad5;
-  --tag-lime-text: #556e0e;
+  --ia: oklch(0.460 0.237 288.5); /* #5d21d0 */
+  --ia-foreground: oklch(1.000 0.000 0); /* #ffffff */
+  --success: oklch(0.514 0.108 163.1); /* #0b7a55 */
+  --success-bg: oklch(0.958 0.022 160.2); /* #e5f6ec */
+  --warning: oklch(0.508 0.108 73.3); /* #8a5a00 */
+  --warning-bg: oklch(0.969 0.035 87.1); /* #fff4db */
+  --accent-text: oklch(0.509 0.193 351.6); /* #b01d72 */
+  --tag-bleu: oklch(0.959 0.023 227.7); /* #e2f5fe */
+  --tag-bleu-text: oklch(0.501 0.170 255.9); /* #0160c1 */
+  --tag-rose: oklch(0.960 0.023 342.9); /* #feecf6 */
+  --tag-rose-text: oklch(0.500 0.169 349.7); /* #a42c71 */
+  --tag-violet: oklch(0.939 0.029 298.9); /* #ede7fc */
+  --tag-violet-text: oklch(0.444 0.199 287.8); /* #5530b8 */
 
-  --sidebar: #fafafa;
-  --sidebar-foreground: #1e2124;
-  --sidebar-primary: #c8f04b;
-  --sidebar-primary-foreground: #1e2124;
-  --sidebar-accent: #eff9cd;
-  --sidebar-accent-foreground: #1e2124;
-  --sidebar-border: #e5e5e5;
-  --sidebar-ring: #5d21d0;
+  /* Priorités (texte ou icône, toujours avec un libellé) */
+  --priority-low: oklch(0.527 0.137 150.1); /* #15803d */
+  --priority-medium: oklch(0.553 0.174 38.4); /* #c2410c */
+  --priority-high: oklch(0.505 0.190 27.5); /* #b91c1c */
 
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, sans-serif, system-ui;
+  /* Étapes du kanban (fonds pastel, texte foreground dessus) */
+  --stage-a-contacter: oklch(0.945 0.020 264.5); /* #e6edfb */
+  --stage-contacte: oklch(0.939 0.029 298.9); /* #ede7fc */
+  --stage-en-discussion: oklch(0.948 0.028 342.3); /* #fce7f3 */
+  --stage-proposition-envoyee: oklch(0.956 0.029 72.5); /* #fdeedc */
+  --stage-signe: oklch(0.952 0.026 161.9); /* #e1f5ea */
+  --stage-pas-pour-cette-fois: oklch(0.943 0.008 293.9); /* #ecebf1 */
+
+  /* Barre latérale (fond violet foncé, texte clair) */
+  --sidebar: oklch(0.230 0.108 288.2); /* #1e0b4b */
+  --sidebar-foreground: oklch(0.942 0.024 296.1); /* #ede9fb */
+  --sidebar-muted-foreground: oklch(0.763 0.067 295.5); /* #b5aad9 */
+  --sidebar-primary: oklch(0.521 0.228 289.0); /* #6d3fe0 */
+  --sidebar-primary-foreground: oklch(1.000 0.000 0); /* #ffffff */
+  --sidebar-accent: oklch(0.294 0.121 289.4); /* #2e1a63 */
+  --sidebar-accent-foreground: oklch(1.000 0.000 0); /* #ffffff */
+  --sidebar-accent-text: oklch(0.768 0.143 347.8); /* #f58cc4 */
+  --sidebar-border: oklch(0.308 0.105 292.5); /* #33215f */
+  --sidebar-ring: oklch(0.709 0.159 293.5); /* #a78bfa */
+
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   --radius: 0.425rem;
@@ -84,56 +107,65 @@
 }
 
 .dark {
-  --background: #0a0a0a;
-  --foreground: #fafafa;
-  --card: #171717;
-  --card-foreground: #fafafa;
-  --popover: #262626;
-  --popover-foreground: #fafafa;
-  --primary: #cfff3d;
-  --primary-foreground: #1e2124;
-  --secondary: #363636;
-  --secondary-foreground: #ffffff;
-  --muted: #262626;
-  --muted-foreground: #a1a1a1;
-  --accent: #2a3311;
-  --accent-foreground: #fafafa;
-  --destructive: #ff6467;
-  --destructive-foreground: #1e2124;
-  --border: #282828;
-  --input: #343434;
-  --ring: #a78bfa;
+  --background: oklch(0.163 0.031 295.0); /* #0f0b1a */
+  --foreground: oklch(0.955 0.016 297.5); /* #f1eefa */
+  --card: oklch(0.213 0.039 294.3); /* #1a1529 */
+  --card-foreground: oklch(0.955 0.016 297.5); /* #f1eefa */
+  --popover: oklch(0.245 0.043 295.0); /* #221c33 */
+  --popover-foreground: oklch(0.955 0.016 297.5); /* #f1eefa */
+  --primary: oklch(0.573 0.213 290.0); /* #7c55ea */
+  --primary-foreground: oklch(1.000 0.000 0); /* #ffffff */
+  --secondary: oklch(0.279 0.053 293.8); /* #2a2340 */
+  --secondary-foreground: oklch(0.955 0.016 297.5); /* #f1eefa */
+  --muted: oklch(0.245 0.043 295.0); /* #221c33 */
+  --muted-foreground: oklch(0.732 0.045 297.1); /* #aba3c2 */
+  --accent: oklch(0.557 0.213 353.1); /* #c81f7e */
+  --accent-foreground: oklch(1.000 0.000 0); /* #ffffff */
+  --destructive: oklch(0.702 0.189 22.2); /* #ff6467 */
+  --destructive-foreground: oklch(0.237 0.047 291.6); /* #1f1a33 */
+  --border: oklch(0.286 0.049 295.0); /* #2c2540 */
+  --input: oklch(0.340 0.056 294.7); /* #3a3252 */
+  --ring: oklch(0.709 0.159 293.5); /* #a78bfa */
+  --chart-1: oklch(0.709 0.159 293.5); /* #a78bfa */
+  --chart-2: oklch(0.768 0.143 347.8); /* #f58cc4 */
+  --chart-3: oklch(0.643 0.137 162.7); /* #10a674 */
+  --chart-4: oklch(0.693 0.165 254.0); /* #4a9eff */
+  --chart-5: oklch(0.614 0.022 257.5); /* #7c8592 */
+  --ia: oklch(0.709 0.159 293.5); /* #a78bfa */
+  --ia-foreground: oklch(0.237 0.047 291.6); /* #1f1a33 */
+  --success: oklch(0.763 0.154 159.3); /* #3fcf8e */
+  --success-bg: oklch(0.257 0.037 165.4); /* #10291f */
+  --warning: oklch(0.817 0.140 80.1); /* #f2b84b */
+  --warning-bg: oklch(0.260 0.044 83.8); /* #2e2208 */
+  --accent-text: oklch(0.768 0.143 347.8); /* #f58cc4 */
+  --tag-bleu: oklch(0.258 0.047 241.2); /* #0b2638 */
+  --tag-bleu-text: oklch(0.796 0.111 244.6); /* #7cc4ff */
+  --tag-rose: oklch(0.257 0.068 349.5); /* #3a1328 */
+  --tag-rose-text: oklch(0.792 0.122 348.6); /* #f59ac8 */
+  --tag-violet: oklch(0.279 0.082 291.2); /* #2a1f4d */
+  --tag-violet-text: oklch(0.805 0.110 295.0); /* #c4b1ff */
+  --priority-low: oklch(0.800 0.182 151.7); /* #4ade80 */
+  --priority-medium: oklch(0.758 0.159 55.9); /* #fb923c */
+  --priority-high: oklch(0.711 0.166 22.2); /* #f87171 */
+  --stage-a-contacter: oklch(0.251 0.050 265.0); /* #16213a */
+  --stage-contacte: oklch(0.249 0.068 290.6); /* #221a3f */
+  --stage-en-discussion: oklch(0.257 0.068 349.5); /* #3a1328 */
+  --stage-proposition-envoyee: oklch(0.268 0.040 67.7); /* #33220f */
+  --stage-signe: oklch(0.257 0.037 165.4); /* #10291f */
+  --stage-pas-pour-cette-fois: oklch(0.257 0.026 294.3); /* #24212f */
+  --sidebar: oklch(0.172 0.063 293.2); /* #120828 */
+  --sidebar-foreground: oklch(0.942 0.024 296.1); /* #ede9fb */
+  --sidebar-muted-foreground: oklch(0.763 0.067 295.5); /* #b5aad9 */
+  --sidebar-primary: oklch(0.573 0.213 290.0); /* #7c55ea */
+  --sidebar-primary-foreground: oklch(1.000 0.000 0); /* #ffffff */
+  --sidebar-accent: oklch(0.256 0.101 289.2); /* #24154f */
+  --sidebar-accent-foreground: oklch(1.000 0.000 0); /* #ffffff */
+  --sidebar-accent-text: oklch(0.768 0.143 347.8); /* #f58cc4 */
+  --sidebar-border: oklch(0.276 0.096 291.4); /* #2a1b52 */
+  --sidebar-ring: oklch(0.709 0.159 293.5); /* #a78bfa */
 
-  --chart-1: #a78bfa;
-  --chart-2: #cfff3d;
-  --chart-3: #10a674;
-  --chart-4: #4a9eff;
-  --chart-5: #7c8592;
-
-  --ia: #a78bfa;
-  --ia-foreground: #1e2124;
-  --success: #3fcf8e;
-  --success-bg: #10291f;
-  --warning: #f2b84b;
-  --warning-bg: #2e2208;
-  --accent-text: #cfff3d;
-  --tag-bleu: #0b2638;
-  --tag-bleu-text: #7cc4ff;
-  --tag-rose: #3a1328;
-  --tag-rose-text: #f59ac8;
-  --tag-lime: #232b0a;
-  --tag-lime-text: #cfff3d;
-
-  --sidebar: #171717;
-  --sidebar-foreground: #fafafa;
-  --sidebar-primary: #cfff3d;
-  --sidebar-primary-foreground: #1e2124;
-  --sidebar-accent: #262626;
-  --sidebar-accent-foreground: #fafafa;
-  --sidebar-border: #282828;
-  --sidebar-ring: #a78bfa;
-
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, sans-serif, system-ui;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --font-serif: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   --radius: 0.425rem;
@@ -199,17 +231,37 @@
   --color-tag-bleu-text: var(--tag-bleu-text);
   --color-tag-rose: var(--tag-rose);
   --color-tag-rose-text: var(--tag-rose-text);
-  --color-tag-lime: var(--tag-lime);
-  --color-tag-lime-text: var(--tag-lime-text);
+  --color-tag-violet: var(--tag-violet);
+  --color-tag-violet-text: var(--tag-violet-text);
+  --color-priority-low: var(--priority-low);
+  --color-priority-medium: var(--priority-medium);
+  --color-priority-high: var(--priority-high);
+  --color-stage-a-contacter: var(--stage-a-contacter);
+  --color-stage-contacte: var(--stage-contacte);
+  --color-stage-en-discussion: var(--stage-en-discussion);
+  --color-stage-proposition-envoyee: var(--stage-proposition-envoyee);
+  --color-stage-signe: var(--stage-signe);
+  --color-stage-pas-pour-cette-fois: var(--stage-pas-pour-cette-fois);
+  --color-sidebar-muted-foreground: var(--sidebar-muted-foreground);
+  --color-sidebar-accent-text: var(--sidebar-accent-text);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
 
+  /* Échelle typographique : texte courant 14 px (text-sm), secondaire 12 px (text-xs),
+     titres de cards 16 px (text-base), titre de page 24 px puis 28 px (text-2xl / text-3xl) */
+  --text-3xl: 1.75rem;
+  --text-3xl--line-height: 1.2;
+
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --font-heading: var(--font-heading);
 
   --shadow-2xs: var(--shadow-2xs);
   --shadow-xs: var(--shadow-xs);
@@ -227,6 +279,13 @@
     @apply border-border outline-ring;
   }
   body {
-    @apply bg-background text-foreground;
+    /* Texte courant à 14 px par défaut, en Manrope */
+    @apply bg-background text-foreground font-sans text-sm antialiased;
+  }
+  /* Titres (pages, cards, colonnes du kanban) en Outfit */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
   }
 }

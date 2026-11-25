@@ -10,7 +10,7 @@ function Indicateur({ libelle, valeur, sousTexte, icone: Icone }: { libelle: str
         <p className="text-sm text-muted-foreground">{libelle}</p>
         <Icone aria-hidden="true" className="shrink-0 text-muted-foreground" />
       </div>
-      <p className="mt-1 text-2xl font-bold tracking-tight">{valeur}</p>
+      <p className="mt-1 font-heading text-2xl font-semibold tracking-tight">{valeur}</p>
       {sousTexte && <p className="text-xs text-muted-foreground">{sousTexte}</p>}
     </li>
   )

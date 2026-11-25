@@ -2,6 +2,7 @@ import { NavLink, useMatch } from 'react-router'
 import { CaretDoubleLeftIcon, CaretDoubleRightIcon, FireIcon, QuestionIcon } from '@phosphor-icons/react'
 
 import Logo from '@/components/commun/Logo'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
   Sidebar,
@@ -17,9 +18,12 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { NAVIGATION, type EntreeNavigation } from '@/layouts/navigation'
 
-/** Classes communes aux entrées de menu : 40 px de haut, icône 20 px, carré de 40 px quand la barre est repliée */
+/**
+ * Entrées de menu : 40 px de haut, icône 20 px dans une pastille de 32 px, carré de 40 px quand la barre est repliée.
+ * Survol : fond violet très léger (sidebar-accent) et icône plus claire. Page active : pastille violette derrière l'icône.
+ */
 const CLASSES_ENTREE =
-  'h-10 gap-3 text-[0.9375rem] [&_svg]:size-5 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:p-2.5! data-active:font-semibold data-active:text-foreground'
+  'h-10 gap-2.5 pl-1 text-[0.9375rem] text-sidebar-foreground [&_svg]:size-5 group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:p-1! data-active:bg-transparent data-active:font-semibold data-active:text-sidebar-foreground data-active:hover:bg-sidebar-accent'
 
 function EntreeMenu({ libelle, chemin, icone: Icone }: EntreeNavigation) {
   const actif = useMatch({ path: chemin, end: false }) !== null
@@ -27,7 +31,18 @@ function EntreeMenu({ libelle, chemin, icone: Icone }: EntreeNavigation) {
     <SidebarMenuItem>
       <SidebarMenuButton asChild isActive={actif} tooltip={libelle} className={CLASSES_ENTREE}>
         <NavLink to={chemin}>
-          <Icone weight={actif ? 'fill' : 'regular'} aria-hidden="true" />
+          {/* Graisse « regular » dans tous les états */}
+          <span
+            aria-hidden="true"
+            className={cn(
+              'grid size-8 shrink-0 place-items-center rounded-md transition-colors',
+              actif
+                ? 'bg-sidebar-primary text-sidebar-primary-foreground'
+                : 'text-sidebar-muted-foreground group-hover/menu-button:text-sidebar-accent-foreground',
+            )}
+          >
+            <Icone weight="regular" />
+          </span>
           <span>{libelle}</span>
         </NavLink>
       </SidebarMenuButton>
@@ -50,7 +65,7 @@ function BoutonReplier() {
           onClick={toggleSidebar}
           aria-label={libelle}
           aria-expanded={!replie}
-          className="size-10 shrink-0 text-muted-foreground"
+          className="size-10 shrink-0 text-sidebar-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground aria-expanded:bg-transparent aria-expanded:text-sidebar-muted-foreground aria-expanded:hover:bg-sidebar-accent aria-expanded:hover:text-sidebar-accent-foreground"
         >
           <Icone aria-hidden="true" />
         </Button>
@@ -70,9 +85,9 @@ function PastilleSerie({ jours }: { jours: number }) {
       <TooltipTrigger asChild>
         <p
           tabIndex={state === 'collapsed' ? 0 : -1}
-          className="flex h-9 items-center gap-2 rounded-md bg-secondary px-2.5 text-xs font-medium text-secondary-foreground group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
+          className="flex h-9 items-center gap-2 rounded-md bg-sidebar-accent px-2.5 text-xs font-medium text-sidebar-foreground group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
         >
-          <FireIcon weight="fill" size={16} aria-hidden="true" className="shrink-0 text-accent-text" />
+          <FireIcon weight="fill" size={16} aria-hidden="true" className="shrink-0 text-sidebar-accent-text" />
           <span className="truncate group-data-[collapsible=icon]:sr-only">{texte}</span>
         </p>
       </TooltipTrigger>
@@ -89,7 +104,7 @@ export default function BarreLaterale({ joursActifs }: { joursActifs: number }) 
       <SidebarHeader className="gap-3 p-3">
         {/* Logo à gauche, double chevron à droite ; empilés quand la barre est repliée */}
         <div className="flex items-center justify-between gap-2 group-data-[collapsible=icon]:flex-col">
-          <Logo />
+          <Logo surFondSombre />
           <BoutonReplier />
         </div>
         <PastilleSerie jours={joursActifs} />

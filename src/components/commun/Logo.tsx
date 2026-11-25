@@ -3,8 +3,9 @@ import { Link } from 'react-router'
 /**
  * Logo Ariane : pastille « A » + nom + « CRM freelance ».
  * Dans la barre latérale repliée, seul le « A » reste visible.
+ * surFondSombre : sous-titre en couleur claire (barre latérale violet foncé).
  */
-export default function Logo() {
+export default function Logo({ surFondSombre = false }: { surFondSombre?: boolean }) {
   return (
     <Link
       to="/tableau-de-bord"
@@ -18,8 +19,10 @@ export default function Logo() {
         A
       </span>
       <span aria-hidden="true" className="min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
-        <span className="block text-lg font-bold tracking-tight">Ariane</span>
-        <span className="block text-xs text-muted-foreground">CRM freelance</span>
+        <span className="block font-heading text-lg font-bold tracking-tight">Ariane</span>
+        <span className={`block text-xs ${surFondSombre ? 'text-sidebar-muted-foreground' : 'text-muted-foreground'}`}>
+          CRM freelance
+        </span>
       </span>
     </Link>
   )
