@@ -10,7 +10,7 @@ import {
 
 import { Button } from '@/components/ui/button'
 import { initiales, nomContact } from '@/lib/format'
-import type { Contact } from '@/types/database'
+import type { ContactFiche } from '@/types/vues'
 import Bloc from '@/components/commun/Bloc'
 import BoutonCopier from '@/components/commun/BoutonCopier'
 
@@ -32,9 +32,9 @@ function urlLinkedin(valeur: string): string {
 
 /** Contact principal (email à copier, téléphone à appeler, LinkedIn) + les autres contacts de l'entreprise */
 interface CarteContactProps {
-  contacts: Contact[]
+  contacts: ContactFiche[]
   onAjouter: () => void
-  onModifier: (contact: Contact) => void
+  onModifier: (contact: ContactFiche) => void
 }
 
 export default function CarteContact({ contacts, onAjouter, onModifier }: CarteContactProps) {

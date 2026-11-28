@@ -10,6 +10,7 @@ export function useTableauDeBord() {
   const { opportunites } = useOpportunites()
   const echanges = useTable(tables.echanges)
   const actions = useTable(tables.actions)
+  const messages = useTable(tables.messages)
   const contacts = useTable(tables.contacts)
-  return { opportunites, echanges, actions, contacts }
+  return { opportunites, echanges, actions, messages, contacts }
 }

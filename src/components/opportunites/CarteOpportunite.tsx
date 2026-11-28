@@ -102,6 +102,10 @@ export default function CarteOpportunite({
               {entreprise.nom}
             </Link>
           </h3>
+          {/* Titre du projet sur une ligne ; texte complet au survol (et lu en entier par les lecteurs d'écran) */}
+          <p className="truncate text-sm text-muted-foreground" title={opportunite.titre}>
+            {opportunite.titre}
+          </p>
           <BadgeCible type={entreprise.type_cible} />
         </div>
         {!fantome && <MenuCarte opportunite={opportunite} onDeplacer={onDeplacer} aPlat={menuAPlat} />}

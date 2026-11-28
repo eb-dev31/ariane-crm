@@ -2,10 +2,11 @@
  * Calculs du tableau de bord : rien n'est stocké en double, tout est recalculé
  * à partir des tables (opportunités, échanges, actions) à l'ouverture et à chaque action.
  */
-import type { Action, Echange, Etape, TypeEchange } from '@/types/database'
-import type { OpportuniteDetaillee } from '@/types/vues'
+import type { Action, Echange, Etape, Message, TypeEchange } from '@/types/database'
+import type { ActionAvecBrouillon, OpportuniteDetaillee } from '@/types/vues'
 import { jourISO, lireJour } from './dates'
 import { ETAPES_EN_JEU, totalMontant } from './opportunites'
+import { avecBrouillon, echangesDeLaCarte } from './relations'
 
 const temps = (date: string) => new Date(date).getTime()
 const UN_JOUR = 86_400_000
@@ -50,16 +51,24 @@ export function indicateurs(opportunites: OpportuniteDetaillee[], echanges: Echa
 /* ---------- À faire aujourd'hui ---------- */
 
 export interface ActionDuJour {
-  action: Action
+  action: ActionAvecBrouillon
   opportunite: OpportuniteDetaillee
 }
 
-/** Actions à faire datées d'aujourd'hui ou avant, classées par date, heure puis score */
-export function actionsDuJour(actions: Action[], opportunites: OpportuniteDetaillee[], maintenant: Date) {
+/** Actions à faire datées d'aujourd'hui ou avant, avec leur brouillon, classées par date, heure puis score */
+export function actionsDuJour(
+  actions: Action[],
+  messages: Message[],
+  opportunites: OpportuniteDetaillee[],
+  maintenant: Date,
+) {
   const jour = jourISO(maintenant)
   const liste: ActionDuJour[] = actions
     .filter((a) => a.statut === 'a_faire' && a.date_prevue <= jour)
-    .map((action) => ({ action, opportunite: opportunites.find((o) => o.id === action.opportunite_id) }))
+    .map((action) => ({
+      action: avecBrouillon(action, messages),
+      opportunite: opportunites.find((o) => o.id === action.opportunite_id),
+    }))
     // Signé et Pas pour cette fois : plus aucune action
     .filter((x): x is ActionDuJour => !!x.opportunite && ETAPES_EN_JEU.includes(x.opportunite.etape))
     .sort(
@@ -90,7 +99,13 @@ export function prochainsRendezVous(
   return echanges
     .filter((e) => TYPES_RENDEZ_VOUS.includes(e.type) && temps(e.date) > maintenant.getTime())
     .sort((a, b) => temps(a.date) - temps(b.date))
-    .map((echange) => ({ echange, opportunite: opportunites.find((o) => o.id === echange.opportunite_id) }))
+    .map((echange) => ({
+      echange,
+      // La carte de l'échange, ou à défaut celle de son entreprise
+      opportunite:
+        opportunites.find((o) => o.id === echange.opportunite_id) ??
+        (echange.opportunite_id ? undefined : opportunites.find((o) => o.entreprise_id === echange.entreprise_id)),
+    }))
     .filter((x): x is RendezVous => !!x.opportunite)
     .slice(0, nombre)
 }
@@ -121,8 +136,8 @@ export function pistesEnAttente(
     .filter((o) => ETAPES_EN_ATTENTE.includes(o.etape))
     .filter((o) => !actions.some((a) => a.opportunite_id === o.id && a.statut === 'a_faire'))
     .flatMap((o) => {
-      const passes = echanges
-        .filter((e) => e.opportunite_id === o.id && temps(e.date) <= maintenant.getTime())
+      const passes = echangesDeLaCarte(o, echanges)
+        .filter((e) => temps(e.date) <= maintenant.getTime())
         .map((e) => temps(e.date))
       const dernier = passes.length ? Math.max(...passes) : temps(o.date_changement_etape)
       const jours = Math.floor((aujourdHui - lireJour(jourISO(new Date(dernier))).getTime()) / UN_JOUR)
@@ -144,23 +159,38 @@ export function pistesEnAttente(
 
 /* ---------- Progression ---------- */
 
+/** Actions faites (faite_le renseigné) */
+const faites = (actions: Action[]) =>
+  actions.filter((a): a is Action & { faite_le: string } => a.statut === 'faite' && !!a.faite_le)
+
 /**
- * Actions de la semaine (remise à zéro chaque lundi) :
+ * « Cette semaine » (remise à zéro chaque lundi) :
  * faites = marquées faites depuis lundi ; prévues = faites + à faire jusqu'à dimanche (retards compris).
  */
 export function progressionSemaine(actions: Action[], maintenant: Date) {
   const lundi = debutDeSemaine(maintenant)
   const dimanche = new Date(lundi)
   dimanche.setDate(dimanche.getDate() + 6)
-  const faites = actions.filter((a) => a.statut === 'faite' && temps(a.updated_at) >= lundi.getTime()).length
+  const faitesSemaine = faites(actions).filter((a) => temps(a.faite_le) >= lundi.getTime()).length
   const aFaire = actions.filter((a) => a.statut === 'a_faire' && a.date_prevue <= jourISO(dimanche)).length
-  return { faites, prevues: faites + aFaire }
+  return { faites: faitesSemaine, prevues: faitesSemaine + aFaire }
 }
 
-/** Prospects ajoutés depuis le 1er du mois (objectif du mois, en attendant votre choix sur ce qu'il compte) */
-export function ajoutesCeMois(opportunites: { created_at: string }[], maintenant: Date): number {
-  const debut = new Date(maintenant.getFullYear(), maintenant.getMonth(), 1).getTime()
-  return opportunites.filter((o) => temps(o.created_at) >= debut).length
+/**
+ * « Meilleure semaine » : record d'actions faites en une semaine (lundi → dimanche), semaine en cours comprise.
+ * Il ne peut que monter. `battueCetteSemaine` : la semaine en cours dépasse strictement toutes les précédentes.
+ */
+export function meilleureSemaine(actions: Action[], maintenant: Date) {
+  const lundiCourant = debutDeSemaine(maintenant).getTime()
+  const parSemaine = new Map<number, number>()
+  for (const a of faites(actions)) {
+    const lundi = debutDeSemaine(new Date(a.faite_le)).getTime()
+    parSemaine.set(lundi, (parSemaine.get(lundi) ?? 0) + 1)
+  }
+  const courante = parSemaine.get(lundiCourant) ?? 0
+  const precedentes = [...parSemaine].filter(([lundi]) => lundi < lundiCourant).map(([, n]) => n)
+  const recordPrecedent = Math.max(0, ...precedentes)
+  return { record: Math.max(courante, recordPrecedent), battueCetteSemaine: courante > recordPrecedent && precedentes.length > 0 }
 }
 
 /* ---------- Évolution ---------- */

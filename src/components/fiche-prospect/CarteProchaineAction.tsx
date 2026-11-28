@@ -1,16 +1,16 @@
-import { CalendarBlankIcon, CheckIcon, WarningIcon } from '@phosphor-icons/react'
+import { CalendarIcon, CheckSquareIcon, WarningIcon } from '@phosphor-icons/react'
 
 import { Button } from '@/components/ui/button'
-import { jourCourt, jourISO } from '@/lib/dates'
+import { heureCourte, jourCourt, jourISO } from '@/lib/dates'
 import { nomContact } from '@/lib/format'
-import type { Contact } from '@/types/database'
+import type { ContactFiche } from '@/types/vues'
 import { LIBELLES_TYPE_ACTION } from '@/types/libelles'
 import type { OpportuniteDetaillee } from '@/types/vues'
 import Bloc from '@/components/commun/Bloc'
 
 interface CarteProchaineActionProps {
   opportunite: OpportuniteDetaillee | null
-  contacts: Contact[]
+  contacts: ContactFiche[]
   aujourdHui: Date
   onMarquerFaite: (id: string) => void
 }
@@ -27,7 +27,7 @@ function Etat({ datePrevue, aujourdHui }: { datePrevue: string; aujourdHui: Date
     )
   }
   return (
-    <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-medium">
+    <span className="rounded-full bg-card px-2.5 py-0.5 text-xs font-medium">
       {datePrevue === jour ? 'Aujourd’hui' : 'Prévue'}
     </span>
   )
@@ -43,20 +43,21 @@ export default function CarteProchaineAction({ opportunite, contacts, aujourdHui
       id="bloc-prochaine-action"
       titre="Prochaine action"
       aDroite={action && <Etat datePrevue={action.date_prevue} aujourdHui={aujourdHui} />}
-      className={action ? 'border-foreground' : undefined}
+      // Mise en avant : fond dégradé violet pâle → rose pâle quand une action est prévue
+      className={action ? 'bg-linear-to-br from-violet-pastel to-rose-pastel' : undefined}
     >
       {action ? (
         <>
           <p className="flex items-center gap-2 font-semibold">
-            <CalendarBlankIcon aria-hidden="true" />
+            <CalendarIcon aria-hidden="true" className="text-violet-texte" />
             {LIBELLES_TYPE_ACTION[action.type]} · {jourCourt(action.date_prevue, aujourdHui)}
-            {action.heure && `, ${action.heure.replace(':', 'h')}`}
+            {action.heure && `, ${heureCourte(action.heure)}`}
           </p>
           {contact && <p className="mt-1 text-sm text-muted-foreground">Avec {nomContact(contact)}</p>}
           {action.contexte && <p className="mt-3 line-clamp-3 text-sm">{action.contexte}</p>}
           <div className="mt-auto pt-4">
-            <Button variant="outline" className="h-10 w-full gap-2" onClick={() => onMarquerFaite(action.id)}>
-              <CheckIcon aria-hidden="true" />
+            <Button variant="outline" className="h-10 w-full gap-2 bg-card" onClick={() => onMarquerFaite(action.id)}>
+              <CheckSquareIcon aria-hidden="true" />
               Marquer comme fait
             </Button>
           </div>

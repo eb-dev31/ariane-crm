@@ -73,9 +73,8 @@ function SheetContent({
               className="absolute top-3 right-3"
               size="icon-sm"
             >
-              <XIcon
-              />
-              <span className="sr-only">Close</span>
+              <XIcon weight="bold" />
+              <span className="sr-only">Fermer</span>
             </Button>
           </SheetPrimitive.Close>
         )}

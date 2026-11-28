@@ -64,7 +64,7 @@ Règles d'organisation :
 - `src/components/` est rangé **par groupe, un dossier par groupe** (layout, commun, opportunites, fiche-prospect, tableau-de-bord). Un composant utilisé par un seul écran va dans le dossier de cet écran ; dès qu'il sert à deux écrans, il passe dans `commun/`.
 - **Pas de SCSS** (incompatible avec Tailwind v4). Le style passe par les classes Tailwind et les variables du thème. Si un groupe a besoin de CSS sur mesure, crée un fichier `.css` dans son dossier (ex. `components/opportunites/opportunites.css`), importé dans `src/index.css`.
 
-Routes (en français) : `/connexion`, `/bienvenue` (parcours de démarrage), `/tableau-de-bord`, `/opportunites`, `/prospects`, `/prospects/:id`, `/rendez-vous`, `/parametres`, `/aide`.
+Routes (en français) : `/connexion`, `/bienvenue` (parcours de démarrage), `/tableau-de-bord`, `/opportunites`, `/prospects`, `/prospects/:id` (entreprise), `/prospects/contact/:id` (porteur de projet sans entreprise), `/rendez-vous`, `/parametres`, `/aide`.
 
 ### Variables d'environnement
 
@@ -92,7 +92,7 @@ Routes (en français) : `/connexion`, `/bienvenue` (parcours de démarrage), `/t
   - tout le reste est neutre : chiffres clés (tuiles blanches, icône violet nuit dans un rond violet pâle), prochains rendez-vous (bordure gauche et date en violet pâle pour tous).
 - Une couleur n'est **jamais la seule information** : toujours avec son libellé.
 - Barres de progression et barres de score : dégradé `from-violet to-rose`.
-- Petits contrôles (case à cocher, interrupteur, radio, curseur) : `foreground` (gris foncé).
+- Cases à cocher : carré vide bordé ; cochée = petite coche blanche sur fond violet (`primary`, réglé dans `components/ui/checkbox.tsx`, ne pas surcharger). Autres petits contrôles (interrupteur, radio, curseur) : même logique, violet quand actif.
 - Texte ou icône « accent » sur fond clair : `text-accent-text` (framboise).
 - **IA (`ia`)** : réservé aux fonctionnalités IA (auto-complétion, ajout en une phrase, préparation de message). Ex. : badge « Auto-complété », icône `Sparkle`.
 - **États** : `success` (signé, objectif atteint, hausse), `warning` (relance proche), `destructive` (en retard, avec l'icône `Warning`). Ne jamais utiliser ces couleurs pour décorer.
@@ -214,7 +214,7 @@ Les maquettes sont des wireframes en gris : reprends leur **structure**, et appl
      - à gauche, **« Ma progression »** : « Cette semaine » (X / Y avec barre en dégradé) et « Meilleure semaine » (un chiffre), puis **les badges tout en bas du bloc**. Les jours actifs d'affilée restent dans la pastille de la barre latérale ;
      - à droite, **« Évolution »** : barres « Montant en jeu » sur 4 semaines + répartition des opportunités par étape (nombres seulement, aucun pourcentage, libellés d'étapes du kanban).
    - Sur téléphone, tout s'empile dans cet ordre : indicateurs, À faire, Prochains RDV, Pistes en attente, Ma progression, Évolution.
-2. **Opportunités** : titre + objectif du mois à droite, ajout en une phrase (placeholder d'exemple), filtres (Type de cible, Score, Réinitialiser), totaux (nombre d'opportunités, « Montant en jeu » = total des 4 premières colonnes seulement). Kanban à 6 colonnes avec compteur et total par colonne. Carte : nom, tag de cible, score /100 avec barre, montant, prochaine relance + date, menu « ⋯ ». « + Ajouter une opportunité » en bas de colonne. Légende en pied : « Glissez une carte ou utilisez « ⋯ › Déplacer vers… » » et « Score : priorité suggérée, sur 100 ».
+2. **Opportunités** : titre (rien à droite), ajout en une phrase (placeholder d'exemple), filtres (Type de cible, Score, Réinitialiser), totaux (nombre d'opportunités, « Montant en jeu » = total des 4 premières colonnes seulement). Kanban à 6 colonnes avec compteur et total par colonne. Carte : nom (de l'entreprise, ou du contact pour un porteur de projet sans entreprise), titre du projet, tag de cible, score /100 avec barre, montant, prochaine relance + date, menu « ⋯ ». « + Ajouter une opportunité » en bas de colonne. Légende en pied : « Glissez une carte ou utilisez « ⋯ › Déplacer vers… » » et « Score : priorité suggérée, sur 100 ».
 3. **Fiche prospect** : fil d'Ariane, en-tête 2 colonnes (initiales, nom, tag, ville, score + libellé, dernière activité, montant estimé ; à droite sélecteur d'étape + menu « ⋯ » + bouton principal **« Préparer un message »** avec icône `Sparkle`, qui ouvre le panneau de F4 ; il remplace « Préparer le RDV » de la maquette), 3 cartes de même hauteur (Prochaine action avec « Marquer comme fait », Contact avec boutons copier / appeler, Entreprise auto-complétée), puis historique (2/3 : champ de saisie d'échange, onglets Tous / Emails / Appels / Rendez-vous / Notes, ligne verticale reliant les icônes, le plus récent en haut) et colonne de droite (À savoir, Détail du score par critère, Documents).
 
 **Navigation** (reprendre la maquette Stitch) :
@@ -308,7 +308,15 @@ Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou 
 - Le schéma de `supabase/migrations/` remplace l'ancienne section « Données » : `profils` (et non `reglages`), fonction et entreprise d'un contact dans `postes`, échanges rattachés à une personne ou une entreprise, brouillons dans `messages`, notes « À savoir » partagées ou privées.
 - Compte démo (F6) dans le périmètre ; suggestions de prospects (F7) en Should ; offres des plateformes freelance en V2.
 
-- « Ma progression » : « Cette semaine » + « Meilleure semaine » remplacent l'objectif du mois (supprimé de la base). Si tu en trouves un nouveau en codant, signale-le-moi au lieu de choisir seul.
+- « Ma progression » : « Cette semaine » + « Meilleure semaine » remplacent l'objectif du mois (supprimé de la base).
+
+**Tranchés (29 nov.)** :
+- En-tête Opportunités : rien à la place de l'objectif du mois.
+- Carte sans entreprise (porteur de projet rattaché à un contact seul) : **une seule fiche prospect qui s'adapte**. En-tête = nom de l'entreprise, sinon nom du contact ; tag « Porteur de projet » quand il n'y a pas d'entreprise ; carte Entreprise = « Pas encore d'entreprise » + bouton « Rattacher une entreprise ». Sur le kanban, la carte affiche le nom du contact. Deux routes pour la même page : `/prospects/:id` (entreprise) et `/prospects/contact/:id` (contact sans entreprise) ; quand on rattache une entreprise, l'adresse du contact redirige vers celle de l'entreprise.
+- Titre de la carte (`opportunites.titre`) : affiché sur la carte du kanban (une ligne, tronqué avec « … », texte complet au survol) et dans l'en-tête de la fiche. À la création, pré-rempli avec l'offre visée, toujours modifiable (fenêtre « Titre, montant et offre »).
+- Supprimer un prospect = l'**archiver** (entreprise et cartes) ; supprimer un contact = le **pseudonymiser** (nom, coordonnées, notes et résumés effacés, dates et types d'échanges gardés), conformément aux règles de suppression de la base.
+
+Si tu trouves un nouvel écart en codant, signale-le-moi au lieu de choisir seul.
 
 ## Façon de travailler avec moi
 

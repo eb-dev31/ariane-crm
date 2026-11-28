@@ -43,4 +43,5 @@ export const LIBELLES_TYPE_ACTION: Record<TypeAction, string> = {
   rdv_a_preparer: 'Rendez-vous à préparer',
   proposition: 'Proposition',
   document_promis: 'Document promis',
+  autre: 'Autre',
 }

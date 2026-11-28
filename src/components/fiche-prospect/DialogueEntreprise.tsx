@@ -79,7 +79,7 @@ function Formulaire({ entreprise, onEnregistrer }: DialogueEntrepriseProps) {
       site_statut: siteStatut,
       // Le site n'est gardé que si l'entreprise en a un
       site_web: siteStatut === 'renseigne' ? vide(siteWeb) : null,
-      notes: entreprise.notes,
+      code_postal: entreprise.code_postal,
     })
   }
 

@@ -7,7 +7,7 @@ import NavigationMobile from '@/components/layout/NavigationMobile'
 import { SidebarProvider } from '@/components/ui/sidebar'
 import { tables } from '@/data/memoire'
 import type { DefinirInfosPage } from '@/hooks/useInfosPage'
-import { useReglages } from '@/hooks/useReglages'
+import { nomAffiche, useProfil } from '@/hooks/useProfil'
 import { useTable } from '@/hooks/useTable'
 import { joursActifsDAffilee } from '@/lib/progression'
 import type { InfosRoute } from './navigation'
@@ -26,8 +26,7 @@ export default function AppLayout() {
   const [infosPage, setInfosPage] = useState<InfosRoute | null>(null)
   const infos = infosPage ?? infosRoute
 
-  const reglages = useReglages()
-  const nom = reglages.nom_affiche ?? reglages.prenom_affiche ?? 'Vous'
+  const nom = nomAffiche(useProfil())
   const joursActifs = joursActifsDAffilee(useTable(tables.echanges), useTable(tables.actions))
 
   useEffect(() => {

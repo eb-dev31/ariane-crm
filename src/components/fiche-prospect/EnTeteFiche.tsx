@@ -1,12 +1,12 @@
 import { Link } from 'react-router'
 import {
+  ArchiveIcon,
   ClockIcon,
   DotsThreeOutlineIcon,
   KanbanIcon,
   MapPinIcon,
   PencilSimpleIcon,
   SparkleIcon,
-  TrashIcon,
 } from '@phosphor-icons/react'
 
 import BadgeCible from '@/components/commun/BadgeCible'
@@ -82,7 +82,10 @@ export default function EnTeteFiche({
           {initiales(entreprise.nom)}
         </div>
         <div className="flex min-w-0 flex-col gap-2">
-          <h1 className="text-2xl font-bold tracking-tight break-words md:text-3xl">{entreprise.nom}</h1>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight break-words md:text-3xl">{entreprise.nom}</h1>
+            {opportunite && <p className="mt-0.5 text-base text-muted-foreground">{opportunite.titre}</p>}
+          </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <BadgeCible type={entreprise.type_cible} />
             {entreprise.ville && (
@@ -111,7 +114,7 @@ export default function EnTeteFiche({
               variant="ghost"
               size="icon"
               className="size-10"
-              aria-label="Modifier le montant et l’offre"
+              aria-label="Modifier le titre, le montant et l’offre"
               onClick={onModifierMontant}
             >
               <PencilSimpleIcon aria-hidden="true" />
@@ -159,12 +162,12 @@ export default function EnTeteFiche({
                 </DropdownMenuItem>
                 <DropdownMenuItem className="min-h-10" onSelect={onModifierMontant}>
                   <PencilSimpleIcon aria-hidden="true" />
-                  Modifier le montant et l’offre…
+                  Modifier le titre, le montant et l’offre…
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem variant="destructive" className="min-h-10" onSelect={onSupprimer}>
-                  <TrashIcon aria-hidden="true" />
-                  Supprimer le prospect…
+                <DropdownMenuItem className="min-h-10" onSelect={onSupprimer}>
+                  <ArchiveIcon aria-hidden="true" />
+                  Archiver le prospect…
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

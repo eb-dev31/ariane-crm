@@ -15,13 +15,15 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { ChampsContact } from '@/hooks/useFicheProspect'
 import { nomContact } from '@/lib/format'
-import type { Contact } from '@/types/database'
+import type { ContactFiche } from '@/types/vues'
 import { idErreur } from '@/lib/formulaire'
 import Champ from './Champ'
 
 interface DialogueContactProps {
-  /** undefined : fenêtre fermée ; null : nouveau contact ; Contact : modification */
-  contact: Contact | null | undefined
+  /** undefined : fenêtre fermée ; null : nouveau contact ; ContactFiche : modification */
+  contact: ContactFiche | null | undefined
+  /** Ce contact est-il le contact principal de la carte ? */
+  estPrincipal: boolean
   nomEntreprise: string
   onFermer: () => void
   onEnregistrer: (champs: ChampsContact) => void
@@ -42,17 +44,18 @@ const vide = (v: string) => v.trim() || null
 
 function Formulaire({
   contact,
+  estPrincipal,
   nomEntreprise,
   onEnregistrer,
   onSupprimer,
-}: DialogueContactProps & { contact: Contact | null }) {
+}: DialogueContactProps & { contact: ContactFiche | null }) {
   const [prenom, setPrenom] = useState(contact?.prenom ?? '')
   const [nom, setNom] = useState(contact?.nom ?? '')
   const [fonction, setFonction] = useState(contact?.fonction ?? '')
   const [email, setEmail] = useState(contact?.email ?? '')
   const [telephone, setTelephone] = useState(contact?.telephone ?? '')
   const [linkedin, setLinkedin] = useState(contact?.linkedin ?? '')
-  const [principal, setPrincipal] = useState(contact?.est_principal ?? false)
+  const [principal, setPrincipal] = useState(estPrincipal)
   const [erreur, setErreur] = useState('')
   const [confirmerSuppression, setConfirmerSuppression] = useState(false)
 
@@ -70,7 +73,7 @@ function Formulaire({
       email: vide(email),
       telephone: vide(telephone),
       linkedin: vide(linkedin),
-      est_principal: principal,
+      principal,
     })
   }
 
@@ -80,8 +83,8 @@ function Formulaire({
         <DialogHeader>
           <DialogTitle>Supprimer {nomContact(contact)} ?</DialogTitle>
           <DialogDescription>
-            Ses coordonnées seront supprimées définitivement. Les échanges et les notes restent dans l’historique, sans
-            être rattachés à cette personne.
+            Son nom, ses coordonnées, les notes la concernant et le résumé de vos échanges seront effacés
+            définitivement. L’historique garde seulement la date et le type de chaque échange.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -163,11 +166,9 @@ function Formulaire({
           id="contact-principal"
           checked={principal}
           onCheckedChange={(v) => setPrincipal(v === true)}
-          // Petits contrôles en gris foncé, jamais en lime (règle du design system)
-          className="data-checked:border-foreground data-checked:bg-foreground data-checked:text-background"
         />
         <Label htmlFor="contact-principal" className="font-normal">
-          Contact principal (affiché en premier sur la fiche)
+          Contact principal (destinataire des messages, affiché en premier)
         </Label>
       </div>
 

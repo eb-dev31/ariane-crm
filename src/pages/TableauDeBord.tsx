@@ -15,13 +15,12 @@ import {
   reprendreAujourdhui,
 } from '@/hooks/useActions'
 import { useAujourdhui } from '@/hooks/useAujourdhui'
-import { useReglages } from '@/hooks/useReglages'
+import { useProfil } from '@/hooks/useProfil'
 import { useTableauDeBord } from '@/hooks/useTableauDeBord'
-import { joursActifsDAffilee } from '@/lib/progression'
 import {
   actionsDuJour,
-  ajoutesCeMois,
   indicateurs,
+  meilleureSemaine,
   montantEnJeuParSemaine,
   pistesEnAttente,
   prochainsRendezVous,
@@ -32,20 +31,17 @@ import {
 } from '@/lib/tableau-de-bord'
 import { LIBELLES_ETAPE, LIBELLES_TYPE_ACTION } from '@/types/libelles'
 
-const FORMAT_MOIS = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' })
-
 export default function TableauDeBord() {
-  const reglages = useReglages()
+  const profil = useProfil()
   const aujourdHui = useAujourdhui()
-  const { opportunites, echanges, actions, contacts } = useTableauDeBord()
+  const { opportunites, echanges, actions, messages, contacts } = useTableauDeBord()
   const [derniere, setDerniere] = useState<{ texte: string; onAnnuler: () => void } | null>(null)
   const [annonce, setAnnonce] = useState('')
 
   // Tout est recalculé à chaque changement (pas de temps réel, pas de rechargement)
-  const { enRetard, aujourdhui } = actionsDuJour(actions, opportunites, aujourdHui)
+  const { enRetard, aujourdhui } = actionsDuJour(actions, messages, opportunites, aujourdHui)
   const chiffres = indicateurs(opportunites, echanges, aujourdHui)
-  const pistes = pistesEnAttente(opportunites, echanges, actions, reglages.delai_relance, aujourdHui)
-  const mois = FORMAT_MOIS.format(aujourdHui)
+  const pistes = pistesEnAttente(opportunites, echanges, actions, profil.delai_relance, aujourdHui)
 
   function libelle({ action, opportunite }: ActionDuJour) {
     return `« ${LIBELLES_TYPE_ACTION[action.type]} · ${opportunite.entreprise.nom} »`
@@ -80,7 +76,7 @@ export default function TableauDeBord() {
     <>
       {/* Bandeau : bonjour + date + résumé, ajout en une phrase */}
       <BandeauAccueil
-        prenom={reglages.prenom_affiche ?? ''}
+        prenom={profil.prenom}
         aujourdHui={aujourdHui}
         actionsDuJour={enRetard.length + aujourdhui.length}
         rendezVousSemaine={chiffres.rendezVousSemaine}
@@ -111,21 +107,15 @@ export default function TableauDeBord() {
         </div>
         <div className="flex min-w-0 flex-col gap-6">
           <ProchainsRendezVous rendezVous={prochainsRendezVous(echanges, opportunites, aujourdHui)} />
-          <PistesEnAttente pistes={pistes} delaiJours={reglages.delai_relance} onAjouter={ajouterPiste} />
+          <PistesEnAttente pistes={pistes} delaiJours={profil.delai_relance} onAjouter={ajouterPiste} />
         </div>
       </div>
 
-      {/* Rangée 2 — les stats (1/3 + 2/3) */}
-      <div className="mt-6 grid items-start gap-6 xl:grid-cols-3">
+      {/* Rangée 2 — les stats (1/3 + 2/3), blocs de même hauteur */}
+      <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <MaProgression
-          mois={mois.charAt(0).toUpperCase() + mois.slice(1)}
-          objectif={
-            reglages.objectif_mois
-              ? { valeur: ajoutesCeMois(opportunites, aujourdHui), cible: reglages.objectif_mois, unite: 'prospects ajoutés' }
-              : null
-          }
           semaine={progressionSemaine(actions, aujourdHui)}
-          joursActifs={joursActifsDAffilee(echanges, actions, aujourdHui)}
+          meilleure={meilleureSemaine(actions, aujourdHui)}
         />
         <div className="min-w-0 xl:col-span-2">
           <Evolution

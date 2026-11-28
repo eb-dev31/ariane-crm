@@ -87,3 +87,8 @@ export function plageSemaine(debut: Date, fin: Date): string {
   const gauche = memeMois ? String(debut.getDate()) : FORMAT_JOUR_MOIS.format(debut)
   return `${gauche} – ${FORMAT_JOUR_MOIS.format(fin)}`
 }
+
+/** Heure d'une action (colonne time : « 14:30:00 » ou « 14:30 ») → « 14h30 » */
+export function heureCourte(heure: string): string {
+  return heure.slice(0, 5).replace(':', 'h')
+}

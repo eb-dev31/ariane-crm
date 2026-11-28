@@ -10,7 +10,7 @@ import { jourISO } from './dates'
 export function joursActifsDAffilee(echanges: Echange[], actions: Action[], aujourdHui = new Date()): number {
   const joursActifs = new Set<string>([
     ...echanges.filter((e) => new Date(e.date) <= aujourdHui).map((e) => jourISO(new Date(e.date))),
-    ...actions.filter((a) => a.statut === 'faite').map((a) => jourISO(new Date(a.updated_at))),
+    ...actions.flatMap((a) => (a.statut === 'faite' && a.faite_le ? [jourISO(new Date(a.faite_le))] : [])),
   ])
 
   const curseur = new Date(aujourdHui)

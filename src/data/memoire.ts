@@ -86,6 +86,7 @@ export const tables = {
   criteres: table(demo.criteres),
   entreprises: table(demo.entreprises),
   contacts: table(demo.contacts),
+  postes: table(demo.postes),
   opportunites: table(demo.opportunites),
   echanges: table(demo.echanges),
   actions: table(demo.actions),

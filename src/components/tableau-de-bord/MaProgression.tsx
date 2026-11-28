@@ -1,12 +1,10 @@
-import { FireIcon } from '@phosphor-icons/react'
+import { TrophyIcon } from '@phosphor-icons/react'
 
 import Bloc from '@/components/commun/Bloc'
 
 interface MaProgressionProps {
-  mois: string
-  objectif: { valeur: number; cible: number; unite: string } | null
   semaine: { faites: number; prevues: number }
-  joursActifs: number
+  meilleure: { record: number; battueCetteSemaine: boolean }
 }
 
 /** Barre de progression en dégradé violet → rose ; l’information est portée par le texte */
@@ -19,27 +17,17 @@ function Barre({ valeur, max }: { valeur: number; max: number }) {
   )
 }
 
-/** Objectif du mois, actions de la semaine, jours actifs d'affilée (les badges viendront en bas, en dernier) */
-export default function MaProgression({ mois, objectif, semaine, joursActifs }: MaProgressionProps) {
+/**
+ * « Cette semaine » (actions faites / prévues) et « Meilleure semaine » (record, qui ne peut que monter).
+ * Jamais de comparaison négative. Les jours actifs d'affilée sont dans la barre latérale ; les badges viendront en bas, en dernier.
+ */
+export default function MaProgression({ semaine, meilleure }: MaProgressionProps) {
   return (
-    <Bloc id="bloc-progression" titre="Ma progression" aDroite={<span className="text-sm text-muted-foreground">{mois}</span>}>
-      <div className="flex flex-col gap-5">
-        {objectif && (
-          <div>
-            <p className="flex items-baseline justify-between gap-2 text-sm">
-              <span>Objectif du mois</span>
-              <span className="font-semibold">
-                {objectif.valeur} / {objectif.cible}
-              </span>
-            </p>
-            <p className="text-xs text-muted-foreground">{objectif.unite}</p>
-            <Barre valeur={objectif.valeur} max={objectif.cible} />
-          </div>
-        )}
-
+    <Bloc id="bloc-progression" titre="Ma progression" className="h-full">
+      <div className="flex flex-col gap-8">
         <div>
           <p className="flex items-baseline justify-between gap-2 text-sm">
-            <span>Actions de la semaine</span>
+            <span className="font-semibold">Cette semaine</span>
             <span className="font-semibold">
               {semaine.faites} / {semaine.prevues}
             </span>
@@ -47,24 +35,27 @@ export default function MaProgression({ mois, objectif, semaine, joursActifs }: 
           <p className="text-xs text-muted-foreground">
             {semaine.prevues === 0
               ? 'Aucune action prévue cette semaine.'
-              : `${semaine.faites} faite${semaine.faites > 1 ? 's' : ''} sur ${semaine.prevues} prévue${semaine.prevues > 1 ? 's' : ''} · remise à zéro chaque lundi`}
+              : `${semaine.faites} action${semaine.faites > 1 ? 's' : ''} faite${semaine.faites > 1 ? 's' : ''} sur ${semaine.prevues} prévue${semaine.prevues > 1 ? 's' : ''} · remise à zéro chaque lundi`}
           </p>
           <Barre valeur={semaine.faites} max={semaine.prevues} />
         </div>
 
-        <p className="flex items-center gap-3 rounded-carte bg-orange-pastel px-3 py-3 text-sm">
-          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-card shadow-xs"><FireIcon className="text-orange" /></span>
-          {joursActifs > 0 ? (
-            <span>
-              <span className="font-semibold">
-                {joursActifs} jour{joursActifs > 1 ? 's' : ''} actif{joursActifs > 1 ? 's' : ''}
-              </span>{' '}
-              d’affilée
+        <div className="flex items-center gap-3 rounded-carte bg-orange-pastel px-3 py-3 text-sm">
+          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-card shadow-xs">
+            <TrophyIcon className="text-orange" />
+          </span>
+          <p className="min-w-0 flex-1">
+            <span className="block font-semibold">Meilleure semaine</span>
+            <span className="text-xs text-muted-foreground">
+              {meilleure.battueCetteSemaine
+                ? 'Nouveau record cette semaine, bravo !'
+                : meilleure.record === 0
+                  ? 'Votre record démarre à votre première action faite.'
+                  : 'Votre record d’actions faites en une semaine.'}
             </span>
-          ) : (
-            <span>Une nouvelle série commence à votre prochain échange.</span>
-          )}
-        </p>
+          </p>
+          <span className="font-heading text-xl font-semibold">{meilleure.record}</span>
+        </div>
       </div>
     </Bloc>
   )

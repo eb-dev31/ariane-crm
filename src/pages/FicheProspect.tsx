@@ -27,16 +27,17 @@ import {
   marquerMessageEnvoye,
   modifierEntreprise,
   modifierOpportunite,
+  archiverProspect,
   supprimerContact,
-  supprimerProspect,
   useFicheProspect,
 } from '@/hooks/useFicheProspect'
 import { useInfosPage } from '@/hooks/useInfosPage'
 import { changerEtape } from '@/hooks/useOpportunites'
-import { useReglages } from '@/hooks/useReglages'
+import { useProfil } from '@/hooks/useProfil'
 import { demandeConfirmation } from '@/lib/opportunites'
 import { detailScore } from '@/lib/score'
-import type { Contact, Etape } from '@/types/database'
+import type { Etape } from '@/types/database'
+import type { ContactFiche } from '@/types/vues'
 import { LIBELLES_ETAPE } from '@/types/libelles'
 
 /** D'où vient-on ? Le fil d'Ariane remonte vers les opportunités si on vient du kanban, sinon vers les prospects */
@@ -51,15 +52,15 @@ export default function FicheProspect() {
   const { id } = useParams()
   const fiche = useFicheProspect(id)
   const criteres = useCriteres()
-  const reglages = useReglages()
+  const profil = useProfil()
   const aujourdHui = useAujourdhui()
   const naviguer = useNavigate()
 
   const [demande, setDemande] = useState<DemandeChangement | null>(null)
   const [panneauOuvert, setPanneauOuvert] = useState(false)
   const [suppression, setSuppression] = useState(false)
-  // undefined : fermée ; null : nouveau contact ; Contact : modification
-  const [contactEdite, setContactEdite] = useState<Contact | null | undefined>(undefined)
+  // undefined : fermée ; null : nouveau contact ; ContactFiche : modification
+  const [contactEdite, setContactEdite] = useState<ContactFiche | null | undefined>(undefined)
   const [entrepriseEditee, setEntrepriseEditee] = useState(false)
   const [montantEdite, setMontantEdite] = useState(false)
   const [annonce, setAnnonce] = useState('')
@@ -127,8 +128,8 @@ export default function FicheProspect() {
           aVenir={fiche.aVenir}
           aujourdHui={aujourdHui}
           onAjouter={(echange) => {
-            if (!opportunite) return
-            ajouterEchange({ ...echange, opportunite_id: opportunite.id })
+            // L'échange est rattaché à l'entreprise, et à la carte si elle existe
+            ajouterEchange({ ...echange, entreprise_id: entreprise.id, opportunite_id: opportunite?.id ?? null })
             setAnnonce('Échange ajouté en haut de l’historique.')
           }}
         />
@@ -137,8 +138,8 @@ export default function FicheProspect() {
           <BlocASavoir
             notes={fiche.notes}
             contacts={contacts}
-            onAjouter={(texte) => {
-              ajouterNoteASavoir({ entreprise_id: entreprise.id, contact_id: null, texte })
+            onAjouter={(texte, privee) => {
+              ajouterNoteASavoir({ entreprise_id: entreprise.id, contact_id: null, texte, privee })
               setAnnonce('Information ajoutée dans « À savoir ».')
             }}
           />
@@ -157,9 +158,9 @@ export default function FicheProspect() {
           onFermer={() => setPanneauOuvert(false)}
           opportunite={opportunite}
           contacts={contacts}
-          signature={reglages.prenom_affiche ?? ''}
+          signature={profil.prenom}
           onEnvoye={(message) => {
-            marquerMessageEnvoye({ ...message, opportunite_id: opportunite.id })
+            marquerMessageEnvoye({ ...message, entreprise_id: entreprise.id, opportunite_id: opportunite.id })
             setPanneauOuvert(false)
             setAnnonce('Message marqué comme envoyé. Il apparaît dans l’historique.')
           }}
@@ -178,10 +179,11 @@ export default function FicheProspect() {
 
       <DialogueContact
         contact={contactEdite}
+        estPrincipal={!!contactEdite && contactEdite.id === opportunite?.contact_id}
         nomEntreprise={entreprise.nom}
         onFermer={() => setContactEdite(undefined)}
         onEnregistrer={(champs) => {
-          enregistrerContact(entreprise.id, contactEdite?.id ?? null, champs)
+          enregistrerContact(entreprise.id, opportunite, contactEdite?.id ?? null, champs)
           setAnnonce(contactEdite ? 'Contact modifié.' : 'Contact ajouté.')
           setContactEdite(undefined)
         }}
@@ -211,7 +213,7 @@ export default function FicheProspect() {
           onEnregistrer={(champs) => {
             modifierOpportunite(opportunite.id, champs)
             setMontantEdite(false)
-            setAnnonce('Montant et offre enregistrés.')
+            setAnnonce('Titre, montant et offre enregistrés.')
           }}
         />
       )}
@@ -223,7 +225,7 @@ export default function FicheProspect() {
         onConfirmer={() => {
           setSuppression(false)
           naviguer('/opportunites', { replace: true })
-          supprimerProspect(entreprise.id)
+          archiverProspect(entreprise.id)
         }}
       />
     </>

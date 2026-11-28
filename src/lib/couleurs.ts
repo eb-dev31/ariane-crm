@@ -42,4 +42,5 @@ export const COULEURS_TYPE_ACTION: Record<TypeAction, Couleur> = {
   rdv_a_preparer: ROSE, // En discussion
   document_promis: ROSE, // En discussion
   proposition: VIOLET, // Proposition envoyée
+  autre: GRIS, // aucune étape associée
 }

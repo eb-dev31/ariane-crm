@@ -6,19 +6,19 @@ import { jourISO } from '@/lib/dates'
  * Phase 1 : tables en mémoire ; étape 3 : écriture dans la table actions de Supabase.
  */
 
-/** Une action marquée faite rejoint l'historique */
+/** Une action marquée faite rejoint l'historique (faite_le sert à « Ma progression ») */
 export function marquerActionFaite(id: string) {
-  tables.actions.modifier(id, { statut: 'faite' })
+  tables.actions.modifier(id, { statut: 'faite', faite_le: new Date().toISOString() })
 }
 
 /** Annule « faite » ou « reportée » : l'action redevient à faire */
 export function remettreAFaire(id: string) {
-  tables.actions.modifier(id, { statut: 'a_faire' })
+  tables.actions.modifier(id, { statut: 'a_faire', faite_le: null })
 }
 
 /** Une action reportée quitte « À faire aujourd'hui » et rejoint les « Pistes en attente » */
 export function reporterAction(id: string) {
-  tables.actions.modifier(id, { statut: 'reportee' })
+  tables.actions.modifier(id, { statut: 'reportee', faite_le: null })
 }
 
 /** « Ajouter à aujourd'hui » depuis une action reportée : elle redevient à faire, datée du jour */
@@ -35,6 +35,6 @@ export function ajouterRelanceAujourdhui(piste: { opportunite_id: string; contac
     heure: null,
     statut: 'a_faire',
     origine: 'manuelle',
-    brouillon: null,
+    faite_le: null,
   })
 }

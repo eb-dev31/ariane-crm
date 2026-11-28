@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
 import { nomContact } from '@/lib/format'
-import type { Contact } from '@/types/database'
+import type { ContactFiche } from '@/types/vues'
 import type { OpportuniteDetaillee } from '@/types/vues'
 import BoutonCopier from '@/components/commun/BoutonCopier'
 
@@ -18,7 +18,7 @@ interface PanneauMessageProps {
   ouvert: boolean
   onFermer: () => void
   opportunite: OpportuniteDetaillee
-  contacts: Contact[]
+  contacts: ContactFiche[]
   signature: string
   onEnvoye: (message: { contact_id: string | null; angle: string; texte: string }) => void
 }
@@ -28,13 +28,13 @@ interface PanneauMessageProps {
  * Phase 1 : brouillon de la prochaine action s'il existe, sinon un modèle d'exemple.
  * Étape 5 : l'IA (Edge Function) proposera l'angle et le message à partir de l'offre, de la fiche et de l'historique.
  */
-function brouillonInitial(opportunite: OpportuniteDetaillee, contact: Contact | undefined, signature: string) {
+function brouillonInitial(opportunite: OpportuniteDetaillee, contact: ContactFiche | undefined, signature: string) {
   const action = opportunite.prochaineAction
   const prenom = contact?.prenom ?? ''
   return {
     angle: action?.contexte ?? 'L’angle d’approche sera proposé par l’IA, à partir de votre offre et de l’historique.',
     texte:
-      action?.brouillon ??
+      action?.brouillon?.texte ??
       `Bonjour ${prenom},\n\n[Exemple : l’IA rédigera ici un message court, adapté à votre offre et à vos échanges.]\n\nBien à vous,\n${signature}`,
   }
 }

@@ -2,26 +2,21 @@ import { useState } from 'react'
 
 import AjoutEnUnePhrase from '@/components/commun/AjoutEnUnePhrase'
 import EnTetePage from '@/components/commun/EnTetePage'
-import ObjectifMois from '@/components/commun/ObjectifMois'
 import DialogueChangementEtape, { type DemandeChangement } from '@/components/opportunites/DialogueChangementEtape'
 import FiltresOpportunites from '@/components/opportunites/FiltresOpportunites'
 import Kanban from '@/components/opportunites/Kanban'
 import ListeParEtape from '@/components/opportunites/ListeParEtape'
 import { useIsMobile } from '@/hooks/use-mobile'
-import { useAujourdhui } from '@/hooks/useAujourdhui'
 import { useOpportunites, type InfosPasPourCetteFois } from '@/hooks/useOpportunites'
-import { useReglages } from '@/hooks/useReglages'
 import { FILTRES_PAR_DEFAUT, scoreCorrespond, type Filtres } from '@/lib/filtres-opportunites'
 import { euros } from '@/lib/format'
 import { demandeConfirmation, ETAPES_EN_JEU, totalMontant } from '@/lib/opportunites'
-import { ajoutesCeMois } from '@/lib/tableau-de-bord'
 import type { Etape } from '@/types/database'
 import { LIBELLES_ETAPE } from '@/types/libelles'
 import type { OpportuniteDetaillee } from '@/types/vues'
 
 export default function Opportunites() {
   const { opportunites, changerEtape } = useOpportunites()
-  const reglages = useReglages()
   const surTelephone = useIsMobile()
   const [filtres, setFiltres] = useState<Filtres>(FILTRES_PAR_DEFAUT)
   const [demande, setDemande] = useState<DemandeChangement | null>(null)
@@ -33,10 +28,6 @@ export default function Opportunites() {
       scoreCorrespond(o.score, filtres.score),
   )
   const montantEnJeu = totalMontant(affichees.filter((o) => ETAPES_EN_JEU.includes(o.etape)))
-
-  // Objectif du mois : prospects ajoutés depuis le 1er du mois
-  const aujourdHui = useAujourdhui()
-  const ajoutes = ajoutesCeMois(opportunites, aujourdHui)
 
   function appliquer(opportunite: OpportuniteDetaillee, etape: Etape, infos?: InfosPasPourCetteFois) {
     changerEtape(opportunite.id, etape, infos)
@@ -50,11 +41,7 @@ export default function Opportunites() {
 
   return (
     <>
-      <EnTetePage titre="Opportunités" description="Chaque échange vous rapproche de votre prochain contrat.">
-        {reglages.objectif_mois && (
-          <ObjectifMois valeur={ajoutes} objectif={reglages.objectif_mois} unite="prospects ajoutés" />
-        )}
-      </EnTetePage>
+      <EnTetePage titre="Opportunités" description="Chaque échange vous rapproche de votre prochain contrat." />
 
       <AjoutEnUnePhrase exemple="Studio Alto, agence web à Albi, cherche un renfort pour des refontes, rappeler jeudi" />
 

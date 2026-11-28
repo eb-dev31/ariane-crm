@@ -16,13 +16,13 @@ interface EvolutionProps {
 function MontantParSemaine({ semaines }: { semaines: SemaineMontant[] }) {
   const max = Math.max(...semaines.map((s) => s.montant), 1)
   return (
-    <figure aria-labelledby="titre-montant-semaines">
+    <figure aria-labelledby="titre-montant-semaines" className="flex flex-col">
       <figcaption id="titre-montant-semaines" className="text-sm font-semibold">
         Montant en jeu · 4 dernières semaines
       </figcaption>
 
       {/* Graphique visuel ; le tableau caché juste après donne les mêmes chiffres aux lecteurs d'écran */}
-      <div aria-hidden="true" className="mt-4 grid h-44 grid-cols-4 items-end gap-3 border-b border-border sm:gap-6">
+      <div aria-hidden="true" className="mt-4 grid min-h-44 flex-1 grid-cols-4 items-end gap-3 border-b border-border sm:gap-6">
         {semaines.map((s) => (
           <div key={s.debut.toISOString()} className="flex h-full flex-col items-center justify-end gap-1.5">
             <span className="text-xs font-semibold whitespace-nowrap tabular-nums">{euros(s.montant)}</span>
@@ -33,7 +33,7 @@ function MontantParSemaine({ semaines }: { semaines: SemaineMontant[] }) {
           </div>
         ))}
       </div>
-      <div aria-hidden="true" className="mt-2 grid grid-cols-4 gap-3 text-center text-xs text-muted-foreground sm:gap-6">
+      <div aria-hidden="true" className="mt-2 grid h-4 grid-cols-4 gap-3 text-center text-xs leading-4 text-muted-foreground sm:gap-6">
         {semaines.map((s) => (
           <span key={s.debut.toISOString()} className={s.enCours ? 'font-semibold text-foreground' : undefined}>
             {s.enCours ? 'Cette semaine' : plageSemaine(s.debut, s.fin)}
@@ -67,7 +67,7 @@ function RepartitionParEtape({ repartition }: { repartition: EvolutionProps['rep
   const max = Math.max(...repartition.map((r) => r.nombre), 1)
   const total = repartition.reduce((s, r) => s + r.nombre, 0)
   return (
-    <section aria-labelledby="titre-repartition">
+    <section aria-labelledby="titre-repartition" className="flex flex-col lg:pb-6">
       <div className="flex items-baseline justify-between gap-2">
         <h3 id="titre-repartition" className="text-sm font-semibold">
           Opportunités par étape
@@ -76,7 +76,7 @@ function RepartitionParEtape({ repartition }: { repartition: EvolutionProps['rep
           {total} en cours
         </span>
       </div>
-      <dl className="mt-4 flex flex-col gap-3">
+      <dl className="mt-4 flex flex-1 flex-col justify-between gap-3">
         {repartition.map(({ etape, nombre }) => (
           <div key={etape}>
             <div className="flex items-baseline justify-between gap-2 text-sm">
@@ -98,8 +98,8 @@ function RepartitionParEtape({ repartition }: { repartition: EvolutionProps['rep
 
 export default function Evolution({ semaines, repartition }: EvolutionProps) {
   return (
-    <Bloc id="bloc-evolution" titre="Évolution">
-      <div className="grid gap-8 lg:grid-cols-[3fr_2fr]">
+    <Bloc id="bloc-evolution" titre="Évolution" className="h-full">
+      <div className="grid flex-1 gap-8 lg:grid-cols-[3fr_2fr]">
         <MontantParSemaine semaines={semaines} />
         <RepartitionParEtape repartition={repartition} />
       </div>

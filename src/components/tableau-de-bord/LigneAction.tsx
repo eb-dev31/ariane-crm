@@ -5,7 +5,7 @@ import { ArrowCircleDownIcon, ArrowCircleRightIcon, ClockIcon } from '@phosphor-
 import BoutonCopier from '@/components/commun/BoutonCopier'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { jourCourt } from '@/lib/dates'
+import { heureCourte, jourCourt } from '@/lib/dates'
 import { nomContact } from '@/lib/format'
 import type { ActionDuJour } from '@/lib/tableau-de-bord'
 import type { Contact } from '@/types/database'
@@ -43,8 +43,7 @@ export default function LigneAction({ element, contact, enRetard, aujourdHui, on
           checked={false}
           onCheckedChange={(v) => v === true && onFaite()}
           aria-label={`Marquer comme faite : ${type}, ${opportunite.entreprise.nom}`}
-          // Petits contrôles en gris foncé, jamais en lime
-          className="size-5 data-checked:border-foreground data-checked:bg-foreground data-checked:text-background"
+          className="size-5"
         />
         <span aria-hidden="true" className="text-xs text-muted-foreground">
           Fait
@@ -59,7 +58,7 @@ export default function LigneAction({ element, contact, enRetard, aujourdHui, on
               {action.heure && (
                 <span className="inline-flex items-center gap-1 text-sm font-semibold">
                   <ClockIcon aria-hidden="true" size={16} />
-                  {action.heure.replace(':', 'h')}
+                  {heureCourte(action.heure)}
                 </span>
               )}
               <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', couleur.etiquette)}>{type}</span>
@@ -107,8 +106,8 @@ export default function LigneAction({ element, contact, enRetard, aujourdHui, on
 
         {action.brouillon && brouillonVisible && (
           <div id={idBrouillon} className="mt-2 flex items-start gap-2 rounded-carte bg-card p-3 shadow-xs">
-            <p className="flex-1 text-sm whitespace-pre-line">{action.brouillon}</p>
-            <BoutonCopier texte={action.brouillon} libelle="Copier le brouillon" />
+            <p className="flex-1 text-sm whitespace-pre-line">{action.brouillon.texte}</p>
+            <BoutonCopier texte={action.brouillon.texte} libelle="Copier le brouillon" />
           </div>
         )}
       </div>
