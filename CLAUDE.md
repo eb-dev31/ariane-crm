@@ -7,7 +7,8 @@ Projet fil rouge de ma formation (product builder / vibe coding, MVP en 6 semain
 Cibles de prospection : TPE/PME, porteurs de projet, agences web (sous-traitance).
 
 **Documents de référence** (à lire avant de coder une fonctionnalité) :
-- `docs/prd.md` : le PRD complet (fonctionnalités, règles, parcours, critères d'acceptation, hors périmètre).
+- `docs/prd.md` : le PRD complet (fonctionnalités, règles, parcours, critères d'acceptation, hors périmètre), copie du PRD Notion à jour du 28 nov.
+- `supabase/migrations/` : le schéma de la base, **source de vérité pour les données** (voir « Données »).
 - `maquettes/` : wireframes en gris des 3 écrans principaux.
 - `globals.css` : le thème (design system), à copier dans `src/index.css`.
 
@@ -140,7 +141,9 @@ Pas de culpabilisation : une semaine manquée affiche un message neutre et encou
 - Fiche pré-remplie à valider : **rien n'est enregistré avant le clic sur « Valider »**.
 - Sans date dans la phrase : prochaine action proposée selon le rythme de l'utilisateur.
 - Même principe pour ajouter un échange sur la fiche (rencontre, RDV sur place, appel, visio, email, note) : l'IA en tire type, date, contact et résumé, à valider.
-- Plusieurs contacts par entreprise ; chaque échange est rattaché à un contact précis.
+- Plusieurs contacts par entreprise. Un échange est rattaché au moins à une personne **ou** à une entreprise (personne inconnue) ; la carte est facultative : une rencontre sans projet se note dans l'historique de la fiche.
+- Fiche (qui) et carte (quoi faire) sont distinctes : dès qu'il y a quelqu'un à contacter ou relancer, une carte existe, au minimum en « À contacter ». L'ajout en une phrase propose fiche + carte + prochaine action ensemble, validées en une fois.
+- Bloc « À savoir » : notes sur un contact ou une entreprise, chacune partagée avec l'IA ou **privée** (jamais envoyée).
 - Objectif : fiche proposée en moins de 30 secondes, validation comprise.
 
 ### F2 — Parcours de démarrage guidé (Must)
@@ -175,12 +178,24 @@ Pas de culpabilisation : une semaine manquée affiche un message neutre et encou
 - Premier écran après connexion. Ajout d'un prospect en une phrase sans en sortir.
 - Actions du jour avec contexte et brouillon, traitées directement depuis l'écran (Faite / Reporter / Ouvrir la fiche).
 - Pistes en attente : prospects Contacté → Proposition envoyée sans échange depuis le délai réglé, + actions reportées.
-- Progression : actions faites / prévues (ajouts manuels compris), remise à zéro chaque lundi ; se met à jour sans recharger la page.
+- « Ma progression », 2 chiffres : **Cette semaine** (actions faites / prévues, ajouts manuels compris, remise à zéro chaque lundi, jauge qui avance sans recharger la page) et **Meilleure semaine** (record d'actions faites en une semaine, calculé depuis `actions`, qui ne peut que monter ; petit message de fête quand il est battu). Jamais de comparaison négative (« −3 vs semaine dernière », « à X du record »).
 - Sans action prévue : proposer d'ajouter un prospect plutôt qu'une page vide.
 - Mise à jour à l'ouverture et à chaque action, pas de temps réel.
 
+### F6 — Compte démo (Must pour un compte unique, Should pour les 3 métiers)
+- Entrée démo sur `/connexion` : compte marqué `profils.est_demo`, rempli de données fictives à dates relatives (le tableau de bord est toujours rempli).
+- Version enrichie (Should) : prénom du visiteur (affiché seulement, jamais enregistré) + choix du métier (`persona_demo` : product_designer, webdesigner, developpeur).
+- La démo repart de zéro à chaque connexion. Aucune vraie donnée, isolée par la RLS.
+
+### F7 — Suggestions de nouveaux prospects (Should, après F1 à F5)
+- Liste courte (5 à 10) d'entreprises récemment créées dans la zone et le secteur du client idéal, via l'**API Sirene de l'INSEE** (`dateCreationUniteLegale`, code NAF, commune ; clé à créer sur portail-api.insee.fr, stockée dans les secrets de l'Edge Function).
+- Bouton « Vérifier la présence en ligne » sur une suggestion, **en dernier** : appel Google Places au clic seulement, résultat affiché sans être stocké (conditions Google), on garde uniquement `google_place_id` et le statut confirmé par l'utilisateur. Plafond quotidien d'appels fixé dans Google Cloud pour rester gratuit.
+- Score et raison avec les mêmes critères que F3. « Accepter » crée la fiche entreprise + une carte « À contacter » ; « Écarter » : jamais reproposée. Une entreprise déjà enregistrée n'est jamais proposée.
+- Sans confirmation de l'utilisateur, le site reste « à vérifier ».
+- Appels aux API externes depuis une Edge Function ; table `suggestions`.
+
 ### Hors périmètre V1 (ne pas coder, même si c'est tentant)
-Envoi automatique, changement d'étape automatique, LinkedIn, import CSV/Excel, photo de carte de visite, bouton micro intégré, recherche automatique du site du prospect, audit de site, scoring par IA, suggestions par actualité, messages calés sur le ton de l'utilisateur, notifications, temps réel, multi-utilisateurs / équipe / paiement, export CSV, compte démo, app mobile hors connexion.
+Envoi automatique, changement d'étape automatique, LinkedIn, import CSV/Excel, photo de carte de visite, bouton micro intégré, recherche automatique du site du prospect (sauf la vérification Google au clic de F7), audit de site, scoring par IA, suggestions par actualité, **offres de missions des plateformes freelance (Free-work, Indeed… : V2)**, messages calés sur le ton de l'utilisateur, mini-quiz, notifications, temps réel, multi-utilisateurs / équipe / paiement, export CSV, app mobile hors connexion.
 
 ## Écrans (maquettes de référence dans `maquettes/`)
 
@@ -196,7 +211,7 @@ Les maquettes sont des wireframes en gris : reprends leur **structure**, et appl
      - à gauche, grand bloc **« À faire aujourd'hui »** : compteur, groupes En retard / Aujourd'hui, par tâche une case à cocher, l'heure si besoin, un tag de type (Relance, Email, Proposition, Rendez-vous à préparer), l'entreprise, le contact, une ligne de contexte et un bouton « Ouvrir la fiche » ;
      - à droite, empilés : **« Prochains rendez-vous »** (date + heure, entreprise, objet, mode : visio / sur place / téléphone ; lien « Agenda ») puis **« Pistes en attente »** (prospects Contacté, En discussion ou Proposition envoyée sans échange depuis le délai réglé, et actions reportées : entreprise, étape, « sans nouvelles depuis X jours », bouton « Ajouter à aujourd'hui »).
    - **Rangée 2 — les stats** (grille 1/3 + 2/3) :
-     - à gauche, **« Ma progression »** : objectif du mois (12 / 15 avec barre en dégradé), jours actifs d'affilée, puis **les badges tout en bas du bloc** ;
+     - à gauche, **« Ma progression »** : « Cette semaine » (X / Y avec barre en dégradé) et « Meilleure semaine » (un chiffre), puis **les badges tout en bas du bloc**. Les jours actifs d'affilée restent dans la pastille de la barre latérale ;
      - à droite, **« Évolution »** : barres « Montant en jeu » sur 4 semaines + répartition des opportunités par étape (nombres seulement, aucun pourcentage, libellés d'étapes du kanban).
    - Sur téléphone, tout s'empile dans cet ordre : indicateurs, À faire, Prochains RDV, Pistes en attente, Ma progression, Évolution.
 2. **Opportunités** : titre + objectif du mois à droite, ajout en une phrase (placeholder d'exemple), filtres (Type de cible, Score, Réinitialiser), totaux (nombre d'opportunités, « Montant en jeu » = total des 4 premières colonnes seulement). Kanban à 6 colonnes avec compteur et total par colonne. Carte : nom, tag de cible, score /100 avec barre, montant, prochaine relance + date, menu « ⋯ ». « + Ajouter une opportunité » en bas de colonne. Légende en pied : « Glissez une carte ou utilisez « ⋯ › Déplacer vers… » » et « Score : priorité suggérée, sur 100 ».
@@ -213,24 +228,36 @@ Responsive : utilisable dès la plus petite largeur de téléphone courante.
 
 ## Données (Supabase)
 
-Toutes les tables ont `id uuid`, `user_id uuid references auth.users`, `created_at`, `updated_at`, et **une RLS dès leur création** : un utilisateur ne lit et n'écrit que les lignes où `user_id = auth.uid()`. Supprimer une entreprise supprime en cascade ses contacts, opportunités, échanges, actions, notes et documents.
+Projet Supabase **« Ariane »**, région Paris (eu-west-3). Le schéma est dans `supabase/migrations/` : c'est la **source de vérité**. Toute modification passe par un nouveau fichier de migration, jamais par l'éditeur de tables. Les types TypeScript (`src/types/database.ts`) doivent correspondre exactement aux tables ci-dessous : à régénérer depuis Supabase (`supabase gen types`) au branchement.
 
-- `reglages` : offre, rythme (quotidien / hebdo), jours (liste), delai_relance (7 par défaut), objectif_mois, parcours_termine, prenom_affiche (« Bonjour Elise »), nom_affiche (profil : « Elise B »).
-- `criteres` : critere (type_cible, secteur, zone, effectif, site…), valeur, importance (1 à 3).
-- `entreprises` : nom, siret, adresse, ville, departement (code, ex. « 31 », sert au critère de zone du score), secteur_code, secteur_libelle, effectif, type_cible (tpe_pme, porteur_projet, agence), site_web, site_statut (renseigne, pas_de_site, a_verifier), auto_completee (booléen), notes.
-- `contacts` : entreprise_id, prenom, nom, fonction, email, telephone, linkedin, est_principal.
-- `opportunites` : entreprise_id, etape (a_contacter, contacte, en_discussion, proposition_envoyee, signe, pas_pour_cette_fois), offre_visee, montant (facultatif), score, raison_score, date_changement_etape, date_signature, motif_perte, date_recontact, celebree.
-- `echanges` : opportunite_id, contact_id (facultatif), type (rencontre, rdv_sur_place, appel, visio, email, note), sens (envoye, recu — pour les emails), date, duree_min, resume, texte_origine.
-- `actions` : opportunite_id, contact_id, type (premier_contact, relance, reponse, rdv_a_preparer, proposition, document_promis), date_prevue, heure, statut (a_faire, faite, reportee), origine (automatique, manuelle), contexte, brouillon.
-- `messages` : opportunite_id, contact_id, angle, texte, statut (brouillon, envoye).
-- `notes_a_savoir` : entreprise_id, contact_id (facultatif), texte.
-- `documents` : opportunite_id, nom, type (fichier, lien), chemin_storage ou url, description. Fichiers dans un bucket Storage privé, avec politique par `user_id`.
+Noms en français, sans accents. Toutes les tables ont `id uuid`, `user_id` (→ `profils.id`), `created_at`, `updated_at` (mis à jour par trigger) et **la RLS** : un utilisateur ne lit et n'écrit que ses lignes (`user_id = auth.uid()`).
+
+- `profils` (créé automatiquement à l'inscription, `id` = `auth.users.id`) : prenom, nom, offre, rythme (quotidien / hebdo), jours (liste), delai_relance (7), parcours_termine, est_demo, persona_demo. Pas d'objectif du mois. « Bonjour Elise » et « Elise B » se calculent depuis prenom / nom.
+- `criteres` : critere (type_cible, secteur, zone, effectif, site), valeur, importance (1 à 3).
+- `entreprises` : nom, siret, adresse, code_postal, ville, departement, secteur_code, secteur_libelle, effectif, type_cible, site_web, site_statut (renseigne, pas_de_site, a_verifier), auto_completee, google_place_id, archivee_le.
+- `contacts` : prenom, nom, email, telephone, linkedin, pseudonymise_le. **Pas d'entreprise ni de fonction ici** : elles sont dans `postes`.
+- `postes` : contact_id, entreprise_id, fonction, statut (actif, a_quitte), debut, fin. **Un seul poste actif par contact** (index unique). Sert au parcours « Anciennement chez… ».
+- `opportunites` (les cartes) : entreprise_id **ou** contact_id (au moins un), titre, offre_visee, montant, etape, score, raison_score, date_changement_etape (trigger), date_signature (si signe), motif_perte, relance_refus (six_mois, un_an — si pas_pour_cette_fois), date_recontact, celebree, archivee_le. Le contact principal d'une carte est `opportunites.contact_id`.
+- `echanges` : contact_id **ou** entreprise_id (au moins un), opportunite_id (facultatif), type (rencontre, rdv_sur_place, appel, visio, email, note), date, duree_min, resume, texte_origine, sens et lien_email (emails seulement). Un rendez-vous prévu = un échange de type visio / rdv_sur_place / appel daté dans le futur.
+- `actions` : opportunite_id (obligatoire), contact_id, type (premier_contact, relance, reponse, rdv_a_preparer, proposition, document_promis, autre), date_prevue, heure, statut (a_faire, faite, reportee), origine (automatique, manuelle), contexte, faite_le.
+- `messages` : opportunite_id, contact_id, action_id (facultatif), angle, texte, statut (brouillon, envoye), envoye_le. **Le brouillon d'une action est le message lié à cette action** (pas de colonne `brouillon` dans `actions`).
+- `notes_a_savoir` : entreprise_id **ou** contact_id, texte, privee (true = jamais envoyée à l'IA).
+- `documents` : opportunite_id, nom, type (fichier, lien), chemin_storage (`<user_id>/<fichier>` dans le bucket privé `documents`) ou url, description.
+- `ne_plus_contacter` : prenom, nom, entreprise_nom, contexte_refus, refuse_le, debloque_le + canal_deblocage + contexte_deblocage (obligatoires ensemble), contact_id.
+- `suggestions` (F7) : source (sirene, google_places, autre), identifiant_externe (unique par utilisateur et source), nom, siret, ville, departement, secteur, date_creation_entreprise, site_statut, score, raison_score, statut (proposee, acceptee, ecartee), entreprise_id (à l'acceptation), google_place_id, donnees_source (réponse Sirene uniquement, jamais de données Google).
+
+**Règles de suppression** (appliquées par la base, ne pas les contourner) :
+- Supprimer son compte supprime tout (et remet la démo à zéro).
+- Entreprise, contact ou carte encore utilisés (postes, échanges) : suppression **bloquée** → on archive (`archivee_le`) ou on pseudonymise (`pseudonymise_le`).
+- Carte Signé : jamais supprimée, seulement archivée (trigger). Carte supprimée → ses actions, messages et documents partent avec elle.
+- Action supprimée → son message est conservé, détaché.
 
 Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou côté client), pas stockés en double, sauf `score` / `raison_score` mis à jour au recalcul.
 
 ## RGPD et sécurité
 
-- Données de contacts professionnels : hébergement UE (Supabase Paris), droit d'opposition à respecter (prévoir de pouvoir supprimer un contact proprement).
+- Données de contacts professionnels : hébergement UE (Supabase Paris), droit d'opposition à respecter : liste `ne_plus_contacter` (blocage à l'ajout, déblocage tracé), pseudonymisation à 3 ans sans échange ou sur demande (coordonnées, notes et résumés effacés, mini-historique conservé).
+- Notes privées et coordonnées jamais envoyées à l'IA (elle écrit « [prénom] »).
 - RLS sur toutes les tables et sur le bucket Storage, testée avec deux comptes différents.
 - L'IA ne reçoit que le strict nécessaire à la tâche, jamais de donnée sensible. Plafond de dépense fixé chez le fournisseur.
 - Jamais de clé secrète dans le front, dans le code commité ou dans les logs.
@@ -239,7 +266,7 @@ Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou 
 
 1. **Socle** : projet Vite + Tailwind + shadcn + thème + police, layout (barre latérale, en-tête), routes. Dépôt Git local, puis dépôt GitHub **privé** `ariane-crm` sur mon compte `eb-dev31` (avec la CLI `gh` si elle est installée et connectée, sinon guide-moi pour le créer sur github.com) et premier push. Premier déploiement Vercel tout de suite (même vide) pour valider la chaîne GitHub → Vercel.
 2. **Écrans avec données fictives** (`src/data/`), un par un : Opportunités, Fiche prospect, Tableau de bord, puis Parcours de démarrage et Paramètres.
-3. **Supabase** : projet en région Paris, migrations (tables + RLS), Auth (`/connexion`), remplacement des données fictives par les vraies, script de données de test.
+3. **Supabase** : projet en région Paris et migrations (tables + RLS) **faits le 28 nov.** Reste : adapter `src/types/database.ts` et les données fictives au schéma (voir « Données »), Auth (`/connexion`), remplacement des données fictives par les vraies, script de données de test.
 4. **Entreprises** : auto-complétion via l'API Recherche d'entreprises.
 5. **IA** (Edge Functions) : ajout en une phrase, ajout d'un échange, préparation et réécriture de message.
 6. **Score par règles** et recalcul.
@@ -277,7 +304,11 @@ Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou 
 - Boutons pleins : un par bloc ou par ligne (ex. « Ouvrir la fiche » sur chaque tâche), plus « un seul par écran ».
 - Icônes en `fill` partout (et non `regular`).
 
-Il ne reste plus d'écart ouvert. Si tu en trouves un nouveau en codant, signale-le-moi au lieu de choisir seul.
+**Tranchés (28 nov., modèle de données)** :
+- Le schéma de `supabase/migrations/` remplace l'ancienne section « Données » : `profils` (et non `reglages`), fonction et entreprise d'un contact dans `postes`, échanges rattachés à une personne ou une entreprise, brouillons dans `messages`, notes « À savoir » partagées ou privées.
+- Compte démo (F6) dans le périmètre ; suggestions de prospects (F7) en Should ; offres des plateformes freelance en V2.
+
+- « Ma progression » : « Cette semaine » + « Meilleure semaine » remplacent l'objectif du mois (supprimé de la base). Si tu en trouves un nouveau en codant, signale-le-moi au lieu de choisir seul.
 
 ## Façon de travailler avec moi
 

@@ -1,171 +1,357 @@
 # PRD — Ariane, CRM de prospection pour freelances
 
-_Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion (13 nov. 2026). Les écarts avec les maquettes sont listés dans `CLAUDE.md` › « Points à trancher »._
+_Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion mis à jour le 28 nov. 2026 (le PRD Notion reste la version de référence). Les écarts tranchés sont listés dans `CLAUDE.md` › « Écarts entre PRD et maquettes »._
 
 ## 1. Vue d'ensemble
 
 **Problème résolu** : les freelances du web et du design qui démarchent des TPE et PME prospectent de façon irrégulière. La prospection leur coûte trop d'effort (informations éparpillées, saisie fastidieuse, page blanche), alors ils la repoussent jusqu'à l'urgence, et perdent des opportunités faute de suivi.
 
-**Utilisateurs cibles** : des freelances solo, experts dans leur métier mais pas dans la vente. Persona principale : Laure, product designer confirmée qui prospecte par à-coups et oublie ses relances. Personas secondaires : Nathalie, webdesigner qui rencontre ses clients sur le terrain, et Sofiane, développeur débutant sans réseau. Anti-persona : Thomas, consultant à l'aise en vente.
+**Utilisateurs cibles** : des freelances solo, experts dans leur métier mais pas dans la vente. Persona principale : Laure, product designer confirmée qui prospecte par à-coups et oublie ses relances. Personas secondaires : Nathalie, webdesigner qui rencontre ses clients sur le terrain, et Sofiane, développeur débutant sans réseau. Anti-persona : Thomas, consultant à l'aise en vente, pour qui l'outil n'est pas fait.
 
 **Valeur apportée** : un CRM léger qui se tient à jour presque tout seul et dit, au rythme choisi, qui contacter, quoi écrire et quand relancer, en quelques minutes par séance. L'utilisateur garde toujours la main sur ce qui est envoyé.
 
-**Écrans** : connexion, parcours de démarrage, tableau de bord, opportunités (kanban), fiche prospect, ajout rapide d'un prospect, paramètres (offre, client idéal, rythme).
+**Écrans** : connexion, parcours de démarrage, tableau de bord « Ma prospection de la semaine », pipeline (Opportunités), fiche prospect, ajout rapide d'un prospect, suggestions de prospects, Prospects (liste simple), Rendez-vous (version minimale), réglages (offre, client idéal, rythme), aide.
 
-**Données** : utilisateur (réglages : offre, critères du client idéal, rythme), entreprise, contacts (plusieurs par entreprise), opportunité, échange (rendez-vous, appels, mails, notes), action à faire.
+**Données** : utilisateur (avec ses réglages : offre, critères du client idéal, rythme), entreprise, contact, poste (lien daté entre un contact et une entreprise), opportunité, échange (rencontres, rendez-vous, appels, mails, notes), action à faire, message préparé, note « À savoir », document, suggestion de prospect, liste « ne plus contacter ».
+
+**Relations** :
+
+- Une **opportunité** (une carte du pipeline) = un projet, ou un lot de projets demandés ensemble, à un instant T. Elle a sa propre étape, sa signature et sa célébration.
+- Une opportunité est rattachée à une entreprise **ou** directement à un contact (porteur de projet sans entreprise).
+- Une entreprise peut avoir plusieurs contacts et plusieurs opportunités au fil du temps.
+- Un contact est une personne unique. Il peut avoir **un poste actif au plus** et plusieurs postes passés (entreprise, fonction, dates de début et de fin). Quand il change d'entreprise, son ancien poste passe en « a quitté l'entreprise » et un nouveau est créé : ses deals passés restent visibles sur sa fiche.
+- La **fiche prospect** (qui) et la **carte** (quoi faire) sont distinctes. Une fiche peut exister sans carte : c'est un contact gardé en mémoire, sans rien de prévu. Dès que l'utilisateur veut contacter ou relancer quelqu'un, une carte existe, au minimum en « À contacter ». À la saisie en une phrase, la fiche, la carte et la prochaine action sont proposées ensemble et validées en une fois.
+- Un **échange** est rattaché au moins à une personne ou à une entreprise ; la carte est facultative. Une rencontre sans projet en cours se note donc dans l'historique de la fiche ; une demande reçue d'une entreprise dont on ne connaît pas encore l'interlocuteur se rattache à l'entreprise.
+
+---
 
 ## 2. Fonctionnalités principales
 
-### F1 — Capturer un prospect et garder la mémoire des échanges (Must)
+### Fonctionnalité 1 : capturer un prospect et garder la mémoire des échanges
 
-**Utilisateurs** : Laure et Nathalie en priorité, tous au quotidien.
+**Utilisateurs concernés** : Laure et Nathalie en priorité, tous les utilisateurs au quotidien.
 
-**Ce que l'utilisateur fait** : depuis son téléphone ou son ordinateur, il tape ou dicte une phrase, par exemple « Rencontré Julie, gérante de la boulangerie X à Montauban, veut un site pour le printemps, rappeler mi-décembre ». L'outil propose une fiche pré-remplie : le contact, l'entreprise retrouvée dans les données officielles, une note de contexte et la prochaine action datée. Il vérifie, corrige si besoin, et valide. De la même façon, après chaque échange (rendez-vous sur place, appel, visio, mail), il dicte ce qui s'est dit : l'outil l'ajoute à l'historique, avec la date, la personne rencontrée et un résumé. Il peut ajouter plusieurs contacts par entreprise (gérant, comptable, chef de projet…) et noter librement ce qu'il veut retenir.
+**Ce que l'utilisateur fait** : depuis son téléphone ou son ordinateur, il tape ou dicte une phrase, par exemple « Rencontré Julie, gérante de la boulangerie X à Montauban, veut un site pour le printemps, rappeler mi-décembre ». L'outil lui propose une fiche pré-remplie : le contact, l'entreprise retrouvée dans les données officielles, une note de contexte et la prochaine action datée. Il vérifie, corrige si besoin, et valide. De la même façon, après chaque échange (rendez-vous sur place, appel, visio, mail), il dicte ce qui s'est dit : l'outil l'ajoute à l'historique du prospect, avec la date, la personne rencontrée et un résumé. Il peut ajouter plusieurs contacts par entreprise (gérant, comptable, chef de projet…) et noter librement ce qu'il veut retenir.
 
-**Écrans** : bouton « Ajouter un prospect » sur le tableau de bord et les opportunités, écran de validation de la fiche proposée, fiche prospect avec historique en ligne de temps verticale (le plus récent en haut).
+**Écrans concernés** : un bouton « Ajouter un prospect » accessible depuis le tableau de bord et le pipeline, l'écran de validation de la fiche proposée, puis la fiche prospect, avec son historique affiché en ligne de temps verticale (le plus récent en haut), et le panneau « Parcours » d'un contact (Should).
 
-**Données** :
-- Entreprise : nom, SIRET, adresse, secteur (code et libellé officiels), effectif, site web, notes libres.
-- Contacts : prénom, nom, fonction, email, téléphone.
-- Échange : type (rencontre, rendez-vous sur place, appel, visio, mail, note), date, contact concerné, résumé, phrase d'origine.
+**Données manipulées** :
+
+- Entreprise : nom, SIRET, adresse, ville, département, secteur d'activité (code et libellé officiels), effectif, type de cible, site web et son statut, auto-complétée ou non.
+- Contacts : prénom, nom, email, téléphone, LinkedIn.
+- Notes « À savoir » : texte, rattaché à un contact ou une entreprise, partagé avec l'IA ou privé.
+- Postes : contact, entreprise, fonction (gérant, comptable, chef de projet…), date de début, date de fin, statut (actif, a quitté l'entreprise).
+- Échange : type (rencontre, rendez-vous sur place, appel, visio, mail, note), date, durée, contact et/ou entreprise concernés, carte liée (facultative), résumé, phrase d'origine. Un rendez-vous prévu est un échange daté dans le futur.
 - Action à faire : type (premier contact, relance…), date prévue, statut.
 
 **Règles** :
+
 - Rien n'est enregistré sans validation de l'utilisateur.
 - Si plusieurs entreprises correspondent au nom, l'outil en propose 2 ou 3 avec leur ville. Si aucune ne correspond, l'entreprise est enregistrée sans SIRET.
 - Une information absente de la phrase reste vide : l'IA n'invente rien.
-- Le secteur vient des données officielles, modifiable par l'utilisateur. L'IA s'en sert, avec la fonction du contact, pour adapter ses messages.
-- Chaque échange est rattaché à un contact précis de l'entreprise.
-- Sans date dans la phrase, la prochaine action est proposée selon le rythme choisi.
+- Le secteur d'activité vient des données officielles de l'entreprise, modifiable par l'utilisateur. L'IA s'en sert, avec la fonction du contact, pour adapter ses messages.
+- Chaque échange est rattaché à un contact précis quand il est connu, sinon à l'entreprise.
+- Sans date dans la phrase, la prochaine action est proposée selon le rythme choisi par l'utilisateur.
 - Chaque utilisateur ne voit que ses propres prospects.
+- **Doublons** : à l'ajout, l'outil compare le SIRET, le nom de l'entreprise, l'email et le nom + prénom. S'il trouve une correspondance, il affiche « Doublon possible » avec « Voir la fiche » puis « Ajouter à cette fiche ».
+- **Ne plus contacter** : si le contact est dans cette liste, une alerte bloquante s'affiche. Seul l'utilisateur peut la lever, et le déblocage est tracé (date, canal, contexte, par exemple « me rappelle par téléphone pour un nouveau projet »).
+- Un nouveau contact dans une entreprise où une autre personne a refusé n'est pas bloqué : une alerte informative le signale.
+- **Notes « À savoir »** : sur un contact ou une entreprise, chaque note est soit partagée avec l'IA (pour adapter les messages), soit privée (jamais envoyée). À la validation de la fiche, l'outil propose de classer en note privée ce qui ressemble à une information personnelle (santé, famille, vie privée).
+- **Documents** : la fiche liste les documents d'une opportunité (fichier déposé dans un espace privé, ou lien), visibles uniquement par l'utilisateur.
+- Un contact « a quitté l'entreprise » garde son historique ; l'IA ne lui prépare plus de message pour cette entreprise.
+- **Parcours du contact** (Should) : sur la fiche de l'entreprise actuelle, le bloc du contact affiche « Anciennement chez [entreprise] (dates) · X projet(s) signé(s) », avec un lien vers cette entreprise, uniquement s'il a un poste passé. Au clic sur le contact, un panneau « Parcours » affiche ses postes en ligne de temps avec les opportunités liées à chacun (projet, étape, montant, date). La donnée (postes datés) est enregistrée dès le MVP ; l'affichage vient si le temps le permet.
+- L'IA peut s'appuyer sur ce parcours pour personnaliser un message (« On avait travaillé ensemble sur le site de [entreprise] »).
 
-### F2 — Parcours de démarrage guidé (Must)
+**Priorité** : Must. C'est la condition d'adoption pour Laure et Nathalie : si l'outil demande une saisie fastidieuse, il n'est jamais à jour et il est abandonné.
 
-**Utilisateurs** : Sofiane en priorité, tout nouvel utilisateur.
+### Fonctionnalité 2 : le parcours de démarrage guidé
 
-**Ce que l'utilisateur fait** : à sa première connexion, il répond à 4 questions courtes, une par écran :
-1. Son offre de services en une phrase (ex. « Je crée des sites vitrines pour les artisans et commerçants »), avec des exemples.
-2. Son client idéal : 3 à 5 critères (type de client : TPE/PME, porteur de projet, agence ; secteur ; zone géographique ; besoin repéré, ex. site absent ou ancien).
-3. Son rythme : chaque jour, ou une à deux fois par semaine avec les jours choisis.
-4. Ses premiers prospects, ajoutés en une phrase (F1).
+**Utilisateurs concernés** : Sofiane en priorité, tout nouvel utilisateur.
 
-Il arrive ensuite sur son tableau de bord, avec une première action à faire.
+**Ce que l'utilisateur fait** : à sa première connexion, il répond à 4 questions courtes, une par écran. 1) Son offre de services, c'est-à-dire ce qu'il vend à ses clients, en une phrase (par exemple « Je crée des sites vitrines pour les artisans et commerçants »), avec des exemples pour l'aider. 2) Son client idéal, en choisissant 3 à 5 critères (type de client : TPE/PME, porteur de projet, agence ; secteur ; zone géographique ; besoin repéré, par exemple un site absent ou ancien). 3) Son rythme de prospection : chaque jour, ou une à deux fois par semaine avec les jours choisis. 4) Ses premiers prospects, ajoutés en une phrase (fonctionnalité 1). Il arrive ensuite sur son tableau de bord, avec une première action à faire.
 
-**Données** : réglages (offre, rythme, jours, date de fin du parcours) ; critères du client idéal (critère, valeur attendue, importance), qui servent au score.
+**Écrans concernés** : le parcours de démarrage (4 étapes avec une barre de progression), puis l'écran Réglages, où il retrouve et modifie ses réponses.
+
+**Données manipulées** :
+
+- Réglages de l'utilisateur : offre (texte), rythme (fréquence, jours), date de fin du parcours.
+- Critères du client idéal : critère, valeur attendue, importance (servent au scoring de la fonctionnalité 3).
 
 **Règles** :
-- Le parcours s'affiche à la première connexion, ou tant qu'il n'est pas terminé.
-- L'offre est obligatoire (l'IA s'en sert). Les autres étapes peuvent être passées et complétées dans Paramètres.
-- Chaque étape propose des choix ou des exemples : jamais de champ vide.
-- Modifier les critères recalcule le score de tous les prospects.
+
+- Le parcours s'affiche uniquement à la première connexion, ou tant qu'il n'est pas terminé.
+- L'offre est obligatoire, car l'IA s'en sert pour rédiger les messages. Les autres étapes peuvent être passées et complétées plus tard dans Réglages.
+- Chaque étape propose des choix ou des exemples : l'utilisateur n'est jamais face à un champ vide.
+- Modifier les critères du client idéal recalcule le score de tous les prospects.
 - Vocabulaire simple, sans jargon commercial.
 
-### F3 — Opportunités et score (Must)
+**Priorité** : Must. Sans offre ni critères, l'IA ne peut pas rédiger de message pertinent et le scoring n'a pas de base. C'est aussi la réponse à la principale frustration de Sofiane : des outils qui supposent qu'on a déjà une méthode.
 
-**Utilisateurs** : Sofiane (qui contacter en priorité), Laure (vue d'ensemble).
+### Fonctionnalité 3 : le pipeline et le scoring
 
-**Ce que l'utilisateur fait** : il voit ses prospects en colonnes selon leur avancement et fait glisser une carte quand la relation avance. Chaque carte affiche le nom, l'entreprise, la prochaine action et un score de correspondance avec son client idéal, avec la raison en quelques mots (« TPE · secteur visé · site absent »). Dans chaque colonne, les mieux notés sont en haut.
+**Utilisateurs concernés** : Sofiane (savoir qui contacter en priorité) et Laure (vue d'ensemble de ses pistes).
 
-**Données** : opportunité (étape, offre visée, montant estimé facultatif, score, raison du score, date du dernier changement d'étape) ; entreprise (type, secteur, zone, effectif, site web) comparée aux critères.
+**Ce que l'utilisateur fait** : il voit ses prospects répartis en colonnes selon leur avancement : À contacter, Contacté, En discussion, Proposition envoyée, Signé, Pas pour cette fois. Il fait glisser une carte d'une colonne à l'autre quand la relation avance. Chaque carte affiche le nom, l'entreprise, la prochaine action et un score qui indique à quel point le prospect correspond à son client idéal, avec la raison en quelques mots (« TPE · secteur visé · site absent »). Dans chaque colonne, les prospects les mieux notés sont en haut.
+
+**Écrans concernés** : l'écran Pipeline, et la fiche prospect qui s'ouvre au clic sur une carte.
+
+**Données manipulées** :
+
+- Opportunité : titre, étape, offre visée, montant estimé (facultatif), score, raison du score, date du dernier changement d'étape, date de signature, motif et date de recontact pour « Pas pour cette fois », archivage.
+- Entreprise : type, secteur d'activité, zone, effectif, site web (adresse, ou « pas de site »), comparés aux critères du client idéal.
+- Critères du client idéal (définis dans la fonctionnalité 2).
 
 **Règles** :
-- Score calculé par règles : chaque critère rempli rapporte des points selon son importance. Recalculé quand la fiche ou les critères changent.
-- Le score affiche toujours sa raison.
-- Seul l'utilisateur change l'étape.
-- Passage en Signé ou Pas pour cette fois : confirmation ; retour à une étape précédente toujours possible.
-- Signé ou Pas pour cette fois : plus d'action à faire.
-- Passage en Signé : célébration, une seule fois par opportunité.
-- Seuls l'étape et le contact sont obligatoires.
-- Site web saisi par l'utilisateur ou repéré dans sa phrase ; sinon « à vérifier ».
-- Sur téléphone : liste par étape avec un menu pour changer d'étape.
 
-### F4 — Messages et actions préparés par l'IA (Must)
+- Chaque utilisateur ne voit que ses propres prospects.
+- Le score est calculé par règles : chaque critère rempli rapporte des points selon son importance. Il est recalculé quand la fiche ou les critères changent.
+- Le score affiche toujours sa raison : l'utilisateur comprend pourquoi un prospect est prioritaire.
+- Seul l'utilisateur change l'étape d'un prospect : l'outil ne la modifie jamais seul.
+- Le passage en Signé ou Pas pour cette fois demande une confirmation. L'utilisateur peut toujours ramener le prospect à une étape précédente.
+- Un prospect passé en Signé ou Pas pour cette fois ne génère plus d'action automatique, sauf la relance choisie pour Pas pour cette fois.
+- Au passage en Pas pour cette fois, une case permet de programmer une relance à 6 mois ou à 1 an.
+- Le passage en Signé déclenche une célébration, une seule fois par opportunité.
+- Seuls l'étape et le contact sont nécessaires : aucun champ obligatoire en plus.
+- **Archivage plutôt que suppression** : une carte archivée quitte le pipeline mais reste comptée dans les bilans. Une carte Signé ne peut qu'être archivée. La suppression définitive est réservée aux cartes créées par erreur, sans aucun échange.
+- Une entreprise peut être archivée avec ses cartes ; elle ne peut être supprimée que si elle n'a aucune carte Signé.
+- Le site web est saisi par l'utilisateur, ou repéré dans sa phrase (« n'a pas de site », une adresse citée). Il reste modifiable. Sans information, le champ reste « à vérifier » : l'outil ne devine pas.
+- Sur téléphone, les colonnes s'affichent en liste, avec un menu pour changer d'étape à la place du glisser-déposer.
 
-**Utilisateurs** : Laure (relances sans oubli), Sofiane (fin de la page blanche), Nathalie (rappels après une rencontre).
+**Priorité** : Must. Le pipeline donne la vue d'ensemble, et le scoring répond directement au besoin de Sofiane : savoir qui contacter en priorité quand on part de zéro.
+
+### Fonctionnalité 4 : les messages et les actions à faire préparés par l'IA (automatisation)
+
+**Utilisateurs concernés** : Laure (relances sans oubli, messages plus rapides), Sofiane (fin de la page blanche), Nathalie (rappels après une rencontre).
 
 **Ce que l'utilisateur fait** :
-- Sur une fiche, « Préparer un message » : l'IA propose un angle d'approche en une phrase (pourquoi contacter maintenant) et un message court, adapté à l'offre, au secteur, à la fonction du contact et à l'historique. Réécriture sur un autre ton (plus court, plus chaleureux, plus formel, tutoiement / vouvoiement) ou avec une info ajoutée (« mentionne qu'on s'est vus au salon des artisans »). Il le modifie, l'envoie lui-même, puis le marque comme envoyé.
-- À chaque séance, il retrouve ses actions préparées automatiquement (premier contact, relance, réponse, document promis), chacune avec le contexte du dernier échange et un brouillon. Il peut ajouter lui-même un prospect à ses actions du jour.
-- Ses échanges par mail avec ses prospects sont ajoutés à l'historique avec un résumé de 2-3 lignes, corrigeable.
 
-**Données** : action (type, date prévue, statut à faire / faite / reportée, origine automatique / manuelle, contexte, brouillon) ; message préparé (angle, texte, statut brouillon / envoyé) ; échange de type mail (date, contact, sens envoyé / reçu, résumé, lien vers le mail).
+- **Sur une fiche prospect**, il clique sur « Préparer un message ». L'IA propose un angle d'approche en une phrase (pourquoi contacter ce prospect maintenant) et un message court, adapté à son offre, au secteur de l'entreprise, à la fonction du contact et à l'historique. Il peut demander à l'IA de le réécrire : sur un autre ton (plus court, plus chaleureux, plus formel, tutoiement ou vouvoiement), ou en tenant compte d'une information qu'il ajoute (« mentionne qu'on s'est vus au salon des artisans »). Il le modifie, l'envoie lui-même, puis le marque comme envoyé.
+- **À chaque séance, au rythme qu'il a choisi**, il retrouve ses actions à faire, préparées automatiquement : premier contact, relance, réponse à un prospect, document promis. Chacune affiche le contexte du dernier échange et un brouillon prêt. Il peut aussi ajouter lui-même un prospect à ses actions du jour, depuis la fiche ou le pipeline.
+- **Ses échanges par mail** avec ses prospects sont ajoutés à leur historique, avec un résumé de 2 ou 3 lignes proposé par l'IA, qu'il peut corriger.
 
-**Règles** :
-- Aucun envoi automatique.
-- Messages courts, vocabulaire simple, sans formules commerciales.
-- Réécriture illimitée. Une info nouvelle → proposer de l'enregistrer dans les notes du prospect.
-- 3 à 5 actions automatiques max par séance, classées par date puis score ; ajouts manuels illimités.
-- L'IA s'appuie uniquement sur la fiche, l'historique, l'offre et le site du prospect s'il est renseigné. Elle n'invente aucun fait.
-- Relance proposée après un délai sans réponse réglable (7 jours par défaut).
-- Action faite → ajoutée à l'historique. Action reportable.
-- Aucune action pour un prospect Signé ou Pas pour cette fois.
-- Seuls les mails échangés avec des contacts déjà enregistrés sont récupérés.
-- ⚠️ Lecture de Gmail par l'automatisation à confirmer. Plan B : l'historique repose sur les échanges saisis ; les résumés de mails passent après le MVP.
+**Écrans concernés** : la fiche prospect (panneau « Préparer un message »), la liste des actions à faire sur le tableau de bord (fonctionnalité 5), l'historique du prospect.
 
-### F5 — Tableau de bord (Must)
+**Données manipulées** :
 
-**Ce que l'utilisateur fait** : en ouvrant l'outil, il voit ses actions de la séance avec leur brouillon, ses pistes en attente (prospects sans réponse, « rappelez-moi plus tard » avec leur date), sa progression de la semaine (jauge), et un bilan du mois en quatre chiffres (nouveaux prospects, contactés, en cours, signés). Il traite ses actions depuis cet écran et peut ajouter un prospect en une phrase sans en sortir.
+- Action à faire : type (premier contact, relance, réponse, rendez-vous à préparer, proposition, document promis), date prévue, heure, statut (à faire, faite, reportée), origine (automatique ou ajoutée par l'utilisateur), contexte. Son brouillon est un message préparé lié à l'action.
+- Message préparé : angle, texte, statut (brouillon, envoyé), action liée le cas échéant.
+- Échange de type mail : date, contact, sens (envoyé ou reçu), résumé, lien vers le mail d'origine.
 
 **Règles** :
-- Premier écran à chaque connexion.
-- Progression = actions faites / actions prévues de la semaine (ajouts manuels compris), remise à zéro chaque lundi.
-- Aucun pourcentage, taux de réponse ou de conversion.
-- Bilan du mois : nombres simples, sans comparaison ni objectif chiffré.
-- Pas de culpabilisation : semaine manquée → message neutre et encourageant, sans rouge.
-- Pistes en attente : prospects Contacté → Proposition envoyée sans échange depuis le délai réglé, + actions reportées.
-- Sans action prévue : proposer d'ajouter un prospect.
-- Mise à jour à l'ouverture et à chaque action faite, pas de temps réel.
+
+- Aucun envoi automatique : l'utilisateur relit, modifie et envoie toujours lui-même.
+- Les messages sont courts, en vocabulaire simple, sans formules commerciales toutes faites.
+- L'utilisateur peut faire réécrire un message autant de fois qu'il le souhaite. Quand il donne une nouvelle information, l'outil lui propose de l'enregistrer dans les notes du prospect, pour qu'elle serve aux messages suivants.
+- La limite de 3 à 5 actions s'applique aux propositions automatiques : l'utilisateur peut en ajouter autant qu'il veut.
+- L'IA s'appuie uniquement sur la fiche, l'historique, l'offre de l'utilisateur et le site du prospect s'il est renseigné. Elle n'invente aucun fait.
+- L'IA ne reçoit jamais le nom, l'email ni le téléphone du contact : elle écrit « [prénom] », remplacé ensuite par l'outil. Elle ne reçoit pas les notes privées.
+- Le fournisseur d'IA est choisi pour ses conditions : pas d'entraînement sur les données envoyées, conservation limitée.
+- L'automatisation prépare les actions aux jours du rythme choisi, 3 à 5 maximum par séance, classées par date puis par score.
+- Un prospect sans réponse après un délai réglable (7 jours par défaut) reçoit une proposition de relance.
+- Une action peut être marquée faite ou reportée. Faite, elle s'ajoute à l'historique.
+- Aucune action pour un prospect Signé ou Pas pour cette fois, sauf la relance programmée à 6 mois ou 1 an.
+- Seuls les mails échangés avec des contacts déjà enregistrés sont récupérés : le reste de la boîte n'est pas lu.
+- ⚠️ La lecture de Gmail par l'automatisation est à confirmer. Plan B : sans elle, l'historique repose sur les échanges saisis par l'utilisateur, et les résumés de mails passent après le MVP.
+
+**Priorité** : Must. C'est le cœur de l'objectif SMART (ne plus oublier aucune action) et cela couvre les deux briques obligatoires de la formation : la fonctionnalité IA et l'automatisation.
+
+### Fonctionnalité 5 : le tableau de bord « Ma prospection de la semaine »
+
+**Utilisateurs concernés** : Laure et Nathalie (savoir en un coup d'œil qui rappeler), tous les utilisateurs à chaque connexion.
+
+**Ce que l'utilisateur fait** : en ouvrant l'outil, il arrive sur son tableau de bord et voit en un coup d'œil ce qu'il a à faire. En haut, 5 indicateurs simples, sans pourcentage : opportunités en cours, montant en jeu, rendez-vous de la semaine, signés ce mois, montant signé ce mois. Puis une rangée « prospects » : ses actions à faire aujourd'hui (en retard, puis du jour), avec leur brouillon (fonctionnalité 4) ; à côté, ses prochains rendez-vous et ses pistes en attente, c'est-à-dire les prospects sans réponse et les « rappelez-moi plus tard » avec leur date. Enfin une rangée « stats » : sa progression en deux chiffres, « Cette semaine » (actions faites / prévues, avec une jauge) et « Meilleure semaine » (son record d'actions faites en une semaine), avec les badges en bas, codés en dernier, et l'évolution du montant en jeu et des opportunités par étape, en nombres. Il traite ses actions directement depuis cet écran, et peut ajouter un prospect en une phrase sans en sortir.
+
+**Écrans concernés** : le tableau de bord, qui est le premier écran affiché après la connexion, avec des liens vers les fiches prospects.
+
+**Données manipulées** :
+
+- Actions à faire : date prévue, statut, origine (lues depuis la fonctionnalité 4).
+- Opportunités : étape, date du dernier échange, date de rappel prévue.
+- Objectif de la semaine : nombre d'actions prévues, calculé à partir du rythme choisi.
+- Meilleure semaine : calculée à partir des actions faites (aucune donnée stockée en plus).
+- Bilan du mois : nombres calculés à partir des prospects, des échanges et des étapes (aucune donnée stockée en plus).
+
+**Règles** :
+
+- Le tableau de bord s'affiche en premier à chaque connexion.
+- Chaque utilisateur ne voit que ses propres données.
+- La progression compare les actions faites aux actions prévues de la semaine, ajouts manuels compris. Elle repart à zéro chaque lundi.
+- « Meilleure semaine » affiche le record d'actions faites en une semaine, calculé depuis l'historique des actions. Il ne peut que monter : quand il est battu, un petit message le fête. Jamais de comparaison négative (« −3 par rapport à la semaine dernière », « à X du record »).
+- Aucun pourcentage, taux de réponse ou de conversion : Laure et Nathalie disent qu'elles ne les regarderaient pas.
+- Le bilan du mois affiche uniquement des nombres simples, sous les blocs d'action : c'est un bilan, pas un outil de pilotage. Pas de comparaison avec le mois précédent, pas d'objectif chiffré.
+- Pas de culpabilisation : une semaine manquée affiche un message neutre et encourageant, sans rouge ni alerte.
+- Les pistes en attente regroupent les prospects en cours (Contacté, En discussion, Proposition envoyée) sans échange depuis le délai réglé, et les actions reportées.
+- Sans action prévue, l'écran propose d'ajouter un prospect plutôt qu'une page vide.
+- Les données se mettent à jour à chaque ouverture et à chaque action faite. Le temps réel n'est pas nécessaire.
+
+**Priorité** : Must. C'est l'écran où l'objectif SMART se constate (aucune action oubliée), et il correspond au module dashboard de la semaine 5.
+
+### Fonctionnalité 6 : le compte démo
+
+**Utilisateurs concernés** : le jury de certification, et toute personne à qui je présente l'outil.
+
+**Ce que l'utilisateur fait** : il se connecte avec l'entrée démo et découvre l'outil rempli de prospects fictifs mais réalistes, sans jamais voir de vraies données. Version enrichie : à la connexion, il saisit son prénom et choisit un métier (product designer, webdesigner, développeur), et voit le jeu de données correspondant à ce persona.
+
+**Écrans concernés** : l'écran de connexion (entrée démo, choix du métier), puis tous les écrans de l'outil.
+
+**Données manipulées** : un compte démo par métier, un jeu de données fictif par métier (entreprises, contacts, opportunités, historiques, actions).
+
+**Règles** :
+
+- Aucune vraie donnée de prospect dans le compte démo ; le RLS l'isole de mon compte réel.
+- Les dates du jeu de données sont relatives (« dans 2 jours », « il y a 10 jours ») pour que le tableau de bord soit toujours rempli.
+- Le prénom saisi sert uniquement à l'affichage pendant la session : il n'est pas enregistré.
+- La démo repart de zéro à chaque connexion.
+
+**Priorité** : Must pour un compte démo unique (mon persona, données fictives), indispensable pour présenter l'outil sans exposer de données personnelles. Should pour les 3 métiers et le prénom du visiteur, à faire une fois les fonctionnalités 1 à 5 terminées.
+
+### Fonctionnalité 7 : les suggestions de nouveaux prospects
+
+**Utilisateurs concernés** : Sofiane en priorité (il part de zéro et ne sait pas qui contacter), Laure quand son planning se vide.
+
+**Ce que l'utilisateur fait** : il ouvre « Suggestions » et voit une courte liste d'entreprises récemment créées qui correspondent à son client idéal (zone, secteur), issues des données publiques de l'INSEE (API Sirene). Sur une suggestion, un bouton « Vérifier la présence en ligne » interroge Google à la demande et affiche si l'entreprise semble avoir un site ; il confirme ou corrige. Chaque suggestion affiche le nom, la ville, le secteur, la date de création, le statut du site et un score avec sa raison. Il en accepte une : la fiche et une carte « À contacter » sont créées, prêtes pour « Préparer un message ». Il peut aussi l'écarter : elle ne lui sera plus proposée.
+
+**Écrans concernés** : l'écran Suggestions (ou un bloc du tableau de bord), puis la fiche prospect créée à l'acceptation.
+
+**Données manipulées** :
+
+- Suggestion : source (Sirene), identifiant externe (SIRET), identifiant Google (seul champ Google conservé), nom, SIRET, ville, département, secteur, date de création, statut du site, score, raison du score, statut (proposée, acceptée, écartée), entreprise créée à l'acceptation.
+
+**Règles** :
+
+- Rien n'entre dans le pipeline sans acceptation de l'utilisateur.
+- Les suggestions sont filtrées et classées avec les mêmes critères du client idéal que le scoring (fonctionnalité 3).
+- Une entreprise déjà enregistrée, ou une suggestion déjà écartée, n'est jamais reproposée.
+- La vérification Google se fait uniquement au clic, une suggestion à la fois. Son résultat est affiché sans être stocké (conditions d'utilisation de Google) : seul l'identifiant Google est gardé, et le statut du site enregistré est celui que l'utilisateur confirme. Tant qu'il n'a pas confirmé, le site reste « à vérifier ».
+- Un plafond quotidien d'appels est fixé dans la console Google Cloud pour rester dans la partie gratuite.
+- Quantité limitée par séance (par exemple 5 à 10), pour ne pas noyer l'utilisateur.
+- Les offres de missions des plateformes freelance ne sont pas couvertes en V1 (voir Hors périmètre).
+- ⚠️ À vérifier avant de développer : l'accès à l'API Sirene (compte et clé sur portail-api.insee.fr), et le quota gratuit du niveau Google qui donne le site web.
+- Ordre de développement : les suggestions Sirene d'abord, le bouton Google en dernier.
+
+**Priorité** : Should. Elle répond au premier blocage de la prospection, trouver qui contacter, mais l'outil reste utile sans elle : elle vient après les fonctionnalités 1 à 5.
+
+---
 
 ## 3. Parcours utilisateurs
 
-**Premier démarrage (Sofiane, < 15 min)** : création de compte → offre en une phrase → 3 critères et rythme quotidien → dicte un premier prospect, valide la fiche → « Préparer un message », demande une version plus courte, l'envoie depuis sa messagerie et le marque envoyé → tableau de bord avec sa prochaine action datée.
+### Parcours 1 — Premier démarrage (Sofiane, moins de 15 minutes)
 
-**Séance de prospection (Laure, lundi, < 20 min)** : tableau de bord → 3 actions avec contexte et brouillon → ouvre le premier, ton plus chaleureux, l'envoie, marque faite (l'échange rejoint l'historique, la jauge avance) → traite la deuxième, reporte la troisième à jeudi → repère un prospect silencieux depuis 10 jours dans les pistes en attente et l'ajoute à ses actions du jour.
+1. Il crée son compte et arrive sur le parcours de démarrage.
+2. Il écrit son offre en une phrase, en s'aidant des exemples.
+3. Il choisit 3 critères de client idéal et son rythme : chaque jour.
+4. Il dicte un premier prospect, vérifie la fiche proposée et la valide.
+5. Sur la fiche, il clique sur « Préparer un message » : l'IA propose un angle et un message court.
+6. Il demande une version plus courte, la modifie, l'envoie depuis sa messagerie et la marque comme envoyée.
+7. Il arrive sur son tableau de bord, avec sa prochaine action datée.
 
-**De la rencontre à la signature (Nathalie)** : au salon, dicte deux phrases → choisit la bonne entreprise parmi 3 et valide → le lendemain, l'action de rappel apparaît avec ce qu'elles s'étaient dit → après un RDV téléphonique, dicte le compte rendu (en haut de l'historique) → fait avancer jusqu'à Signé, confirme, célébration.
+### Parcours 2 — Une séance de prospection (Laure, le lundi, moins de 20 minutes)
+
+1. Elle se connecte et arrive sur son tableau de bord.
+2. Elle voit ses 3 actions de la séance, chacune avec le contexte du dernier échange et un brouillon.
+3. Elle ouvre le premier brouillon, demande un ton plus chaleureux, l'envoie, puis marque l'action faite : l'échange rejoint l'historique et sa jauge avance.
+4. Elle traite la deuxième action et reporte la troisième à jeudi.
+5. Dans ses pistes en attente, elle repère un prospect silencieux depuis 10 jours et l'ajoute à ses actions du jour.
+
+### Parcours 3 — Après une rencontre, jusqu'à la signature (Nathalie)
+
+1. Au salon, elle appuie sur « Ajouter un prospect » et dicte deux phrases sur la personne rencontrée.
+2. Elle choisit la bonne entreprise parmi les 3 proposées et valide la fiche.
+3. Le lendemain matin, l'action de rappel apparaît sur son tableau de bord, avec ce qu'elles s'étaient dit.
+4. Après un rendez-vous téléphonique, elle dicte le compte rendu : il s'ajoute en haut de l'historique.
+5. Elle fait avancer le prospect jusqu'à Proposition envoyée, puis Signé : elle confirme, et une célébration s'affiche.
+
+---
 
 ## 4. Contraintes techniques
 
-**Performance** : fiche proposée en moins de 30 s validation comprise ; génération / réécriture d'un message en quelques secondes avec indicateur de chargement ; tableau de bord rapide ; responsive dès la plus petite largeur de téléphone ; quelques centaines de prospects par utilisateur.
+### Stack choisie
 
-**RGPD et sécurité** : données de contacts professionnels (droit d'opposition à respecter) ; hébergement UE (Supabase Paris) ; RLS sur toutes les tables ; clés d'API uniquement côté serveur (Edge Functions) ; envoi minimal à l'IA, aucune donnée sensible ; accès Gmail limité aux contacts enregistrés et révocable ; supprimer un prospect supprime ses contacts, échanges et actions.
+| Brique | Outil | Rôle |
+| --- | --- | --- |
+| Maquettes | Stitch, affiné dans Figma | Concevoir les écrans du MVP. |
+| Construction | VS Code + Claude Code (Lovable testé en cours, non retenu) | Développer l'application écran par écran, en gardant la main sur le code. |
+| Code source | GitHub | Versionner le code et le schéma de base (migrations SQL). |
+| Base de données et back-end | Supabase (région Paris) | Tables, connexion des utilisateurs, protection des données (RLS), Edge Functions pour les appels à l'IA. |
+| Données entreprises | API Recherche d'entreprises (État) | Compléter l'entreprise par nom ou SIRET : adresse, secteur, effectif. |
+| Nouvelles entreprises | API Sirene de l'INSEE, appelée depuis une Edge Function | Repérer les entreprises récemment créées par date de création, secteur et commune (fonctionnalité 7). |
+| Présence en ligne | API Google Places, à la demande, depuis une Edge Function | Vérifier au clic si une entreprise semble avoir un site ; seul l'identifiant Google est conservé (fonctionnalité 7). |
+| IA | API d'un fournisseur d'IA, appelée depuis une Edge Function | Découper une phrase en fiche, résumer un échange, proposer un angle et un message. |
+| Automatisation | Claude Cowork | Préparer les actions à faire et les brouillons ; récupérer les mails si l'accès Gmail est confirmé. |
+| Déploiement | Vercel | Mise en ligne en HTTPS depuis GitHub. |
 
-**Limites et coûts** : Supabase gratuit mis en pause après 7 jours peu actifs (l'automatisation quotidienne génère l'activité ; sinon reprise en un clic) ; Supabase et Vercel en plan gratuit ; plafond de dépense chez le fournisseur d'IA.
+### Performance
+
+- Ajouter un prospect en une phrase : fiche proposée en moins de 30 secondes, validation comprise.
+- Génération ou réécriture d'un message : quelques secondes, avec un indicateur de chargement.
+- Tableau de bord affiché rapidement à l'ouverture, sans temps réel : mise à jour à l'ouverture et à chaque action faite.
+- Interface responsive, utilisable sur téléphone dès la plus petite largeur d'écran courante.
+- Volume visé : quelques centaines de prospects par utilisateur, très loin des limites de Supabase.
+
+### RGPD et sécurité
+
+- L'outil stocke des données personnelles de contacts professionnels (nom, fonction, email, téléphone) : la prospection B2B impose de respecter le droit d'opposition des personnes contactées.
+- Données hébergées dans l'Union européenne : Supabase en région Paris, choisie précisément.
+- RLS sur toutes les tables : chaque utilisateur ne lit et n'écrit que ses propres données.
+- Clés d'API uniquement côté serveur (Edge Functions), jamais dans le front.
+- L'IA ne reçoit que les informations nécessaires à la tâche : ni coordonnées, ni notes privées. La phrase dictée au départ transite une fois chez le fournisseur pour être transformée en fiche ; le tri en note privée empêche ensuite une information personnelle de repartir. Les conditions du fournisseur sur l'usage des données envoyées sont à vérifier.
+- Accès Gmail limité aux échanges avec des contacts déjà enregistrés, et révocable à tout moment.
+- **Conservation** : un contact sans échange depuis 3 ans (dernière interaction enregistrée) est pseudonymisé : nom, email et téléphone remplacés par « Contact supprimé · fonction », notes et résumés effacés. L'entreprise et un mini-historique (dates et types d'échanges) sont conservés.
+- **Demande de suppression** (« ne me contactez plus ») : coordonnées, notes et résumés effacés immédiatement. Une entrée est conservée dans la liste « ne plus contacter » (nom, entreprise, contexte, date du refus), pour garantir que la personne ne soit pas recontactée par erreur.
+- Les cartes et entreprises sont archivées plutôt que supprimées (voir fonctionnalité 3).
+- **Suggestions** (fonctionnalité 7) : seules des données publiques d'entreprises sont récupérées (Sirene). Les résultats Google ne sont pas stockés, à l'exception de l'identifiant Google. Pour une entreprise individuelle, le nom de l'entreprise peut être celui de la personne : c'est une donnée personnelle, traitée avec les mêmes règles qu'un contact. Une suggestion écartée ne garde que l'identifiant nécessaire pour ne pas la reproposer.
+- Documents déposés dans un espace de stockage privé, accessible au seul utilisateur (RLS).
+
+### Limites et coûts
+
+- Supabase gratuit met en pause un projet peu actif pendant 7 jours : l'automatisation quotidienne génère l'activité nécessaire.
+- Abonnement Lovable sur 2 mois (testé, non retenu pour la construction) ; Stitch, Supabase et Vercel en plan gratuit.
+- Plafond de dépense fixé chez le fournisseur d'IA.
+- Dépendance à l'accès Gmail de Claude Cowork, à confirmer, avec un plan B défini dans la fonctionnalité 4.
+
+---
 
 ## 5. Hors périmètre V1
 
-| Exclu | Pourquoi |
+Ce que la V1 ne fera pas, pour tenir un MVP serré en 6 semaines. Chaque exclusion est justifiée en une ligne.
+
+| Exclu de la V1 | Pourquoi |
 | --- | --- |
-| Envoi automatique de messages | Les personas refusent qu'on écrive en leur nom. |
-| Changement d'étape automatique | Un « Signé » détecté à tort déclencherait la célébration et supprimerait des actions. |
-| Synchronisation LinkedIn | Risque juridique (CGU). |
-| Import en masse (Excel, CSV, Gmail) | La saisie au fil de l'eau suffit ; l'import impose de gérer doublons et formats. |
-| Photo de carte de visite | Lecture peu fiable ; la dictée couvre le besoin. |
-| Bouton micro intégré | La dictée du clavier fait la même chose. |
-| Recherche automatique du site / fiche Google | Risque d'homonyme ou d'adresse inventée. |
-| Audit du site du prospect | API payantes, sans rapport avec l'objectif. |
-| Suggestions selon l'actualité | Sources externes coûteuses ; le score par règles suffit. |
-| Score calculé par l'IA | Le score par règles est explicable et suffisant. |
-| Messages calés sur le ton de l'utilisateur | Complexité et questions de données ; la réécriture couvre l'essentiel. |
-| Fiche de préparation de rendez-vous | La fiche et l'historique donnent déjà le contexte. |
-| Statistiques et rapports | Le tableau de bord sert à agir, pas à analyser. |
-| Badges et mini-quiz | La motivation passe par la progression et la célébration. |
-| Notifications téléphone | Le récapitulatif à l'ouverture suffit. |
-| Temps réel | Mise à jour à l'ouverture et à chaque action. |
-| App mobile, hors connexion | Le responsive couvre l'usage. |
-| Multi-utilisateurs, équipe, paiement | V1 testée par une seule utilisatrice. |
-| Export CSV | Inutile avec une seule utilisatrice. |
-| Synchronisation avec d'autres CRM | La cible en utilise peu. |
-| Compte de démonstration | Sans valeur pendant le test. |
+| Envoi automatique de messages | Les trois personas refusent qu'on écrive en leur nom : l'utilisateur envoie toujours lui-même. |
+| Changement d'étape automatique | Un « Signé » détecté à tort déclencherait la célébration et supprimerait des actions : seul l'utilisateur décide. |
+| Synchronisation LinkedIn | Risque juridique lié aux conditions d'utilisation de LinkedIn. |
+| Import en masse (Excel, CSV, contacts Gmail) | La saisie au fil de l'eau suffit pour tester ; l'import impose de gérer doublons et formats variés. |
+| Photo de carte de visite | La lecture des cartes au design soigné reste peu fiable ; la saisie dictée couvre déjà le besoin. |
+| Bouton micro intégré à l'application | La dictée du clavier du téléphone fait la même chose sans rien développer. |
+| Recherche automatique du site et de la fiche Google du prospect | L'IA risque de trouver un homonyme ou d'inventer une adresse ; le site est saisi par l'utilisateur. Exception encadrée : dans la fonctionnalité 7, une vérification Google au clic, dont le résultat est confirmé par l'utilisateur. |
+| Audit du site du prospect (score de référencement, vitesse) | Demande des API externes payantes et un audit fiable : complexité sans rapport avec l'objectif principal. |
+| Suggestions de prospects selon l'actualité (levée de fonds, recrutement) | Nécessite des sources de données externes, coûteuses ou difficiles d'accès ; le scoring par règles suffit à prioriser. Les nouvelles entreprises créées, issues des données publiques, sont traitées par la fonctionnalité 7. |
+| Offres de missions des plateformes freelance (Free-work, Indeed…) — prévu en V2 | Pas d'API publique connue et conditions d'utilisation souvent hostiles à la collecte automatique, même risque que LinkedIn : à étudier en V2. |
+| Scoring calculé par l'IA | Le scoring par règles est explicable et suffisant pour classer les prospects. |
+| Messages calés sur le ton de l'utilisateur | Analyser ses mails envoyés ajoute de la complexité et des questions de données ; la réécriture couvre l'essentiel. |
+| Fiche de préparation de rendez-vous | Utile, mais la fiche prospect et son historique donnent déjà le contexte avant un rendez-vous. |
+| Statistiques (taux de réponse, conversion) et rapports personnalisables | Laure et Nathalie disent qu'elles ne les regarderaient pas ; le tableau de bord sert à agir, pas à analyser. |
+| Mini-quiz | La motivation passe par la progression et la célébration à la signature ; le reste est du confort. Les badges sont gardés en bas de « Ma progression », mais codés en dernier. |
+| Notifications sur le téléphone | Le récapitulatif à l'ouverture suffit pour tester le rythme, sans risque de sur-sollicitation. |
+| Mise à jour en temps réel | Une mise à jour à l'ouverture et à chaque action suffit, et évite une complexité technique inutile. |
+| Application mobile et mode hors connexion | L'interface responsive couvre l'usage courant ; le hors connexion impose une synchronisation complexe. |
+| Plusieurs utilisateurs, équipe, paiement | La V1 est testée par une seule utilisatrice ; le paiement ne résout pas le problème de prospection. |
+| Export CSV des données | Inutile tant qu'une seule personne utilise l'outil. |
+| Synchronisation avec d'autres CRM | La cible utilise peu de CRM, et ceux qu'elle a essayés, elle les a abandonnés. |
+
+---
 
 ## 6. Critères d'acceptation
 
-| Fonctionnalité | Critère |
+| Fonctionnalité | Critère d'acceptation |
 | --- | --- |
-| F1 | Je dicte une phrase avec un nom, une entreprise et une date : en moins de 30 s, la fiche est créée avec l'entreprise complétée et la prochaine action datée, toujours présente après rechargement. Je dicte ensuite un compte rendu : il apparaît en haut de l'historique avec date, contact et résumé. |
-| F2 | Un nouvel utilisateur termine le parcours sans aide en moins de 10 min. Après déconnexion / reconnexion, offre, critères et rythme sont dans Paramètres. |
-| F3 | Je déplace un prospect de À contacter à Contacté : l'étape est conservée après rechargement. Un prospect qui remplit plus de critères apparaît au-dessus d'un autre qui en remplit moins, avec la raison affichée. |
-| F4 | Un prospect dont l'action est prévue aujourd'hui apparaît dans mes actions avec contexte et brouillon. Je modifie, j'envoie, je marque faite : elle quitte la liste et l'échange apparaît dans l'historique. |
-| F5 | À l'ouverture, je vois mes actions, mes pistes en attente, ma progression et le bilan du mois. Une action marquée faite quitte la liste et la jauge avance sans recharger. |
+| 1. Capturer un prospect et garder la mémoire des échanges | Je dicte une phrase contenant un nom, une entreprise et une date : en moins de 30 secondes, la fiche est créée avec l'entreprise complétée et la prochaine action datée, toujours présente après rechargement de la page. Je dicte ensuite le compte rendu d'un rendez-vous : il apparaît en haut de l'historique avec la date, le contact et le résumé. |
+| 2. Parcours de démarrage guidé | Un nouvel utilisateur termine le parcours sans aide en moins de 10 minutes. Après déconnexion puis reconnexion, son offre, ses critères et son rythme sont bien enregistrés dans Réglages. |
+| 3. Pipeline et scoring | Je déplace un prospect de À contacter à Contacté : l'étape est conservée après rechargement de la page. Un prospect qui remplit plus de critères apparaît au-dessus d'un prospect qui en remplit moins, avec la raison de son score affichée. |
+| 4. Messages et actions préparés par l'IA | Un prospect dont l'action est prévue aujourd'hui apparaît dans mes actions à faire, avec le contexte du dernier échange et un brouillon. Je modifie le brouillon, je l'envoie et je marque l'action faite : elle disparaît de la liste et l'échange apparaît dans l'historique du prospect. |
+| 5. Tableau de bord | À l'ouverture, je vois mes indicateurs, mes actions du jour, mes prochains rendez-vous, mes pistes en attente, ma progression de la semaine et ma meilleure semaine. Quand je marque une action faite, elle quitte la liste et la jauge avance sans recharger la page ; si je dépasse ma meilleure semaine, un message le fête. |
+| Doublons et ne plus contacter | Je dicte une entreprise déjà enregistrée : l'alerte « Doublon possible » s'affiche avec le lien vers la fiche existante. Je dicte un contact de la liste « ne plus contacter » : l'ajout est bloqué tant que je ne le débloque pas. |
+| 6. Compte démo | Je me connecte en démo, je déplace une carte et supprime un prospect, je me déconnecte puis me reconnecte : les données sont revenues à leur état initial et aucune vraie donnée n'est visible. |
+| 7. Suggestions de nouveaux prospects | J'ouvre les suggestions : je vois des entreprises de ma zone et de mon secteur, chacune avec son score et sa raison. J'en accepte une : la fiche et une carte « À contacter » sont créées. J'en écarte une autre : elle n'apparaît plus après rechargement, et une entreprise déjà enregistrée n'est jamais proposée. |
 
-**Test global de l'objectif SMART** : sur 2 semaines avec mes vrais prospects, 100 % des actions datées apparaissent au jour prévu, avec contexte et brouillon, et je traite 3 actions en moins de 20 minutes.
+**Test global de l'objectif SMART** : sur 2 semaines de test avec mes vrais prospects, 100 % des actions datées apparaissent au jour prévu, avec leur contexte et leur brouillon, et je traite 3 actions en moins de 20 minutes.
