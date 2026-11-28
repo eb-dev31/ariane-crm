@@ -80,13 +80,13 @@ export default function CarteOpportunite({
   ref,
   ...props
 }: CarteOpportuniteProps) {
-  const { entreprise, etape } = opportunite
+  const { etape } = opportunite
   const avecScore = etape !== 'signe' && etape !== 'pas_pour_cette_fois'
 
   return (
     <article
       ref={ref}
-      aria-label={entreprise.nom}
+      aria-label={opportunite.nom}
       className={cn(
         'flex flex-col gap-3 rounded-carte bg-background p-3.5',
         // Carte en cours de glissement : blanche et ombrée pour bien la voir au-dessus des colonnes
@@ -98,15 +98,15 @@ export default function CarteOpportunite({
       <header className="flex items-start justify-between gap-2">
         <div className="min-w-0 space-y-1.5">
           <h3 className="font-semibold leading-snug">
-            <Link to={`/prospects/${opportunite.entreprise_id}`} state={{ depuis: 'opportunites' }} className="rounded-sm hover:underline">
-              {entreprise.nom}
+            <Link to={opportunite.lienFiche} state={{ depuis: 'opportunites' }} className="rounded-sm hover:underline">
+              {opportunite.nom}
             </Link>
           </h3>
           {/* Titre du projet sur une ligne ; texte complet au survol (et lu en entier par les lecteurs d'écran) */}
           <p className="truncate text-sm text-muted-foreground" title={opportunite.titre}>
             {opportunite.titre}
           </p>
-          <BadgeCible type={entreprise.type_cible} />
+          <BadgeCible type={opportunite.typeCible} />
         </div>
         {!fantome && <MenuCarte opportunite={opportunite} onDeplacer={onDeplacer} aPlat={menuAPlat} />}
       </header>

@@ -1,9 +1,20 @@
 import { useMemo } from 'react'
 
 import { tables } from '@/data/memoire'
-import { contactsDeLEntreprise } from '@/lib/relations'
-import { calculerScore } from '@/lib/score'
-import type { Action, Document, Echange, Entreprise, LigneBase, NoteASavoir, Opportunite, TypeEchange } from '@/types/database'
+import { nomContact } from '@/lib/format'
+import { contactsDeLEntreprise, versContactFiche } from '@/lib/relations'
+import { CARACTERISTIQUES_PORTEUR, calculerScore, type CaracteristiquesScore } from '@/lib/score'
+import type {
+  Action,
+  Document,
+  Echange,
+  Entreprise,
+  LigneBase,
+  NoteASavoir,
+  Opportunite,
+  TypeCible,
+  TypeEchange,
+} from '@/types/database'
 import type { ContactFiche, OpportuniteDetaillee } from '@/types/vues'
 import { useAujourdhui } from './useAujourdhui'
 import { detailler, useTablesLiees } from './useOpportunites'
@@ -15,9 +26,17 @@ export type ElementHistorique =
   | { genre: 'action'; id: string; date: string; action: Action }
 
 export interface FicheProspect {
-  entreprise: Entreprise
+  /** null : porteur de projet sans entreprise (la fiche est celle de son contact) */
+  entreprise: Entreprise | null
+  /** Contact de la fiche quand il n'y a pas d'entreprise */
+  contactSeul: ContactFiche | null
+  /** Nom affiché : l'entreprise, sinon le contact */
+  nom: string
+  typeCible: TypeCible | null
+  /** Caractéristiques regardées par le score */
+  caracteristiques: CaracteristiquesScore
   opportunite: OpportuniteDetaillee | null
-  /** Contacts ayant un poste actif dans l'entreprise, le contact principal de la carte en premier */
+  /** Contacts ayant un poste actif dans l'entreprise (ou le contact seul), le contact principal de la carte en premier */
   contacts: ContactFiche[]
   /** Le plus récent en haut (échanges passés et actions faites) */
   historique: ElementHistorique[]
@@ -29,8 +48,20 @@ export interface FicheProspect {
   derniereActivite: string | null
 }
 
-/** Toutes les données de la fiche d'une entreprise (null si elle n'existe pas ou est archivée) */
-export function useFicheProspect(entrepriseId: string | undefined): FicheProspect | null {
+/** De qui est la fiche : une entreprise (/prospects/:id) ou un contact sans entreprise (/prospects/contact/:id) */
+export interface CibleFiche {
+  genre: 'entreprise' | 'contact'
+  id: string | undefined
+}
+
+export type ResultatFiche =
+  | { statut: 'introuvable' }
+  /** Le contact a désormais une entreprise : sa fiche est celle de l'entreprise */
+  | { statut: 'redirection'; vers: string }
+  | { statut: 'ok'; fiche: FicheProspect }
+
+/** Toutes les données de la fiche d'une entreprise, ou d'un contact sans entreprise */
+export function useFicheProspect(cible: CibleFiche): ResultatFiche {
   const liees = useTablesLiees()
   const opportunites = useTable(tables.opportunites)
   const echanges = useTable(tables.echanges)
@@ -38,25 +69,44 @@ export function useFicheProspect(entrepriseId: string | undefined): FicheProspec
   const documents = useTable(tables.documents)
   const ouverture = useAujourdhui().getTime()
 
-  return useMemo(() => {
-    const entreprise = liees.entreprises.find((e) => e.id === entrepriseId)
-    if (!entreprise || entreprise.archivee_le) return null
+  return useMemo((): ResultatFiche => {
+    let entreprise: Entreprise | null = null
+    let contactSeul: ContactFiche | null = null
 
-    const ligne = opportunites.find((o) => o.entreprise_id === entreprise.id && !o.archivee_le)
+    if (cible.genre === 'entreprise') {
+      entreprise = liees.entreprises.find((e) => e.id === cible.id && !e.archivee_le) ?? null
+      if (!entreprise) return { statut: 'introuvable' }
+    } else {
+      const contact = liees.contacts.find((c) => c.id === cible.id && !c.pseudonymise_le)
+      if (!contact) return { statut: 'introuvable' }
+      contactSeul = versContactFiche(contact, liees.postes)
+      // Une entreprise a été rattachée depuis : on va sur sa fiche
+      if (contactSeul.poste) return { statut: 'redirection', vers: `/prospects/${contactSeul.poste.entreprise_id}` }
+    }
+
+    const ligne = opportunites.find((o) =>
+      !o.archivee_le && (entreprise ? o.entreprise_id === entreprise.id : !o.entreprise_id && o.contact_id === contactSeul!.id),
+    )
     const opportunite = ligne ? detailler(ligne, liees) : null
     const idOpp = opportunite?.id
     const principalId = opportunite?.contact_id
 
-    const contacts = contactsDeLEntreprise(entreprise.id, liees.contacts, liees.postes).sort(
-      (a, b) => Number(b.id === principalId) - Number(a.id === principalId),
-    )
+    const contacts = entreprise
+      ? contactsDeLEntreprise(entreprise.id, liees.contacts, liees.postes).sort(
+          (a, b) => Number(b.id === principalId) - Number(a.id === principalId),
+        )
+      : [contactSeul!]
     const idsContacts = new Set(contacts.map((c) => c.id))
 
     const temps = (date: string) => new Date(date).getTime()
     // Rendez-vous à venir : daté après l'ouverture de l'écran ET après sa saisie (un échange tout juste ajouté reste passé)
     const estAVenir = (e: Echange) => temps(e.date) > ouverture && temps(e.date) > temps(e.created_at)
-    // Échanges de l'entreprise (avec ou sans carte) et ceux de sa carte
-    const sesEchanges = echanges.filter((e) => e.entreprise_id === entreprise.id || (!!idOpp && e.opportunite_id === idOpp))
+    // Échanges de l'entreprise (ou du contact seul), avec ou sans carte, et ceux de sa carte
+    const sesEchanges = echanges.filter(
+      (e) =>
+        (entreprise ? e.entreprise_id === entreprise.id : e.contact_id === contactSeul!.id) ||
+        (!!idOpp && e.opportunite_id === idOpp),
+    )
     const historique: ElementHistorique[] = [
       ...sesEchanges
         .filter((e) => !estAVenir(e))
@@ -67,24 +117,34 @@ export function useFicheProspect(entrepriseId: string | undefined): FicheProspec
     ].sort((a, b) => temps(b.date) - temps(a.date))
 
     return {
-      entreprise,
-      opportunite,
-      contacts,
-      historique,
-      aVenir: sesEchanges.filter(estAVenir).sort((a, b) => temps(a.date) - temps(b.date)),
-      // Notes de l'entreprise et de ses contacts
-      notes: notes.filter((n) => n.entreprise_id === entreprise.id || (!!n.contact_id && idsContacts.has(n.contact_id))),
-      documents: documents.filter((d) => d.opportunite_id === idOpp),
-      derniereActivite: historique[0]?.date ?? null,
+      statut: 'ok',
+      fiche: {
+        entreprise,
+        contactSeul,
+        nom: entreprise ? entreprise.nom : nomContact(contactSeul!),
+        typeCible: entreprise ? entreprise.type_cible : 'porteur_projet',
+        caracteristiques: entreprise ?? CARACTERISTIQUES_PORTEUR,
+        opportunite,
+        contacts,
+        historique,
+        aVenir: sesEchanges.filter(estAVenir).sort((a, b) => temps(a.date) - temps(b.date)),
+        // Notes de l'entreprise et de ses contacts
+        notes: notes.filter(
+          (n) => (!!entreprise && n.entreprise_id === entreprise.id) || (!!n.contact_id && idsContacts.has(n.contact_id)),
+        ),
+        documents: documents.filter((d) => d.opportunite_id === idOpp),
+        derniereActivite: historique[0]?.date ?? null,
+      },
     }
-  }, [ouverture, entrepriseId, liees, opportunites, echanges, notes, documents])
+  }, [ouverture, cible.genre, cible.id, liees, opportunites, echanges, notes, documents])
 }
 
 /* ---------- Ce que l'utilisateur peut faire depuis la fiche ---------- */
 
 /** Ajoute un échange à l'historique (étape 5 : l'IA en tirera type, date, contact et résumé, à valider) */
 export function ajouterEchange(echange: {
-  entreprise_id: string
+  /** null pour un contact sans entreprise (le contact est alors obligatoire) */
+  entreprise_id: string | null
   opportunite_id: string | null
   contact_id: string | null
   type: TypeEchange
@@ -107,7 +167,7 @@ export function ajouterEchange(echange: {
 
 /** Le message a été envoyé par l'utilisateur lui-même : on le garde et on crée un échange de type email */
 export function marquerMessageEnvoye(message: {
-  entreprise_id: string
+  entreprise_id: string | null
   opportunite_id: string
   contact_id: string | null
   angle: string | null
@@ -131,20 +191,25 @@ export function marquerMessageEnvoye(message: {
 }
 
 /** Note « À savoir » ; privée = jamais envoyée à l'IA */
-export function ajouterNoteASavoir(note: { entreprise_id: string; contact_id: string | null; texte: string; privee: boolean }) {
+export function ajouterNoteASavoir(note: { entreprise_id: string | null; contact_id: string | null; texte: string; privee: boolean }) {
   tables.notesASavoir.ajouter(note)
 }
 
 /**
- * Archive l'entreprise et ses cartes : elles quittent les écrans mais restent en base.
- * La base bloque la suppression d'une entreprise encore utilisée (contacts, échanges) et d'une carte Signé.
+ * Archive le prospect : l'entreprise et ses cartes, ou seulement la carte d'un contact sans entreprise.
+ * Elles quittent les écrans mais restent en base : la base bloque la suppression d'une entreprise
+ * encore utilisée (contacts, échanges) et d'une carte Signé.
  */
-export function archiverProspect(entrepriseId: string) {
+export function archiverProspect(prospect: { entrepriseId: string | null; opportuniteId: string | null }) {
   const maintenant = new Date().toISOString()
-  for (const o of tables.opportunites.lire().filter((o) => o.entreprise_id === entrepriseId)) {
-    tables.opportunites.modifier(o.id, { archivee_le: maintenant })
+  if (prospect.entrepriseId) {
+    for (const o of tables.opportunites.lire().filter((o) => o.entreprise_id === prospect.entrepriseId)) {
+      tables.opportunites.modifier(o.id, { archivee_le: maintenant })
+    }
+    tables.entreprises.modifier(prospect.entrepriseId, { archivee_le: maintenant })
+  } else if (prospect.opportuniteId) {
+    tables.opportunites.modifier(prospect.opportuniteId, { archivee_le: maintenant })
   }
-  tables.entreprises.modifier(entrepriseId, { archivee_le: maintenant })
 }
 
 /* ---------- Modifier l'entreprise, les contacts, l'opportunité ---------- */
@@ -182,7 +247,8 @@ export function modifierEntreprise(id: string, champs: ChampsEntreprise) {
  * « Contact principal » = destinataire des messages de la carte (opportunites.contact_id).
  */
 export function enregistrerContact(
-  entrepriseId: string,
+  /** null pour un contact sans entreprise : seules ses coordonnées sont modifiables (pas de poste) */
+  entrepriseId: string | null,
   opportunite: Pick<Opportunite, 'id' | 'contact_id'> | null,
   id: string | null,
   champs: ChampsContact,
@@ -195,7 +261,9 @@ export function enregistrerContact(
       .lire()
       .find((p) => p.contact_id === contactId && p.entreprise_id === entrepriseId && p.statut === 'actif')
     if (poste) tables.postes.modifier(poste.id, { fonction })
+    if (!entrepriseId) return
   } else {
+    if (!entrepriseId) return
     contactId = tables.contacts.ajouter({ ...coordonnees, pseudonymise_le: null }).id
     tables.postes.ajouter({
       contact_id: contactId,
@@ -239,4 +307,23 @@ export function supprimerContact(id: string) {
 
 export function modifierOpportunite(id: string, champs: Pick<Opportunite, 'titre' | 'montant' | 'offre_visee'>) {
   tables.opportunites.modifier(id, champs)
+}
+
+/**
+ * Rattache une entreprise à un porteur de projet : crée l'entreprise, le poste actif du contact,
+ * et relie la carte à l'entreprise (score recalculé). Renvoie l'identifiant de l'entreprise.
+ */
+export function rattacherEntreprise(contactId: string, opportuniteId: string | null, champs: ChampsEntreprise): string {
+  const entreprise = tables.entreprises.ajouter({ ...champs, auto_completee: false, google_place_id: null, archivee_le: null })
+  tables.postes.ajouter({
+    contact_id: contactId,
+    entreprise_id: entreprise.id,
+    fonction: null,
+    statut: 'actif',
+    debut: null,
+    fin: null,
+  })
+  if (opportuniteId) tables.opportunites.modifier(opportuniteId, { entreprise_id: entreprise.id })
+  recalculerScore(entreprise.id)
+  return entreprise.id
 }

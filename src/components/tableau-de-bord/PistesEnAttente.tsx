@@ -29,8 +29,8 @@ export default function PistesEnAttente({ pistes, delaiJours, onAjouter }: Piste
             return (
               <li key={cle} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
                 <div className="min-w-0 flex-1">
-                  <Link to={`/prospects/${opportunite.entreprise_id}`} className="font-semibold hover:underline">
-                    {opportunite.entreprise.nom}
+                  <Link to={opportunite.lienFiche} className="font-semibold hover:underline">
+                    {opportunite.nom}
                   </Link>
                   <p className="text-sm text-muted-foreground">
                     {/* Pastille de l'étape, dans le fil du texte, juste avant son libellé */}
@@ -52,7 +52,7 @@ export default function PistesEnAttente({ pistes, delaiJours, onAjouter }: Piste
                 <Button
                   size="sm"
                   variant="outline"
-                  aria-label={`Ajouter ${opportunite.entreprise.nom} à aujourd’hui`}
+                  aria-label={`Ajouter ${opportunite.nom} à aujourd’hui`}
                   onClick={() => onAjouter(piste)}
                 >
                   Ajouter à aujourd’hui

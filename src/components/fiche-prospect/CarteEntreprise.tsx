@@ -28,8 +28,30 @@ function SiteWeb({ entreprise }: { entreprise: Entreprise }) {
   return <span className="text-muted-foreground">À vérifier</span>
 }
 
+/** Porteur de projet sans entreprise : on propose d'en rattacher une */
+function PasEncoreDEntreprise({ onRattacher }: { onRattacher: () => void }) {
+  return (
+    <Bloc id="bloc-entreprise" titre="Entreprise">
+      <p className="text-sm text-muted-foreground">Pas encore d’entreprise.</p>
+      <div className="mt-auto pt-4">
+        <Button size="sm" variant="outline" onClick={onRattacher}>
+          Rattacher une entreprise
+        </Button>
+      </div>
+    </Bloc>
+  )
+}
+
+interface CarteEntrepriseProps {
+  /** null : porteur de projet sans entreprise */
+  entreprise: Entreprise | null
+  /** Modifier l'entreprise, ou en rattacher une s'il n'y en a pas */
+  onModifier: () => void
+}
+
 /** Données de l'entreprise, auto-complétées depuis la base Sirene quand c'est le cas */
-export default function CarteEntreprise({ entreprise, onModifier }: { entreprise: Entreprise; onModifier: () => void }) {
+export default function CarteEntreprise({ entreprise, onModifier }: CarteEntrepriseProps) {
+  if (!entreprise) return <PasEncoreDEntreprise onRattacher={onModifier} />
   const lignes: [string, ReactNode][] = [
     ['Raison sociale', entreprise.nom],
     ['SIRET', entreprise.siret ? siret(entreprise.siret) : 'Non trouvé'],

@@ -23,8 +23,26 @@ const LIBELLES_SITE: Record<SiteStatut, string> = {
   a_verifier: 'À vérifier',
 }
 
+/** Valeurs de départ quand on rattache une entreprise à un porteur de projet */
+const ENTREPRISE_VIDE: ChampsEntreprise & Pick<Entreprise, 'auto_completee'> = {
+  nom: '',
+  type_cible: null,
+  siret: null,
+  adresse: null,
+  code_postal: null,
+  ville: null,
+  departement: null,
+  secteur_code: null,
+  secteur_libelle: null,
+  effectif: null,
+  site_web: null,
+  site_statut: 'a_verifier',
+  auto_completee: false,
+}
+
 interface DialogueEntrepriseProps {
-  entreprise: Entreprise
+  /** null : rattacher une nouvelle entreprise à un porteur de projet */
+  entreprise: Entreprise | null
   ouvert: boolean
   onFermer: () => void
   onEnregistrer: (champs: ChampsEntreprise) => void
@@ -43,17 +61,19 @@ export default function DialogueEntreprise(props: DialogueEntrepriseProps) {
 const vide = (v: string) => v.trim() || null
 
 function Formulaire({ entreprise, onEnregistrer }: DialogueEntrepriseProps) {
-  const [nom, setNom] = useState(entreprise.nom)
-  const [typeCible, setTypeCible] = useState<TypeCible | ''>(entreprise.type_cible ?? '')
-  const [ville, setVille] = useState(entreprise.ville ?? '')
-  const [departement, setDepartement] = useState(entreprise.departement ?? '')
-  const [adresse, setAdresse] = useState(entreprise.adresse ?? '')
-  const [siret, setSiret] = useState(entreprise.siret ?? '')
-  const [secteur, setSecteur] = useState(entreprise.secteur_libelle ?? '')
+  // Rattachement (pas encore d'entreprise) : formulaire vide
+  const base = entreprise ?? ENTREPRISE_VIDE
+  const [nom, setNom] = useState(base.nom)
+  const [typeCible, setTypeCible] = useState<TypeCible | ''>(base.type_cible ?? '')
+  const [ville, setVille] = useState(base.ville ?? '')
+  const [departement, setDepartement] = useState(base.departement ?? '')
+  const [adresse, setAdresse] = useState(base.adresse ?? '')
+  const [siret, setSiret] = useState(base.siret ?? '')
+  const [secteur, setSecteur] = useState(base.secteur_libelle ?? '')
   // Code de tranche INSEE ; « inconnu » = non renseigné (une liste déroulante n'accepte pas de valeur vide)
-  const [effectif, setEffectif] = useState(entreprise.effectif ?? 'inconnu')
-  const [siteStatut, setSiteStatut] = useState<SiteStatut>(entreprise.site_statut)
-  const [siteWeb, setSiteWeb] = useState(entreprise.site_web ?? '')
+  const [effectif, setEffectif] = useState(base.effectif ?? 'inconnu')
+  const [siteStatut, setSiteStatut] = useState<SiteStatut>(base.site_statut)
+  const [siteWeb, setSiteWeb] = useState(base.site_web ?? '')
   const [erreurs, setErreurs] = useState<{ nom?: string; site?: string }>({})
 
   function enregistrer(evenement: FormEvent) {
@@ -74,22 +94,22 @@ function Formulaire({ entreprise, onEnregistrer }: DialogueEntrepriseProps) {
       departement: vide(departement),
       adresse: vide(adresse),
       siret: vide(siret.replace(/\s/g, '')),
-      secteur_code: entreprise.secteur_code,
+      secteur_code: base.secteur_code,
       secteur_libelle: vide(secteur),
       effectif: effectif === 'inconnu' ? null : effectif,
       site_statut: siteStatut,
       // Le site n'est gardé que si l'entreprise en a un
       site_web: siteStatut === 'renseigne' ? vide(siteWeb) : null,
-      code_postal: entreprise.code_postal,
+      code_postal: base.code_postal,
     })
   }
 
   return (
     <form onSubmit={enregistrer} noValidate className="grid gap-5">
       <DialogHeader>
-        <DialogTitle>Modifier l’entreprise</DialogTitle>
+        <DialogTitle>{entreprise ? 'Modifier l’entreprise' : 'Rattacher une entreprise'}</DialogTitle>
         <DialogDescription>
-          {entreprise.auto_completee
+          {base.auto_completee
             ? 'Ces informations viennent de la base Sirene : ne les corrigez que si elles sont fausses.'
             : 'Seul le nom est obligatoire.'}{' '}
           Le score est recalculé à l’enregistrement.

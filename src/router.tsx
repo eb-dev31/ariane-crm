@@ -32,7 +32,13 @@ export const router = createBrowserRouter([
           { path: '/prospects', element: <Prospects />, handle: infos({ titre: 'Prospects' }) },
           {
             path: '/prospects/:id',
-            element: <FicheProspect />,
+            element: <FicheProspect genre="entreprise" />,
+            handle: infos({ titre: 'Fiche prospect', parent: { libelle: 'Prospects', chemin: '/prospects' } }),
+          },
+          {
+            // Porteur de projet sans entreprise : même page, fiche du contact
+            path: '/prospects/contact/:id',
+            element: <FicheProspect genre="contact" />,
             handle: infos({ titre: 'Fiche prospect', parent: { libelle: 'Prospects', chemin: '/prospects' } }),
           },
           { path: '/rendez-vous', element: <RendezVous />, handle: infos({ titre: 'Rendez-vous' }) },

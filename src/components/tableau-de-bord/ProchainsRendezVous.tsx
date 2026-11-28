@@ -55,10 +55,10 @@ export default function ProchainsRendezVous({ rendezVous }: { rendezVous: Rendez
                   )}
                 </div>
                 <Link
-                  to={`/prospects/${opportunite.entreprise_id}`}
+                  to={opportunite.lienFiche}
                   className="mt-1.5 inline-block font-semibold hover:underline"
                 >
-                  {opportunite.entreprise.nom}
+                  {opportunite.nom}
                 </Link>
                 <p className="line-clamp-2 text-sm text-muted-foreground">{echange.resume}</p>
               </li>

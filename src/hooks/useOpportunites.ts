@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 
 import { tables } from '@/data/memoire'
 import { jourISO } from '@/lib/dates'
+import { nomContact } from '@/lib/format'
 import { avecBrouillon, versContactFiche } from '@/lib/relations'
 import type { Action, Contact, Entreprise, Etape, Message, Opportunite, Poste } from '@/types/database'
 import type { OpportuniteDetaillee } from '@/types/vues'
@@ -41,15 +42,16 @@ export interface TablesLiees {
 }
 
 /**
- * Ajoute à une opportunité son entreprise, son contact principal et sa prochaine action à faire.
- * Renvoie null pour une carte archivée, ou sans entreprise (porteur de projet rattaché à un contact seul :
- * pas encore affiché, la fiche prospect est celle d'une entreprise).
+ * Ajoute à une opportunité son entreprise (ou, à défaut, son contact), son contact principal et sa prochaine action.
+ * Renvoie null pour une carte archivée, ou rattachée à une entreprise archivée.
  */
 export function detailler(o: Opportunite, t: TablesLiees): OpportuniteDetaillee | null {
   if (o.archivee_le) return null
-  const entreprise = t.entreprises.find((e) => e.id === o.entreprise_id)
-  if (!entreprise || entreprise.archivee_le) return null
+  const entreprise = o.entreprise_id ? t.entreprises.find((e) => e.id === o.entreprise_id) : null
+  if (entreprise === undefined || entreprise?.archivee_le) return null
   const contact = t.contacts.find((c) => c.id === o.contact_id && !c.pseudonymise_le)
+  // Porteur de projet sans entreprise : la carte n'a de sens qu'avec son contact
+  if (!entreprise && !contact) return null
   const prochaineAction =
     t.actions
       .filter((a) => a.opportunite_id === o.id && a.statut === 'a_faire')
@@ -57,6 +59,9 @@ export function detailler(o: Opportunite, t: TablesLiees): OpportuniteDetaillee 
   return {
     ...o,
     entreprise,
+    nom: entreprise ? entreprise.nom : nomContact(contact!),
+    typeCible: entreprise ? entreprise.type_cible : 'porteur_projet',
+    lienFiche: entreprise ? `/prospects/${entreprise.id}` : `/prospects/contact/${contact!.id}`,
     contactPrincipal: contact ? versContactFiche(contact, t.postes) : null,
     prochaineAction: prochaineAction ? avecBrouillon(prochaineAction, t.messages) : null,
   }

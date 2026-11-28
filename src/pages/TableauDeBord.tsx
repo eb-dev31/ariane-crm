@@ -44,7 +44,7 @@ export default function TableauDeBord() {
   const pistes = pistesEnAttente(opportunites, echanges, actions, profil.delai_relance, aujourdHui)
 
   function libelle({ action, opportunite }: ActionDuJour) {
-    return `« ${LIBELLES_TYPE_ACTION[action.type]} · ${opportunite.entreprise.nom} »`
+    return `« ${LIBELLES_TYPE_ACTION[action.type]} · ${opportunite.nom} »`
   }
 
   function annulable(texte: string, id: string) {
@@ -59,7 +59,7 @@ export default function TableauDeBord() {
   }
 
   function ajouterPiste(piste: Piste) {
-    const nom = piste.opportunite.entreprise.nom
+    const nom = piste.opportunite.nom
     if (piste.genre === 'reportee') {
       reprendreAujourdhui(piste.action.id)
     } else {

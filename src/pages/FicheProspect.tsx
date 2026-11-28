@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 
 import EnTetePage from '@/components/commun/EnTetePage'
 import DialogueChangementEtape, { type DemandeChangement } from '@/components/opportunites/DialogueChangementEtape'
@@ -17,19 +17,23 @@ import EnTeteFiche from '@/components/fiche-prospect/EnTeteFiche'
 import Historique from '@/components/fiche-prospect/Historique'
 import PanneauMessage from '@/components/fiche-prospect/PanneauMessage'
 import { Button } from '@/components/ui/button'
+import { tables } from '@/data/memoire'
 import { marquerActionFaite } from '@/hooks/useActions'
 import { useAujourdhui } from '@/hooks/useAujourdhui'
+import { useChargement } from '@/hooks/useChargement'
 import { useCriteres } from '@/hooks/useCriteres'
 import {
   ajouterEchange,
   ajouterNoteASavoir,
+  archiverProspect,
   enregistrerContact,
   marquerMessageEnvoye,
   modifierEntreprise,
   modifierOpportunite,
-  archiverProspect,
+  rattacherEntreprise,
   supprimerContact,
   useFicheProspect,
+  type CibleFiche,
 } from '@/hooks/useFicheProspect'
 import { useInfosPage } from '@/hooks/useInfosPage'
 import { changerEtape } from '@/hooks/useOpportunites'
@@ -48,13 +52,30 @@ function useParent() {
     : { libelle: 'Prospects', chemin: '/prospects' }
 }
 
-export default function FicheProspect() {
+/**
+ * Fiche prospect : celle d'une entreprise (/prospects/:id) ou, pour un porteur de projet
+ * sans entreprise, celle de son contact (/prospects/contact/:id). Une seule page qui s'adapte.
+ */
+export default function FicheProspect({ genre }: { genre: CibleFiche['genre'] }) {
   const { id } = useParams()
-  const fiche = useFicheProspect(id)
+  const resultat = useFicheProspect({ genre, id })
+  const chargement = useChargement(
+    tables.entreprises,
+    tables.contacts,
+    tables.postes,
+    tables.opportunites,
+    tables.actions,
+    tables.messages,
+    tables.echanges,
+    tables.notesASavoir,
+    tables.documents,
+    tables.criteres,
+  )
   const criteres = useCriteres()
   const profil = useProfil()
   const aujourdHui = useAujourdhui()
   const naviguer = useNavigate()
+  const parent = useParent()
 
   const [demande, setDemande] = useState<DemandeChangement | null>(null)
   const [panneauOuvert, setPanneauOuvert] = useState(false)
@@ -65,12 +86,25 @@ export default function FicheProspect() {
   const [montantEdite, setMontantEdite] = useState(false)
   const [annonce, setAnnonce] = useState('')
 
-  useInfosPage(fiche?.entreprise.nom, useParent())
+  useInfosPage(resultat.statut === 'ok' ? resultat.fiche.nom : undefined, parent)
 
-  if (!fiche) {
+  if (resultat.statut === 'redirection') {
+    // On garde l'origine pour le fil d'Ariane
+    const depuis = parent.chemin === '/opportunites' ? 'opportunites' : undefined
+    return <Navigate to={resultat.vers} replace state={{ depuis }} />
+  }
+
+  if (resultat.statut === 'introuvable') {
+    if (chargement === 'chargement') {
+      return (
+        <p role="status" className="py-10 text-center text-sm text-muted-foreground">
+          Chargement de la fiche…
+        </p>
+      )
+    }
     return (
       <>
-        <EnTetePage titre="Prospect introuvable" description="Il a peut-être été supprimé." />
+        <EnTetePage titre="Prospect introuvable" description="Il a peut-être été archivé." />
         <Button asChild variant="outline" className="h-10">
           <Link to="/opportunites">Retour aux opportunités</Link>
         </Button>
@@ -78,7 +112,9 @@ export default function FicheProspect() {
     )
   }
 
-  const { entreprise, opportunite, contacts } = fiche
+  const { fiche } = resultat
+  const { entreprise, contactSeul, opportunite, contacts, nom } = fiche
+  const entrepriseId = entreprise?.id ?? null
 
   function demanderChangement(etape: Etape) {
     if (!opportunite || etape === opportunite.etape) return
@@ -86,14 +122,16 @@ export default function FicheProspect() {
       setDemande({ opportunite, etape })
     } else {
       changerEtape(opportunite.id, etape)
-      setAnnonce(`${entreprise.nom} est maintenant dans « ${LIBELLES_ETAPE[etape]} ».`)
+      setAnnonce(`${nom} est maintenant dans « ${LIBELLES_ETAPE[etape]} ».`)
     }
   }
 
   return (
     <>
       <EnTeteFiche
-        entreprise={entreprise}
+        nom={nom}
+        typeCible={fiche.typeCible}
+        ville={entreprise?.ville ?? null}
         opportunite={opportunite}
         derniereActivite={fiche.derniereActivite}
         aujourdHui={aujourdHui}
@@ -114,36 +152,46 @@ export default function FicheProspect() {
             setAnnonce('Action marquée comme faite. Elle a rejoint l’historique.')
           }}
         />
-        <CarteContact contacts={contacts} onAjouter={() => setContactEdite(null)} onModifier={setContactEdite} />
+        <CarteContact
+          contacts={contacts}
+          // Sans entreprise, pas de second contact : il faudrait un poste, donc une entreprise
+          onAjouter={entreprise ? () => setContactEdite(null) : undefined}
+          onModifier={setContactEdite}
+        />
         <CarteEntreprise entreprise={entreprise} onModifier={() => setEntrepriseEditee(true)} />
       </div>
 
       {/* Historique (2/3) + colonne de droite (1/3) */}
       <div className="mt-6 grid items-start gap-6 xl:grid-cols-3">
         <div className="min-w-0 xl:col-span-2">
-        <Historique
-          opportuniteId={opportunite?.id ?? null}
-          contacts={contacts}
-          elements={fiche.historique}
-          aVenir={fiche.aVenir}
-          aujourdHui={aujourdHui}
-          onAjouter={(echange) => {
-            // L'échange est rattaché à l'entreprise, et à la carte si elle existe
-            ajouterEchange({ ...echange, entreprise_id: entreprise.id, opportunite_id: opportunite?.id ?? null })
-            setAnnonce('Échange ajouté en haut de l’historique.')
-          }}
-        />
+          <Historique
+            opportuniteId={opportunite?.id ?? null}
+            contacts={contacts}
+            elements={fiche.historique}
+            aVenir={fiche.aVenir}
+            aujourdHui={aujourdHui}
+            onAjouter={(echange) => {
+              // Rattaché à l'entreprise (et à la carte si elle existe) ; sans entreprise, au contact
+              ajouterEchange({
+                ...echange,
+                contact_id: echange.contact_id ?? contactSeul?.id ?? null,
+                entreprise_id: entrepriseId,
+                opportunite_id: opportunite?.id ?? null,
+              })
+              setAnnonce('Échange ajouté en haut de l’historique.')
+            }}
+          />
         </div>
         <div className="flex flex-col gap-6">
           <BlocASavoir
             notes={fiche.notes}
             contacts={contacts}
             onAjouter={(texte, privee) => {
-              ajouterNoteASavoir({ entreprise_id: entreprise.id, contact_id: null, texte, privee })
+              ajouterNoteASavoir({ entreprise_id: entrepriseId, contact_id: contactSeul?.id ?? null, texte, privee })
               setAnnonce('Information ajoutée dans « À savoir ».')
             }}
           />
-          <DetailScore detail={detailScore(entreprise, criteres)} />
+          <DetailScore detail={detailScore(fiche.caracteristiques, criteres)} />
           <BlocDocuments documents={fiche.documents} />
         </div>
       </div>
@@ -160,7 +208,7 @@ export default function FicheProspect() {
           contacts={contacts}
           signature={profil.prenom}
           onEnvoye={(message) => {
-            marquerMessageEnvoye({ ...message, entreprise_id: entreprise.id, opportunite_id: opportunite.id })
+            marquerMessageEnvoye({ ...message, entreprise_id: entrepriseId, opportunite_id: opportunite.id })
             setPanneauOuvert(false)
             setAnnonce('Message marqué comme envoyé. Il apparaît dans l’historique.')
           }}
@@ -173,17 +221,17 @@ export default function FicheProspect() {
         onConfirmer={(d, infos) => {
           setDemande(null)
           changerEtape(d.opportunite.id, d.etape, infos)
-          setAnnonce(`${entreprise.nom} est maintenant dans « ${LIBELLES_ETAPE[d.etape]} ».`)
+          setAnnonce(`${nom} est maintenant dans « ${LIBELLES_ETAPE[d.etape]} ».`)
         }}
       />
 
       <DialogueContact
         contact={contactEdite}
         estPrincipal={!!contactEdite && contactEdite.id === opportunite?.contact_id}
-        nomEntreprise={entreprise.nom}
+        nomEntreprise={entreprise?.nom ?? null}
         onFermer={() => setContactEdite(undefined)}
         onEnregistrer={(champs) => {
-          enregistrerContact(entreprise.id, opportunite, contactEdite?.id ?? null, champs)
+          enregistrerContact(entrepriseId, opportunite, contactEdite?.id ?? null, champs)
           setAnnonce(contactEdite ? 'Contact modifié.' : 'Contact ajouté.')
           setContactEdite(undefined)
         }}
@@ -191,6 +239,8 @@ export default function FicheProspect() {
           supprimerContact(idContact)
           setAnnonce('Contact supprimé.')
           setContactEdite(undefined)
+          // Le contact seul d'un porteur de projet n'a plus de fiche
+          if (contactSeul?.id === idContact) naviguer('/opportunites', { replace: true })
         }}
       />
 
@@ -199,9 +249,15 @@ export default function FicheProspect() {
         ouvert={entrepriseEditee}
         onFermer={() => setEntrepriseEditee(false)}
         onEnregistrer={(champs) => {
-          modifierEntreprise(entreprise.id, champs)
           setEntrepriseEditee(false)
-          setAnnonce('Entreprise modifiée. Le score a été recalculé.')
+          if (entreprise) {
+            modifierEntreprise(entreprise.id, champs)
+            setAnnonce('Entreprise modifiée. Le score a été recalculé.')
+          } else if (contactSeul) {
+            // Rattachement : la fiche devient celle de l'entreprise
+            const nouvelle = rattacherEntreprise(contactSeul.id, opportunite?.id ?? null, champs)
+            naviguer(`/prospects/${nouvelle}`, { replace: true })
+          }
         }}
       />
 
@@ -220,12 +276,13 @@ export default function FicheProspect() {
 
       <DialogueSuppression
         ouvert={suppression}
-        nom={entreprise.nom}
+        nom={nom}
+        sansEntreprise={!entreprise}
         onAnnuler={() => setSuppression(false)}
         onConfirmer={() => {
           setSuppression(false)
           naviguer('/opportunites', { replace: true })
-          archiverProspect(entreprise.id)
+          archiverProspect({ entrepriseId, opportuniteId: opportunite?.id ?? null })
         }}
       />
     </>

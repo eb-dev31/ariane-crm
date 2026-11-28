@@ -33,7 +33,8 @@ function urlLinkedin(valeur: string): string {
 /** Contact principal (email à copier, téléphone à appeler, LinkedIn) + les autres contacts de l'entreprise */
 interface CarteContactProps {
   contacts: ContactFiche[]
-  onAjouter: () => void
+  /** Absent : on ne peut pas ajouter de contact (porteur de projet sans entreprise) */
+  onAjouter?: () => void
   onModifier: (contact: ContactFiche) => void
 }
 
@@ -46,9 +47,11 @@ export default function CarteContact({ contacts, onAjouter, onModifier }: CarteC
       titre={contacts.length > 1 ? 'Contacts' : 'Contact'}
       aDroite={
         <div className="-mr-2 flex">
-          <Button variant="ghost" size="icon" className="size-10" aria-label="Ajouter un contact" onClick={onAjouter}>
-            <UserPlusIcon aria-hidden="true" />
-          </Button>
+          {onAjouter && (
+            <Button variant="ghost" size="icon" className="size-10" aria-label="Ajouter un contact" onClick={onAjouter}>
+              <UserPlusIcon aria-hidden="true" />
+            </Button>
+          )}
           {principal && (
             <Button
               variant="ghost"

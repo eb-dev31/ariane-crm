@@ -42,7 +42,7 @@ export default function LigneAction({ element, contact, enRetard, aujourdHui, on
           id={idCase}
           checked={false}
           onCheckedChange={(v) => v === true && onFaite()}
-          aria-label={`Marquer comme faite : ${type}, ${opportunite.entreprise.nom}`}
+          aria-label={`Marquer comme faite : ${type}, ${opportunite.nom}`}
           className="size-5"
         />
         <span aria-hidden="true" className="text-xs text-muted-foreground">
@@ -62,7 +62,7 @@ export default function LigneAction({ element, contact, enRetard, aujourdHui, on
                 </span>
               )}
               <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', couleur.etiquette)}>{type}</span>
-              <span className="font-semibold">{opportunite.entreprise.nom}</span>
+              <span className="font-semibold">{opportunite.nom}</span>
               {contact && <span className="text-sm text-muted-foreground">· {nomContact(contact)}</span>}
               {enRetard && <span className="text-xs text-muted-foreground">· prévue le {jourCourt(action.date_prevue, aujourdHui)}</span>}
             </div>
@@ -89,7 +89,7 @@ export default function LigneAction({ element, contact, enRetard, aujourdHui, on
           {/* Boutons texte empilés, même largeur : plein = action principale, bordure = action secondaire */}
           <div className="flex flex-wrap gap-2 sm:w-40 sm:shrink-0 sm:flex-col sm:items-stretch">
             <Button asChild size="sm">
-              <Link to={`/prospects/${opportunite.entreprise_id}`} aria-label={`Ouvrir la fiche ${opportunite.entreprise.nom}`}>
+              <Link to={opportunite.lienFiche} aria-label={`Ouvrir la fiche ${opportunite.nom}`}>
                 Ouvrir la fiche
               </Link>
             </Button>
@@ -97,7 +97,7 @@ export default function LigneAction({ element, contact, enRetard, aujourdHui, on
               size="sm"
               variant="outline"
               onClick={onReporter}
-              aria-label={`Reporter : ${type}, ${opportunite.entreprise.nom}`}
+              aria-label={`Reporter : ${type}, ${opportunite.nom}`}
             >
               Reporter
             </Button>

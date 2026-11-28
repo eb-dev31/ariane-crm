@@ -64,7 +64,7 @@ function Contenu({ opportunite, contacts, signature, onEnvoye }: PanneauMessageP
           Préparer un message
         </SheetTitle>
         <SheetDescription>
-          Pour {contact ? nomContact(contact) : 'votre contact'} · {opportunite.entreprise.nom}. Rien n’est envoyé à votre
+          Pour {contact ? nomContact(contact) : 'votre contact'} · {opportunite.nom}. Rien n’est envoyé à votre
           place : copiez le message, envoyez-le depuis votre messagerie, puis marquez-le comme envoyé.
         </SheetDescription>
       </SheetHeader>

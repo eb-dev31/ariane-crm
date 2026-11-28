@@ -24,7 +24,8 @@ interface DialogueContactProps {
   contact: ContactFiche | null | undefined
   /** Ce contact est-il le contact principal de la carte ? */
   estPrincipal: boolean
-  nomEntreprise: string
+  /** null : porteur de projet sans entreprise (pas de fonction ni de contact principal à choisir) */
+  nomEntreprise: string | null
   onFermer: () => void
   onEnregistrer: (champs: ChampsContact) => void
   onSupprimer: (id: string) => void
@@ -103,7 +104,9 @@ function Formulaire({
     <form onSubmit={enregistrer} noValidate className="grid gap-5">
       <DialogHeader>
         <DialogTitle>{contact ? `Modifier ${nomContact(contact)}` : 'Ajouter un contact'}</DialogTitle>
-        <DialogDescription>{nomEntreprise}. Seul le prénom ou le nom est obligatoire.</DialogDescription>
+        <DialogDescription>
+          {nomEntreprise ? `${nomEntreprise}. ` : ''}Seul le prénom ou le nom est obligatoire.
+        </DialogDescription>
       </DialogHeader>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -121,15 +124,18 @@ function Formulaire({
         <Champ id="contact-nom" libelle="Nom">
           <Input id="contact-nom" value={nom} onChange={(e) => setNom(e.target.value)} autoComplete="off" className="h-10" />
         </Champ>
-        <Champ id="contact-fonction" libelle="Fonction" className="sm:col-span-2">
-          <Input
-            id="contact-fonction"
-            value={fonction}
-            onChange={(e) => setFonction(e.target.value)}
-            placeholder="Ex. : gérante, chef de projet, comptable"
-            className="h-10"
-          />
-        </Champ>
+        {/* La fonction est celle du poste dans l'entreprise : sans entreprise, pas de fonction */}
+        {nomEntreprise && (
+          <Champ id="contact-fonction" libelle="Fonction" className="sm:col-span-2">
+            <Input
+              id="contact-fonction"
+              value={fonction}
+              onChange={(e) => setFonction(e.target.value)}
+              placeholder="Ex. : gérante, chef de projet, comptable"
+              className="h-10"
+            />
+          </Champ>
+        )}
         <Champ id="contact-email" libelle="Email">
           <Input
             id="contact-email"
@@ -161,16 +167,18 @@ function Formulaire({
         </Champ>
       </div>
 
-      <div className="flex min-h-10 items-center gap-3">
-        <Checkbox
-          id="contact-principal"
-          checked={principal}
-          onCheckedChange={(v) => setPrincipal(v === true)}
-        />
-        <Label htmlFor="contact-principal" className="font-normal">
-          Contact principal (destinataire des messages, affiché en premier)
-        </Label>
-      </div>
+      {nomEntreprise && (
+        <div className="flex min-h-10 items-center gap-3">
+          <Checkbox
+            id="contact-principal"
+            checked={principal}
+            onCheckedChange={(v) => setPrincipal(v === true)}
+          />
+          <Label htmlFor="contact-principal" className="font-normal">
+            Contact principal (destinataire des messages, affiché en premier)
+          </Label>
+        </div>
+      )}
 
       <DialogFooter className="gap-2 sm:justify-between">
         {contact ? (

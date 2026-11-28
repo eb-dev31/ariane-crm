@@ -8,31 +8,43 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 
 import { supabase } from '@/lib/supabase'
+import type { LigneBase } from '@/types/database'
 import * as demo from './demo'
 import { decalerLigne, tables } from './memoire'
 
+type Ordre = (readonly [string, readonly LigneBase[]])[]
+
 /** Ordre d'insertion : chaque table après celles qu'elle référence */
-const ORDRE = [
+const ORDRE: Ordre = [
   ['entreprises', demo.entreprises],
-  ['contacts', demo.contacts],
+  ['contacts', [...demo.contacts, ...demo.porteurSansEntreprise.contacts]],
   ['postes', demo.postes],
-  ['opportunites', demo.opportunites],
-  ['echanges', demo.echanges],
-  ['actions', demo.actions],
+  ['opportunites', [...demo.opportunites, ...demo.porteurSansEntreprise.opportunites]],
+  ['echanges', [...demo.echanges, ...demo.porteurSansEntreprise.echanges]],
+  ['actions', [...demo.actions, ...demo.porteurSansEntreprise.actions]],
   ['messages', demo.messages],
   ['notes_a_savoir', demo.notesASavoir],
   ['documents', demo.documents],
   ['criteres', demo.criteres],
-] as const
+]
 
-export async function chargerDonneesTest(): Promise<void> {
+/** Seulement le porteur de projet sans entreprise (pour un compte qui a déjà les autres données de test) */
+const ORDRE_PORTEUR: Ordre = [
+  ['contacts', demo.porteurSansEntreprise.contacts],
+  ['opportunites', demo.porteurSansEntreprise.opportunites],
+  ['echanges', demo.porteurSansEntreprise.echanges],
+  ['actions', demo.porteurSansEntreprise.actions],
+]
+
+export async function chargerDonneesTest(quoi: 'tout' | 'porteur' = 'tout'): Promise<void> {
+  const ordre = quoi === 'tout' ? ORDRE : ORDRE_PORTEUR
   const { data } = await supabase.auth.getUser()
   const userId = data.user?.id
   if (!userId) throw new Error('Connectez-vous avant de charger les données de test.')
 
   // Nouvel identifiant pour chaque ligne de la démo ; les liens entre lignes suivent
   const nouveauxIds = new Map<string, string>()
-  for (const [, lignes] of ORDRE) for (const l of lignes) nouveauxIds.set(l.id, crypto.randomUUID())
+  for (const [, lignes] of ordre) for (const l of lignes) nouveauxIds.set(l.id, crypto.randomUUID())
 
   const remplacer = (valeur: unknown): unknown => {
     if (typeof valeur !== 'string') return valeur
@@ -43,7 +55,7 @@ export async function chargerDonneesTest(): Promise<void> {
   }
 
   const client = supabase as unknown as SupabaseClient
-  for (const [nom, lignes] of ORDRE) {
+  for (const [nom, lignes] of ordre) {
     // created_at est gardé (décalé) : l'évolution du montant en jeu s'en sert
     const aInserer = lignes.map((l) =>
       Object.fromEntries(Object.entries(decalerLigne(l)).map(([cle, v]) => [cle, remplacer(v)])),

@@ -399,3 +399,23 @@ export const documents: Document[] = [
   { ...base('document', 1, '2026-11-18T16:20:00+01:00'), opportunite_id: O.jardinsVerts, nom: 'Proposition-Jardins-Verts.pdf', type: 'fichier', chemin_storage: `${DEMO_USER_ID}/proposition-jardins-verts.pdf`, url: null, description: 'PDF · Envoyé le 18 nov.' },
   { ...base('document', 2), opportunite_id: O.jardinsVerts, nom: 'Maquette de la page d’accueil', type: 'lien', chemin_storage: null, url: 'https://www.figma.com/', description: 'Lien Figma · prototype' },
 ]
+
+/* ---------- Porteur de projet sans entreprise (carte rattachée au contact seul) ---------- */
+
+const INES = uuid('contact', 10)
+const O_INES = uuid('opportunite', 9)
+
+export const porteurSansEntreprise = {
+  contacts: [
+    { ...base('contact', 10), ...contactVide, prenom: 'Inès', nom: 'Laurent', email: 'ines.laurent@email.fr' },
+  ] satisfies Contact[],
+  opportunites: [
+    { ...base('opportunite', 9, '2026-11-21T18:00:00+01:00'), ...opportuniteVide, entreprise_id: null, contact_id: INES, titre: 'Boutique en ligne de céramique', etape: 'en_discussion', offre_visee: 'Boutique en ligne', montant: 3200, score: 0, raison_score: 'Aucun critère rempli', date_changement_etape: '2026-11-21T18:00:00+01:00' },
+  ] satisfies Opportunite[],
+  echanges: [
+    { ...base('echange', 16), ...echangeVide, opportunite_id: O_INES, entreprise_id: null, contact_id: INES, type: 'rencontre', date: '2026-11-21T16:30:00+01:00', resume: 'Rencontrée au marché des créateurs : lance sa marque de céramique, veut vendre en ligne au printemps.' },
+  ] satisfies Echange[],
+  actions: [
+    { ...base('action', 7), ...actionVide, opportunite_id: O_INES, contact_id: INES, type: 'premier_contact', date_prevue: '2026-11-23', statut: 'a_faire', origine: 'manuelle', contexte: 'Rencontrée au marché des créateurs le 21 nov.' },
+  ] satisfies Action[],
+}

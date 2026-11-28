@@ -50,7 +50,7 @@ export default function Kanban({ opportunites, onDemanderChangement }: KanbanPro
   const capteurs = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }))
   const groupes = grouperParEtape(opportunites)
 
-  const nomDe = (id: string | number) => opportunites.find((o) => o.id === id)?.entreprise.nom ?? 'La carte'
+  const nomDe = (id: string | number) => opportunites.find((o) => o.id === id)?.nom ?? 'La carte'
   const etapeDe = (id: string | number) => LIBELLES_ETAPE[id as Etape]
 
   // Annonces en français pour les lecteurs d'écran

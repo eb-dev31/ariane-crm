@@ -48,7 +48,7 @@ function Contenu({
 }) {
   const [motif, setMotif] = useState('')
   const [dateRecontact, setDateRecontact] = useState('')
-  const nom = demande.opportunite.entreprise.nom
+  const nom = demande.opportunite.nom
 
   if (demande.etape === 'signe') {
     return (

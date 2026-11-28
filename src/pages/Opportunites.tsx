@@ -19,8 +19,8 @@ import type { Etape } from '@/types/database'
 import { LIBELLES_ETAPE } from '@/types/libelles'
 import type { OpportuniteDetaillee } from '@/types/vues'
 
-/** Aucune opportunité : on invite à ajouter un prospect (et, en développement, à charger les données de test) */
-function AucuneOpportunite() {
+/** Chargement des données de test (développement uniquement), avec message de résultat */
+function useChargerDonneesTest(quoi: 'tout' | 'porteur') {
   const [envoi, setEnvoi] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -28,7 +28,7 @@ function AucuneOpportunite() {
     setEnvoi(true)
     setMessage('')
     try {
-      await chargerDonneesTest()
+      await chargerDonneesTest(quoi)
       setMessage('Données de test chargées.')
     } catch (erreur) {
       setMessage(erreur instanceof Error ? erreur.message : 'Le chargement a échoué.')
@@ -36,7 +36,12 @@ function AucuneOpportunite() {
       setEnvoi(false)
     }
   }
+  return { envoi, message, charger }
+}
 
+/** Aucune opportunité : on invite à ajouter un prospect (et, en développement, à charger les données de test) */
+function AucuneOpportunite() {
+  const { envoi, message, charger } = useChargerDonneesTest('tout')
   return (
     <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-carte bg-card px-4 py-3 text-sm shadow-xs">
       <p>Aucune opportunité pour l’instant. Ajoutez votre premier prospect en une phrase, juste au-dessus.</p>
@@ -52,6 +57,19 @@ function AucuneOpportunite() {
   )
 }
 
+/** Développement : ajoute le porteur de projet de test (carte sans entreprise) à un compte déjà rempli */
+function AjouterPorteurDeTest() {
+  const { envoi, message, charger } = useChargerDonneesTest('porteur')
+  return (
+    <p className="flex items-center gap-2">
+      <Button size="sm" variant="link" disabled={envoi} onClick={charger}>
+        <span>{envoi ? 'Chargement…' : 'Ajouter le porteur de projet de test'}</span>
+      </Button>
+      <span aria-live="polite">{message}</span>
+    </p>
+  )
+}
+
 export default function Opportunites() {
   const { opportunites, changerEtape } = useOpportunites()
   const chargement = useChargement(tables.opportunites, tables.entreprises, tables.contacts, tables.postes, tables.actions)
@@ -62,14 +80,14 @@ export default function Opportunites() {
 
   const affichees = opportunites.filter(
     (o) =>
-      (filtres.typeCible === 'tous' || o.entreprise.type_cible === filtres.typeCible) &&
+      (filtres.typeCible === 'tous' || o.typeCible === filtres.typeCible) &&
       scoreCorrespond(o.score, filtres.score),
   )
   const montantEnJeu = totalMontant(affichees.filter((o) => ETAPES_EN_JEU.includes(o.etape)))
 
   function appliquer(opportunite: OpportuniteDetaillee, etape: Etape, infos?: InfosPasPourCetteFois) {
     changerEtape(opportunite.id, etape, infos)
-    setAnnonce(`${opportunite.entreprise.nom} est maintenant dans « ${LIBELLES_ETAPE[etape]} ».`)
+    setAnnonce(`${opportunite.nom} est maintenant dans « ${LIBELLES_ETAPE[etape]} ».`)
   }
 
   function demanderChangement(opportunite: OpportuniteDetaillee, etape: Etape) {
@@ -115,6 +133,9 @@ export default function Opportunites() {
       <footer className="mt-4 flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
         <p className="hidden md:block">Glissez une carte ou utilisez « ⋯ › Déplacer vers… ».</p>
         <p>Score : priorité suggérée, sur 100.</p>
+        {import.meta.env.DEV && opportunites.length > 0 && !opportunites.some((o) => !o.entreprise) && (
+          <AjouterPorteurDeTest />
+        )}
       </footer>
 
       <p aria-live="polite" className="sr-only">

@@ -22,12 +22,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { depuis, jourCourt } from '@/lib/dates'
 import { euros, initiales } from '@/lib/format'
 import { libelleScore } from '@/lib/score'
-import type { Entreprise, Etape } from '@/types/database'
+import type { Etape, TypeCible } from '@/types/database'
 import { LIBELLES_ETAPE, ORDRE_ETAPES } from '@/types/libelles'
 import type { OpportuniteDetaillee } from '@/types/vues'
 
 interface EnTeteFicheProps {
-  entreprise: Entreprise
+  /** Nom de l'entreprise, ou du contact pour un porteur de projet sans entreprise */
+  nom: string
+  typeCible: TypeCible | null
+  ville: string | null
   opportunite: OpportuniteDetaillee | null
   derniereActivite: string | null
   aujourdHui: Date
@@ -62,7 +65,9 @@ function Situation({ opportunite, aujourdHui }: { opportunite: OpportuniteDetail
 }
 
 export default function EnTeteFiche({
-  entreprise,
+  nom,
+  typeCible,
+  ville,
   opportunite,
   derniereActivite,
   aujourdHui,
@@ -79,19 +84,19 @@ export default function EnTeteFiche({
           aria-hidden="true"
           className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-secondary text-lg font-bold"
         >
-          {initiales(entreprise.nom)}
+          {initiales(nom)}
         </div>
         <div className="flex min-w-0 flex-col gap-2">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight break-words md:text-3xl">{entreprise.nom}</h1>
+            <h1 className="text-2xl font-bold tracking-tight break-words md:text-3xl">{nom}</h1>
             {opportunite && <p className="mt-0.5 text-base text-muted-foreground">{opportunite.titre}</p>}
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <BadgeCible type={entreprise.type_cible} />
-            {entreprise.ville && (
+            <BadgeCible type={typeCible} />
+            {ville && (
               <span className="inline-flex items-center gap-1 text-muted-foreground">
                 <MapPinIcon aria-hidden="true" size={16} />
-                {entreprise.ville}
+                {ville}
               </span>
             )}
           </div>

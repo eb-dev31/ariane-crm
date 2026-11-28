@@ -5,6 +5,18 @@
 import type { Critere, Entreprise, TypeCritere } from '@/types/database'
 import { LIBELLES_TYPE_CIBLE } from '@/types/libelles'
 
+/** Ce que le score regarde : les caractéristiques d'une entreprise (ou d'un porteur de projet sans entreprise) */
+export type CaracteristiquesScore = Pick<Entreprise, 'type_cible' | 'site_statut' | 'secteur_code' | 'departement' | 'effectif'>
+
+/** Porteur de projet sans entreprise : seul le type de cible est connu, le site est à vérifier */
+export const CARACTERISTIQUES_PORTEUR: CaracteristiquesScore = {
+  type_cible: 'porteur_projet',
+  site_statut: 'a_verifier',
+  secteur_code: null,
+  departement: null,
+  effectif: null,
+}
+
 export const LIBELLES_CRITERE: Record<TypeCritere, string> = {
   type_cible: 'Type de client',
   secteur: 'Secteur',
@@ -32,7 +44,7 @@ const DEPARTEMENTS_PAR_ZONE: Record<string, string[]> = {
 }
 
 /** Le critère est-il rempli par cette entreprise ? */
-function estRempli(critere: Critere, entreprise: Entreprise): boolean {
+function estRempli(critere: Critere, entreprise: CaracteristiquesScore): boolean {
   switch (critere.critere) {
     case 'type_cible':
       return entreprise.type_cible === critere.valeur
@@ -76,7 +88,7 @@ export interface DetailScore {
 }
 
 /** Détail du score critère par critère (plus important en premier) */
-export function detailScore(entreprise: Entreprise, criteres: Critere[]): DetailScore {
+export function detailScore(entreprise: CaracteristiquesScore, criteres: Critere[]): DetailScore {
   const lignes = [...criteres]
     .sort((a, b) => b.importance - a.importance)
     .map((c) => {
@@ -117,7 +129,7 @@ function motCourt(critere: Critere): string {
 }
 
 /** Score et raison en quelques mots (« TPE · secteur visé · Occitanie · site absent »), dans l'ordre des critères */
-export function calculerScore(entreprise: Entreprise, criteres: Critere[]): { score: number; raison_score: string } {
+export function calculerScore(entreprise: CaracteristiquesScore, criteres: Critere[]): { score: number; raison_score: string } {
   const remplis = criteres.filter((c) => estRempli(c, entreprise))
   return {
     score: detailScore(entreprise, criteres).score,

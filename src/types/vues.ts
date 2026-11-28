@@ -1,4 +1,4 @@
-import type { Action, Contact, Entreprise, Message, Opportunite, Poste } from './database'
+import type { Action, Contact, Entreprise, Message, Opportunite, Poste, TypeCible } from './database'
 
 /**
  * Types « prêts à afficher » : une ligne de table + ce qu'on va chercher dans les tables liées.
@@ -17,9 +17,18 @@ export interface ActionAvecBrouillon extends Action {
   brouillon: Message | null
 }
 
-/** Opportunité prête à afficher (seules les cartes rattachées à une entreprise sont affichées pour l'instant) */
+/**
+ * Opportunité prête à afficher. Une carte est rattachée à une entreprise, ou directement à un contact
+ * (porteur de projet sans entreprise).
+ */
 export interface OpportuniteDetaillee extends Opportunite {
-  entreprise: Entreprise
+  entreprise: Entreprise | null
+  /** Nom affiché : celui de l'entreprise, sinon celui du contact */
+  nom: string
+  /** Type de cible : celui de l'entreprise, « porteur de projet » s'il n'y a pas d'entreprise */
+  typeCible: TypeCible | null
+  /** Fiche prospect : /prospects/:id (entreprise) ou /prospects/contact/:id (contact sans entreprise) */
+  lienFiche: string
   /** Contact principal de la carte (opportunites.contact_id) */
   contactPrincipal: ContactFiche | null
   /** Prochaine action à faire (la plus proche dans le temps), ou null */
