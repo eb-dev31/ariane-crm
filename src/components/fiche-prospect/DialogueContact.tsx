@@ -17,7 +17,7 @@ import type { ChampsContact } from '@/hooks/useFicheProspect'
 import { nomContact } from '@/lib/format'
 import type { ContactFiche } from '@/types/vues'
 import { idErreur } from '@/lib/formulaire'
-import Champ from './Champ'
+import Champ from '@/components/commun/Champ'
 
 interface DialogueContactProps {
   /** undefined : fenêtre fermée ; null : nouveau contact ; ContactFiche : modification */

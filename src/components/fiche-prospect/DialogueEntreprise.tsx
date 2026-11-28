@@ -13,9 +13,9 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { ChampsEntreprise } from '@/hooks/useFicheProspect'
 import type { Entreprise, SiteStatut, TypeCible } from '@/types/database'
-import { LIBELLES_TYPE_CIBLE } from '@/types/libelles'
+import { LIBELLES_TYPE_CIBLE, TRANCHES_EFFECTIF } from '@/types/libelles'
 import { idErreur } from '@/lib/formulaire'
-import Champ from './Champ'
+import Champ from '@/components/commun/Champ'
 
 const LIBELLES_SITE: Record<SiteStatut, string> = {
   renseigne: 'A un site',
@@ -50,7 +50,8 @@ function Formulaire({ entreprise, onEnregistrer }: DialogueEntrepriseProps) {
   const [adresse, setAdresse] = useState(entreprise.adresse ?? '')
   const [siret, setSiret] = useState(entreprise.siret ?? '')
   const [secteur, setSecteur] = useState(entreprise.secteur_libelle ?? '')
-  const [effectif, setEffectif] = useState(entreprise.effectif ?? '')
+  // Code de tranche INSEE ; « inconnu » = non renseigné (une liste déroulante n'accepte pas de valeur vide)
+  const [effectif, setEffectif] = useState(entreprise.effectif ?? 'inconnu')
   const [siteStatut, setSiteStatut] = useState<SiteStatut>(entreprise.site_statut)
   const [siteWeb, setSiteWeb] = useState(entreprise.site_web ?? '')
   const [erreurs, setErreurs] = useState<{ nom?: string; site?: string }>({})
@@ -75,7 +76,7 @@ function Formulaire({ entreprise, onEnregistrer }: DialogueEntrepriseProps) {
       siret: vide(siret.replace(/\s/g, '')),
       secteur_code: entreprise.secteur_code,
       secteur_libelle: vide(secteur),
-      effectif: vide(effectif),
+      effectif: effectif === 'inconnu' ? null : effectif,
       site_statut: siteStatut,
       // Le site n'est gardé que si l'entreprise en a un
       site_web: siteStatut === 'renseigne' ? vide(siteWeb) : null,
@@ -121,13 +122,21 @@ function Formulaire({ entreprise, onEnregistrer }: DialogueEntrepriseProps) {
           </Select>
         </Champ>
         <Champ id="entreprise-effectif" libelle="Effectif">
-          <Input
-            id="entreprise-effectif"
-            value={effectif}
-            onChange={(e) => setEffectif(e.target.value)}
-            placeholder="Ex. : 3 à 5 salariés"
-            className="h-10"
-          />
+          <Select value={effectif} onValueChange={setEffectif}>
+            <SelectTrigger id="entreprise-effectif" className="h-10! w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="inconnu" className="min-h-10">
+                Non renseigné
+              </SelectItem>
+              {TRANCHES_EFFECTIF.map(([code, libelle]) => (
+                <SelectItem key={code} value={code} className="min-h-10">
+                  {libelle}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </Champ>
         <Champ id="entreprise-ville" libelle="Ville">
           <Input id="entreprise-ville" value={ville} onChange={(e) => setVille(e.target.value)} className="h-10" />

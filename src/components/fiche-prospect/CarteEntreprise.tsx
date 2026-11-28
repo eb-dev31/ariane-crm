@@ -4,6 +4,7 @@ import { ArrowSquareOutIcon, InfoIcon, PencilSimpleIcon, SparkleIcon } from '@ph
 import { Button } from '@/components/ui/button'
 import { siret } from '@/lib/format'
 import type { Entreprise } from '@/types/database'
+import { libelleEffectif } from '@/types/libelles'
 import Bloc from '@/components/commun/Bloc'
 
 function SiteWeb({ entreprise }: { entreprise: Entreprise }) {
@@ -33,7 +34,7 @@ export default function CarteEntreprise({ entreprise, onModifier }: { entreprise
     ['Raison sociale', entreprise.nom],
     ['SIRET', entreprise.siret ? siret(entreprise.siret) : 'Non trouvé'],
     ['Secteur', entreprise.secteur_libelle ?? 'Non renseigné'],
-    ['Effectif', entreprise.effectif ?? 'Non renseigné'],
+    ['Effectif', libelleEffectif(entreprise.effectif) ?? 'Non renseigné'],
     [
       'Adresse',
       [entreprise.adresse, entreprise.ville].filter(Boolean).join(', ') +

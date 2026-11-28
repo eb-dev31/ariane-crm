@@ -12,7 +12,7 @@ import {
 import { Input } from '@/components/ui/input'
 import type { Opportunite } from '@/types/database'
 import { idErreur } from '@/lib/formulaire'
-import Champ from './Champ'
+import Champ from '@/components/commun/Champ'
 
 interface DialogueOpportuniteProps {
   opportunite: Opportunite

@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Outlet, useMatches } from 'react-router'
 
+import BandeauErreur from '@/components/layout/BandeauErreur'
 import BarreDuHaut from '@/components/layout/BarreDuHaut'
 import BarreLaterale from '@/components/layout/BarreLaterale'
 import NavigationMobile from '@/components/layout/NavigationMobile'
@@ -45,6 +46,7 @@ export default function AppLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <BarreDuHaut infos={infos} nom={nom} notificationsNonLues={0} />
         <main id="contenu" tabIndex={-1} className="flex-1 px-4 pt-2 pb-24 outline-none md:px-8 md:pt-2 md:pb-8">
+          <BandeauErreur />
           <Outlet context={setInfosPage satisfies DefinirInfosPage} />
         </main>
       </div>

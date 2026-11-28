@@ -10,15 +10,16 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { initiales as initialesDe } from '@/lib/format'
+import { supabase } from '@/lib/supabase'
 
 /** Avatar à initiales en haut à droite, avec le menu Paramètres / Se déconnecter */
 export default function MenuProfil({ nom }: { nom: string }) {
   const naviguer = useNavigate()
   const initiales = initialesDe(nom)
 
-  function seDeconnecter() {
-    // Étape 3 : appeler supabase.auth.signOut() avant de rediriger
-    naviguer('/connexion')
+  async function seDeconnecter() {
+    await supabase.auth.signOut()
+    naviguer('/connexion', { replace: true })
   }
 
   return (

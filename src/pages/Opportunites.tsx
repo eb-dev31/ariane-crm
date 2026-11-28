@@ -6,7 +6,11 @@ import DialogueChangementEtape, { type DemandeChangement } from '@/components/op
 import FiltresOpportunites from '@/components/opportunites/FiltresOpportunites'
 import Kanban from '@/components/opportunites/Kanban'
 import ListeParEtape from '@/components/opportunites/ListeParEtape'
+import { Button } from '@/components/ui/button'
+import { chargerDonneesTest } from '@/data/donneesTest'
+import { tables } from '@/data/memoire'
 import { useIsMobile } from '@/hooks/use-mobile'
+import { useChargement } from '@/hooks/useChargement'
 import { useOpportunites, type InfosPasPourCetteFois } from '@/hooks/useOpportunites'
 import { FILTRES_PAR_DEFAUT, scoreCorrespond, type Filtres } from '@/lib/filtres-opportunites'
 import { euros } from '@/lib/format'
@@ -15,8 +19,42 @@ import type { Etape } from '@/types/database'
 import { LIBELLES_ETAPE } from '@/types/libelles'
 import type { OpportuniteDetaillee } from '@/types/vues'
 
+/** Aucune opportunité : on invite à ajouter un prospect (et, en développement, à charger les données de test) */
+function AucuneOpportunite() {
+  const [envoi, setEnvoi] = useState(false)
+  const [message, setMessage] = useState('')
+
+  async function charger() {
+    setEnvoi(true)
+    setMessage('')
+    try {
+      await chargerDonneesTest()
+      setMessage('Données de test chargées.')
+    } catch (erreur) {
+      setMessage(erreur instanceof Error ? erreur.message : 'Le chargement a échoué.')
+    } finally {
+      setEnvoi(false)
+    }
+  }
+
+  return (
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-carte bg-card px-4 py-3 text-sm shadow-xs">
+      <p>Aucune opportunité pour l’instant. Ajoutez votre premier prospect en une phrase, juste au-dessus.</p>
+      {import.meta.env.DEV && (
+        <Button size="sm" variant="outline" disabled={envoi} onClick={charger}>
+          {envoi ? 'Chargement…' : 'Charger les données de test'}
+        </Button>
+      )}
+      <p aria-live="polite" className="w-full text-xs text-muted-foreground empty:hidden">
+        {message}
+      </p>
+    </div>
+  )
+}
+
 export default function Opportunites() {
   const { opportunites, changerEtape } = useOpportunites()
+  const chargement = useChargement(tables.opportunites, tables.entreprises, tables.contacts, tables.postes, tables.actions)
   const surTelephone = useIsMobile()
   const [filtres, setFiltres] = useState<Filtres>(FILTRES_PAR_DEFAUT)
   const [demande, setDemande] = useState<DemandeChangement | null>(null)
@@ -59,10 +97,19 @@ export default function Opportunites() {
         </p>
       </div>
 
-      {surTelephone ? (
-        <ListeParEtape opportunites={affichees} onDemanderChangement={demanderChangement} />
+      {chargement === 'chargement' ? (
+        <p role="status" className="py-10 text-center text-sm text-muted-foreground">
+          Chargement de vos opportunités…
+        </p>
       ) : (
-        <Kanban opportunites={affichees} onDemanderChangement={demanderChangement} />
+        <>
+          {chargement === 'pret' && opportunites.length === 0 && <AucuneOpportunite />}
+          {surTelephone ? (
+            <ListeParEtape opportunites={affichees} onDemanderChangement={demanderChangement} />
+          ) : (
+            <Kanban opportunites={affichees} onDemanderChangement={demanderChangement} />
+          )}
+        </>
       )}
 
       <footer className="mt-4 flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">

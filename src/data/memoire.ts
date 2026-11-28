@@ -4,7 +4,8 @@
  * Étape 3 : les hooks liront et écriront dans Supabase, avec la même interface, sans toucher aux écrans.
  */
 import * as demo from './demo'
-import type { LigneBase } from '@/types/database'
+import { tableSupabase } from './tableSupabase'
+import type { Action, Contact, Entreprise, LigneBase, Message, Opportunite, Poste } from '@/types/database'
 
 export interface TableEnMemoire<T extends LigneBase> {
   lire: () => T[]
@@ -37,7 +38,7 @@ function decalerDate(valeur: string): string {
 
 const EST_UNE_DATE = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$/
 
-function decalerLigne<T extends LigneBase>(ligne: T): T {
+export function decalerLigne<T extends LigneBase>(ligne: T): T {
   const copie = { ...ligne } as Record<string, unknown>
   for (const [cle, valeur] of Object.entries(copie)) {
     if (typeof valeur === 'string' && EST_UNE_DATE.test(valeur)) copie[cle] = decalerDate(valeur)
@@ -82,15 +83,20 @@ function table<T extends LigneBase>(initiales: T[]): TableEnMemoire<T> {
   }
 }
 
+/**
+ * Tables lues par les écrans. Passage à Supabase écran par écran :
+ * - Opportunités : entreprises, contacts, postes, opportunités, actions, messages → Supabase ;
+ * - le reste est encore en mémoire, en attendant la fiche prospect et le tableau de bord.
+ */
 export const tables = {
   criteres: table(demo.criteres),
-  entreprises: table(demo.entreprises),
-  contacts: table(demo.contacts),
-  postes: table(demo.postes),
-  opportunites: table(demo.opportunites),
+  entreprises: tableSupabase<Entreprise>('entreprises'),
+  contacts: tableSupabase<Contact>('contacts'),
+  postes: tableSupabase<Poste>('postes'),
+  opportunites: tableSupabase<Opportunite>('opportunites'),
   echanges: table(demo.echanges),
-  actions: table(demo.actions),
-  messages: table(demo.messages),
+  actions: tableSupabase<Action>('actions'),
+  messages: tableSupabase<Message>('messages'),
   notesASavoir: table(demo.notesASavoir),
   documents: table(demo.documents),
 }
