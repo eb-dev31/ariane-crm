@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { CalendarBlankIcon, PlusIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import { CalendarDotsIcon, WarningIcon } from '@phosphor-icons/react'
 
 import Bloc from '@/components/commun/Bloc'
 import { ID_AJOUT_UNE_PHRASE } from '@/components/commun/AjoutEnUnePhrase'
@@ -41,7 +41,7 @@ function Groupe({
         {titre}
         <span className="text-muted-foreground">({elements.length})</span>
       </h3>
-      <ul className="divide-y divide-border">
+      <ul className="flex flex-col gap-3">
         {elements.map((el) => (
           <LigneAction
             key={el.action.id}
@@ -73,7 +73,7 @@ export default function AFaireAujourdhui({ enRetard, aujourdhui, derniere, ...co
       id="bloc-a-faire"
       titre="À faire aujourd’hui"
       aDroite={
-        <span className="rounded-md bg-secondary px-2 py-0.5 text-sm font-semibold">
+        <span className="rounded-full bg-violet-pastel px-3 py-0.5 text-sm font-semibold text-violet-texte">
           {total}
           <span className="sr-only"> action{total > 1 ? 's' : ''}</span>
         </span>
@@ -82,9 +82,9 @@ export default function AFaireAujourdhui({ enRetard, aujourdhui, derniere, ...co
       {/* Retour visible et annoncé après « faite » ou « reporter », avec possibilité d'annuler */}
       <div aria-live="polite">
         {derniere && (
-          <p className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md bg-secondary px-3 py-1 text-sm">
+          <p className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-carte bg-vert-pastel px-4 py-1 text-sm">
             {derniere.texte}
-            <Button variant="ghost" className="h-10 px-2 underline underline-offset-2" onClick={derniere.onAnnuler}>
+            <Button size="sm" variant="outline" onClick={derniere.onAnnuler}>
               Annuler
             </Button>
           </p>
@@ -96,8 +96,7 @@ export default function AFaireAujourdhui({ enRetard, aujourdhui, derniere, ...co
           <p className="text-sm text-muted-foreground">
             Rien de prévu aujourd’hui. C’est le bon moment pour ajouter un prospect rencontré récemment.
           </p>
-          <Button variant="outline" className="h-10 gap-2" onClick={allerAuChampAjout}>
-            <PlusIcon aria-hidden="true" />
+          <Button size="sm" onClick={allerAuChampAjout}>
             Ajouter un prospect
           </Button>
         </div>
@@ -107,7 +106,7 @@ export default function AFaireAujourdhui({ enRetard, aujourdhui, derniere, ...co
             {...commun}
             id="groupe-en-retard"
             titre="En retard"
-            icone={<WarningCircleIcon aria-hidden="true" weight="fill" className="text-destructive" />}
+            icone={<WarningIcon aria-hidden="true" className="text-destructive" />}
             elements={enRetard}
             enRetard
           />
@@ -115,7 +114,7 @@ export default function AFaireAujourdhui({ enRetard, aujourdhui, derniere, ...co
             {...commun}
             id="groupe-aujourdhui"
             titre="Aujourd’hui"
-            icone={<CalendarBlankIcon aria-hidden="true" />}
+            icone={<CalendarDotsIcon aria-hidden="true" />}
             elements={aujourdhui}
             enRetard={false}
           />

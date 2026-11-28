@@ -50,7 +50,7 @@ export default function CarteEntreprise({ entreprise, onModifier }: { entreprise
         <div className="-mr-2 flex items-center gap-1">
           {entreprise.auto_completee && (
             <span className="inline-flex items-center gap-1 rounded-md bg-ia/10 px-2 py-0.5 text-xs font-medium text-ia">
-              <SparkleIcon aria-hidden="true" size={14} weight="fill" />
+              <SparkleIcon aria-hidden="true" size={14} />
               Auto-complété
             </span>
           )}

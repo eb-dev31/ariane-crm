@@ -1,9 +1,10 @@
 import { Link } from 'react-router'
-import { PlusIcon } from '@phosphor-icons/react'
 
 import Bloc from '@/components/commun/Bloc'
 import { Button } from '@/components/ui/button'
+import { COULEURS_ETAPE } from '@/lib/couleurs'
 import type { Piste } from '@/lib/tableau-de-bord'
+import { cn } from '@/lib/utils'
 import { LIBELLES_ETAPE, LIBELLES_TYPE_ACTION } from '@/types/libelles'
 
 interface PistesEnAttenteProps {
@@ -32,21 +33,29 @@ export default function PistesEnAttente({ pistes, delaiJours, onAjouter }: Piste
                     {opportunite.entreprise.nom}
                   </Link>
                   <p className="text-sm text-muted-foreground">
-                    {LIBELLES_ETAPE[opportunite.etape]} ·{' '}
+                    {/* Pastille de l'étape, dans le fil du texte, juste avant son libellé */}
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'mr-1.5 inline-block size-2 -translate-y-px rounded-full align-middle',
+                        COULEURS_ETAPE[opportunite.etape].pastille,
+                      )}
+                    />
+                    {LIBELLES_ETAPE[opportunite.etape]}
+                    {/* Espace insécable avant les deux-points */}
+                    {' : '}
                     {piste.genre === 'silence'
                       ? `sans nouvelles depuis ${piste.joursSansNouvelles} jours`
                       : `action reportée (${LIBELLES_TYPE_ACTION[piste.action.type].toLowerCase()})`}
                   </p>
                 </div>
                 <Button
+                  size="sm"
                   variant="outline"
-                  className="h-10 shrink-0 gap-1.5 px-3"
                   aria-label={`Ajouter ${opportunite.entreprise.nom} à aujourd’hui`}
                   onClick={() => onAjouter(piste)}
                 >
-                  <PlusIcon aria-hidden="true" />
-                  <span className="hidden sm:inline xl:hidden 2xl:inline">Ajouter à aujourd’hui</span>
-                  <span className="sm:hidden xl:inline 2xl:hidden">Aujourd’hui</span>
+                  Ajouter à aujourd’hui
                 </Button>
               </li>
             )

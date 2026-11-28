@@ -9,12 +9,12 @@ export default function Logo({ surFondSombre = false }: { surFondSombre?: boolea
   return (
     <Link
       to="/tableau-de-bord"
-      className="flex min-w-0 items-center gap-2.5 rounded-md"
+      className="flex min-w-0 items-center gap-2.5 rounded-full"
       aria-label="Ariane, retour au tableau de bord"
     >
       <span
         aria-hidden="true"
-        className="grid size-9 shrink-0 place-items-center rounded-md bg-primary text-lg font-bold text-primary-foreground"
+        className="grid size-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-violet via-rose to-orange font-heading text-lg font-bold text-primary-foreground"
       >
         A
       </span>

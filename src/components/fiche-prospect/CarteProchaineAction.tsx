@@ -1,4 +1,4 @@
-import { CalendarBlankIcon, CheckIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import { CalendarBlankIcon, CheckIcon, WarningIcon } from '@phosphor-icons/react'
 
 import { Button } from '@/components/ui/button'
 import { jourCourt, jourISO } from '@/lib/dates'
@@ -21,7 +21,7 @@ function Etat({ datePrevue, aujourdHui }: { datePrevue: string; aujourdHui: Date
   if (datePrevue < jour) {
     return (
       <span className="inline-flex items-center gap-1 text-xs font-semibold text-destructive">
-        <WarningCircleIcon aria-hidden="true" size={16} weight="fill" />
+        <WarningIcon aria-hidden="true" size={16} />
         En retard
       </span>
     )

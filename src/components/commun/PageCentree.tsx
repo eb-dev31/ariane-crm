@@ -6,7 +6,7 @@ import Logo from './Logo'
 export default function PageCentree({ titre, children }: { titre: string; children: ReactNode }) {
   return (
     <main className="grid min-h-svh place-items-center bg-background px-4 py-10">
-      <div className="w-full max-w-md rounded-xl border border-border bg-card p-8 shadow-sm">
+      <div className="w-full max-w-md rounded-2xl border border-transparent bg-card p-8 shadow-md">
         <div className="mb-6">
           <Logo />
         </div>

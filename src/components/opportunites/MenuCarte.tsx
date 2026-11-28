@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { ArrowSquareOutIcon, DotsThreeIcon } from '@phosphor-icons/react'
+import { ArrowSquareOutIcon, DotsThreeOutlineIcon } from '@phosphor-icons/react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -42,7 +42,7 @@ export default function MenuCarte({ opportunite, onDeplacer, aPlat = false }: Me
           className="-mt-1.5 -mr-2 size-10 shrink-0 text-muted-foreground"
           aria-label={`Plus d’actions pour ${opportunite.entreprise.nom}`}
         >
-          <DotsThreeIcon weight="bold" aria-hidden="true" />
+          <DotsThreeOutlineIcon aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">

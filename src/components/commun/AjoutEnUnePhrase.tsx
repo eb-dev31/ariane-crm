@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { ArrowRightIcon, SparkleIcon } from '@phosphor-icons/react'
+import { SparkleIcon } from '@phosphor-icons/react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -24,7 +24,7 @@ export default function AjoutEnUnePhrase({ exemple }: { exemple: string }) {
   }
 
   return (
-    <form onSubmit={envoyer} className="rounded-lg border border-border bg-card p-2 shadow-xs">
+    <form onSubmit={envoyer} className="rounded-[1.75rem] border border-transparent bg-card p-2 text-foreground shadow-md">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <label htmlFor={ID_AJOUT_UNE_PHRASE} className="sr-only">
@@ -32,19 +32,18 @@ export default function AjoutEnUnePhrase({ exemple }: { exemple: string }) {
           </label>
           <SparkleIcon
             aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ia"
+            className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ia"
           />
           <Input
             id={ID_AJOUT_UNE_PHRASE}
             value={phrase}
             onChange={(e) => setPhrase(e.target.value)}
             placeholder={`Ajouter un prospect en une phrase. Ex. : ${exemple}`}
-            className="h-11 border-transparent bg-transparent pl-10 text-base shadow-none focus-visible:border-ring md:text-sm"
+            className="h-12 rounded-full border-transparent bg-transparent pl-11 text-[1rem] shadow-none focus-visible:border-ring md:text-sm"
           />
         </div>
-        <Button type="submit" className="h-11 px-5 font-semibold">
+        <Button type="submit" className="h-12 px-6 font-semibold">
           Ajouter
-          <ArrowRightIcon aria-hidden="true" />
         </Button>
       </div>
       <p aria-live="polite" className="px-3 text-sm text-muted-foreground">

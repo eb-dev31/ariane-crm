@@ -1,6 +1,6 @@
 import type { HTMLAttributes, ReactNode, Ref } from 'react'
 import { Link } from 'react-router'
-import { WarningCircleIcon } from '@phosphor-icons/react'
+import { WarningIcon } from '@phosphor-icons/react'
 
 import BadgeCible from '@/components/commun/BadgeCible'
 import { useAujourdhui } from '@/hooks/useAujourdhui'
@@ -50,7 +50,7 @@ function LignePied({ opportunite }: { opportunite: OpportuniteDetaillee }) {
       valeur={
         enRetard ? (
           <span className="inline-flex items-center gap-1 font-semibold text-destructive">
-            <WarningCircleIcon size={14} weight="fill" aria-hidden="true" />
+            <WarningIcon size={14} aria-hidden="true" />
             En retard · {jourCourt(prochaineAction.date_prevue)}
           </span>
         ) : (
@@ -88,8 +88,9 @@ export default function CarteOpportunite({
       ref={ref}
       aria-label={entreprise.nom}
       className={cn(
-        'flex flex-col gap-3 rounded-lg border border-border bg-card p-3.5 shadow-sm',
-        fantome && 'rotate-1 shadow-lg',
+        'flex flex-col gap-3 rounded-carte bg-background p-3.5',
+        // Carte en cours de glissement : blanche et ombrée pour bien la voir au-dessus des colonnes
+        fantome && 'rotate-1 bg-card shadow-lg',
         className,
       )}
       {...props}

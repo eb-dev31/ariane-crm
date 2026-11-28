@@ -22,12 +22,12 @@ export default function NavigationMobile() {
             >
               {({ isActive }) => (
                 <>
-                  {/* Graisse « regular » dans tous les états ; page active : pastille violette derrière l'icône */}
+                  {/* Graisse « fill » partout (réglée dans main.tsx) ; page active : pastille violette derrière l'icône */}
                   <span
                     aria-hidden="true"
                     className={`grid h-7 w-10 place-items-center rounded-full ${isActive ? 'bg-primary text-primary-foreground' : ''}`}
                   >
-                    <Icone weight="regular" size={20} />
+                    <Icone size={20} />
                   </span>
                   <span className="max-w-full truncate">{libelle}</span>
                 </>

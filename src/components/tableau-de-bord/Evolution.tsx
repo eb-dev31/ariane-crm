@@ -4,13 +4,15 @@ import { euros } from '@/lib/format'
 import type { SemaineMontant } from '@/lib/tableau-de-bord'
 import type { Etape } from '@/types/database'
 import { LIBELLES_ETAPE } from '@/types/libelles'
+import { COULEURS_ETAPE } from '@/lib/couleurs'
+import { cn } from '@/lib/utils'
 
 interface EvolutionProps {
   semaines: SemaineMontant[]
   repartition: { etape: Etape; nombre: number }[]
 }
 
-/** Montant en jeu : 4 barres verticales, une seule couleur (chart-4), valeur au-dessus de chaque barre */
+/** Montant en jeu : 4 barres verticales en dégradé violet, valeur au-dessus de chaque barre */
 function MontantParSemaine({ semaines }: { semaines: SemaineMontant[] }) {
   const max = Math.max(...semaines.map((s) => s.montant), 1)
   return (
@@ -25,7 +27,7 @@ function MontantParSemaine({ semaines }: { semaines: SemaineMontant[] }) {
           <div key={s.debut.toISOString()} className="flex h-full flex-col items-center justify-end gap-1.5">
             <span className="text-xs font-semibold whitespace-nowrap tabular-nums">{euros(s.montant)}</span>
             <div
-              className="w-full max-w-14 rounded-t-[4px] bg-chart-4"
+              className="w-full max-w-14 rounded-t-xl bg-linear-to-t from-violet-texte to-violet"
               style={{ height: `${Math.max((s.montant / max) * 100, s.montant > 0 ? 2 : 0)}%` }}
             />
           </div>
@@ -60,7 +62,7 @@ function MontantParSemaine({ semaines }: { semaines: SemaineMontant[] }) {
   )
 }
 
-/** Répartition par étape : barres horizontales d'une seule couleur, nombre affiché, aucun pourcentage */
+/** Répartition par étape : une barre par étape dans la couleur du kanban, libellé et nombre affichés, aucun pourcentage */
 function RepartitionParEtape({ repartition }: { repartition: EvolutionProps['repartition'] }) {
   const max = Math.max(...repartition.map((r) => r.nombre), 1)
   const total = repartition.reduce((s, r) => s + r.nombre, 0)
@@ -78,11 +80,14 @@ function RepartitionParEtape({ repartition }: { repartition: EvolutionProps['rep
         {repartition.map(({ etape, nombre }) => (
           <div key={etape}>
             <div className="flex items-baseline justify-between gap-2 text-sm">
-              <dt>{LIBELLES_ETAPE[etape]}</dt>
+              <dt className="flex items-center gap-2">
+                <span aria-hidden="true" className={cn('size-2.5 rounded-full', COULEURS_ETAPE[etape].pastille)} />
+                {LIBELLES_ETAPE[etape]}
+              </dt>
               <dd className="font-semibold tabular-nums">{nombre}</dd>
             </div>
             <div aria-hidden="true" className="mt-1 h-2 rounded-full bg-secondary">
-              <div className="h-full rounded-full bg-chart-4" style={{ width: `${(nombre / max) * 100}%` }} />
+              <div className={cn('h-full rounded-full', COULEURS_ETAPE[etape].pastille)} style={{ width: `${(nombre / max) * 100}%` }} />
             </div>
           </div>
         ))}

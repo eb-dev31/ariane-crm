@@ -55,13 +55,13 @@ function Recherche() {
       <MagnifyingGlassIcon
         aria-hidden="true"
         size={18}
-        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
+        className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted-foreground"
       />
       <Input
         id="recherche-globale"
         type="search"
         placeholder="Rechercher un prospect, une entreprise…"
-        className="h-10 border-transparent bg-muted pl-9"
+        className="h-11 rounded-full border-transparent bg-card pl-10 shadow-xs"
       />
     </search>
   )
@@ -70,10 +70,10 @@ function Recherche() {
 function BoutonNotifications({ nonLues }: { nonLues: number }) {
   const libelle = nonLues > 0 ? `Notifications (${nonLues} non lues)` : 'Notifications'
   return (
-    <Button variant="ghost" size="icon" className="relative size-10" aria-label={libelle}>
+    <Button variant="ghost" size="icon" className="relative size-11 rounded-full bg-card shadow-xs hover:bg-accent" aria-label={libelle}>
       <BellIcon aria-hidden="true" />
       {nonLues > 0 && (
-        <span aria-hidden="true" className="absolute top-2 right-2.5 size-2 rounded-full bg-foreground" />
+        <span aria-hidden="true" className="absolute top-2 right-2.5 size-2 rounded-full bg-rose" />
       )}
     </Button>
   )
@@ -83,7 +83,7 @@ export default function BarreDuHaut({ infos, nom, notificationsNonLues }: BarreD
 
   const aujourdHui = useAujourdhui()
   return (
-    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-6 border-b border-border bg-card px-4 md:px-8">
+    <header className="sticky top-0 z-10 flex h-20 shrink-0 items-center gap-6 bg-background/85 px-4 backdrop-blur-md md:px-8">
       {/* Téléphone : logo à la place du fil d'Ariane */}
       <div className="md:hidden">
         <Logo />

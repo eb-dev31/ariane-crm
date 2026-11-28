@@ -35,7 +35,7 @@ export default function AppLayout() {
   }, [infos.titre])
 
   return (
-    <SidebarProvider style={{ '--sidebar-width': '14rem', '--sidebar-width-icon': '4rem' } as CSSProperties}>
+    <SidebarProvider style={{ '--sidebar-width': '16rem', '--sidebar-width-icon': '4.25rem' } as CSSProperties}>
       <a
         href="#contenu"
         className="sr-only z-50 rounded-md bg-card px-4 py-2 shadow-md focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -45,7 +45,7 @@ export default function AppLayout() {
       <BarreLaterale joursActifs={joursActifs} />
       <div className="flex min-w-0 flex-1 flex-col">
         <BarreDuHaut infos={infos} nom={nom} notificationsNonLues={0} />
-        <main id="contenu" tabIndex={-1} className="flex-1 px-4 py-6 pb-24 outline-none md:px-8 md:py-8">
+        <main id="contenu" tabIndex={-1} className="flex-1 px-4 pt-2 pb-24 outline-none md:px-8 md:pt-2 md:pb-8">
           <Outlet context={setInfosPage satisfies DefinirInfosPage} />
         </main>
       </div>

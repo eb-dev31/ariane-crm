@@ -9,8 +9,8 @@ import './index.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {/* Réglages par défaut des icônes Phosphor : 20 px, graisse regular */}
-    <IconContext.Provider value={{ size: 20, weight: 'regular' }}>
+    {/* Réglages par défaut des icônes Phosphor : 20 px, graisse fill */}
+    <IconContext.Provider value={{ size: 20, weight: 'fill' }}>
       <TooltipProvider delayDuration={200}>
         <RouterProvider router={router} />
       </TooltipProvider>

@@ -25,7 +25,7 @@ export default function MenuProfil({ nom }: { nom: string }) {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Votre compte"
-        className="grid size-10 shrink-0 place-items-center rounded-full bg-foreground text-sm font-semibold text-background"
+        className="grid size-11 shrink-0 place-items-center rounded-full bg-orange-pastel text-sm font-semibold text-orange-texte shadow-xs ring-2 ring-card"
       >
         <span aria-hidden="true">{initiales}</span>
       </DropdownMenuTrigger>

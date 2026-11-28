@@ -16,7 +16,7 @@ export default function Score({ score, raison }: { score: number | null; raison:
         </span>
       </div>
       <div aria-hidden="true" className="mt-1 h-1.5 overflow-hidden rounded-full bg-secondary">
-        <div className="h-full rounded-full bg-ia" style={{ width: `${score}%` }} />
+        <div className="h-full rounded-full bg-linear-to-r from-violet to-rose" style={{ width: `${score}%` }} />
       </div>
       {raison && (
         <p className="mt-1 truncate text-xs text-muted-foreground" title={raison}>

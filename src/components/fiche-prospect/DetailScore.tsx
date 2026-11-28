@@ -17,7 +17,7 @@ export default function DetailScore({ detail }: { detail: Detail }) {
       }
     >
       <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-secondary">
-        <div className="h-full rounded-full bg-ia" style={{ width: `${detail.score}%` }} />
+        <div className="h-full rounded-full bg-linear-to-r from-violet to-rose" style={{ width: `${detail.score}%` }} />
       </div>
 
       {detail.lignes.length === 0 ? (
@@ -32,7 +32,6 @@ export default function DetailScore({ detail }: { detail: Detail }) {
               <li key={ligne.id} className="flex items-start gap-2.5 text-sm">
                 <Icone
                   aria-hidden="true"
-                  weight={ligne.rempli ? 'fill' : 'regular'}
                   className={ligne.rempli ? 'mt-0.5 shrink-0 text-ia' : 'mt-0.5 shrink-0 text-muted-foreground'}
                 />
                 <div className="min-w-0 flex-1">

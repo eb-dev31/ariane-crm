@@ -9,12 +9,12 @@ interface MaProgressionProps {
   joursActifs: number
 }
 
-/** Barre de progression en gris foncé (jamais en lime) ; l'information est portée par le texte */
+/** Barre de progression en dégradé violet → rose ; l’information est portée par le texte */
 function Barre({ valeur, max }: { valeur: number; max: number }) {
   const part = max > 0 ? Math.min(valeur / max, 1) * 100 : 0
   return (
-    <div aria-hidden="true" className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
-      <div className="h-full rounded-full bg-foreground" style={{ width: `${part}%` }} />
+    <div aria-hidden="true" className="mt-2 h-2.5 overflow-hidden rounded-full bg-secondary">
+      <div className="h-full rounded-full bg-linear-to-r from-violet to-rose" style={{ width: `${part}%` }} />
     </div>
   )
 }
@@ -52,8 +52,8 @@ export default function MaProgression({ mois, objectif, semaine, joursActifs }: 
           <Barre valeur={semaine.faites} max={semaine.prevues} />
         </div>
 
-        <p className="flex items-center gap-3 rounded-md bg-secondary px-3 py-3 text-sm">
-          <FireIcon aria-hidden="true" weight="fill" className="shrink-0 text-accent-text" />
+        <p className="flex items-center gap-3 rounded-carte bg-orange-pastel px-3 py-3 text-sm">
+          <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-card shadow-xs"><FireIcon className="text-orange" /></span>
           {joursActifs > 0 ? (
             <span>
               <span className="font-semibold">

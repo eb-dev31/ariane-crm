@@ -70,29 +70,48 @@ Routes (en français) : `/connexion`, `/bienvenue` (parcours de démarrage), `/t
 - Dans `.env.local` (jamais commité, vérifier `.gitignore`) : `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (clé publique, protégée par la RLS).
 - La clé `service_role` et la clé de l'API d'IA ne vont **jamais** dans le front ni dans une variable `VITE_` : uniquement dans les secrets des Edge Functions.
 
-## Design system
+## Design system (charte « refonte », validée le 28 nov.)
 
-- Le thème est dans `src/index.css` (copié depuis `globals.css`). C'est la seule source des couleurs : n'utilise jamais de couleur en dur dans les composants, uniquement les variables du thème (`bg-primary`, `text-muted-foreground`, `bg-ia`, `text-success`, `bg-tag-bleu`…).
-- Polices : Plus Jakarta Sans (titres et texte), chargée depuis Google Fonts.
-- Style : SaaS sobre, fond de page `background`, cartes blanches avec bordure fine et ombre légère.
+- Le thème est dans `src/index.css` (copié depuis `globals.css`, à garder identiques). C'est la seule source des couleurs : n'utilise jamais de couleur en dur dans les composants, uniquement les variables du thème (`bg-primary`, `text-muted-foreground`, `bg-orange-pastel`, `text-bleu-texte`…). Toute nouvelle couleur est vérifiée au contraste AA avant d'être ajoutée.
+- Polices (Google Fonts) : **Poppins** pour les titres (`font-heading`), **DM Sans** pour le texte (`font-sans`). Texte courant à 13 px (`text-sm`), échelle réduite définie dans `@theme`.
+- Style : chaleureux mais pas « carnaval ». Fond de page très clair (`background`, #f8f7fd), blocs blancs **sans bordure** avec ombre teintée violet, angles très arrondis (`rounded-lg` = 1,5 rem pour les blocs et les tuiles de chiffres clés, `rounded-carte` = 0,625 rem pour les petites cartes à l'intérieur d'un bloc : tâches, rendez-vous, cartes du kanban).
+- Petites cartes à l'intérieur d'un bloc : fond gris pâle `bg-background`, sans ombre.
+- Barre latérale **flottante** (marge de 16 px, `rounded-[40px]` ouverte), fond violet nuit `sidebar` (#1f0b4b). Éléments ronds plutôt que carrés (entrées de menu, pastilles, champ de recherche, avatar).
+- Bandeau d'accueil du tableau de bord : dégradé violet → violet foncé → violet nuit, texte blanc.
 - Mode sombre : les variables `.dark` existent ; pas prioritaire, mais ne rien coder qui l'empêche.
 
 ### Règles de couleur (importantes)
 
-- **Lime (`primary`)** : uniquement en fond, avec du texte `primary-foreground` (#1e2124) dessus. Jamais en texte ni en icône sur fond clair, jamais en trait fin.
-- **Un seul bouton `primary` (lime) par écran** : l'action principale. Les autres boutons sont `outline`, `secondary` ou `ghost`.
-- Petits contrôles (case à cocher, interrupteur, radio, curseur, barre de progression) : utiliser `foreground` (gris foncé), pas `primary`.
-- Texte ou icône "accent" sur fond clair : `text-accent-text` (olive).
-- **Violet (`ia`)** : réservé aux fonctionnalités IA (auto-complétion, score, ajout en une phrase, préparation de message). Ex. : badge « Auto-complété », icône `Sparkle`.
-- **États** : `success` (signé, objectif atteint, hausse), `warning` (relance proche), `destructive` (en retard). Ne jamais utiliser ces couleurs pour décorer.
-- **Tags de catégorie** : TPE/PME = `tag-bleu`, Porteur de projet = `tag-rose`, Agence = `tag-lime` (fond + texte `-text` assorti).
-- Graphiques : variables `chart-1` à `chart-5`.
+- **Violet vif (`primary`, #6d3fe0)** : réservé aux boutons et aux liens d'action, texte blanc dessus.
+- **Violet nuit (`sidebar`, #1f0b4b)** : le violet « décoratif » (étape Contacté, icônes des chiffres clés…). Ne pas utiliser le violet des boutons pour décorer.
+- **Six familles de couleurs** : `violet`, `rose`, `orange`, `bleu`, `vert`, `gris`, chacune en trois tons : vif (`bg-orange` : point, barre, bordure), pastel (`bg-orange-pastel` : fond) et texte (`text-orange-texte` : texte lisible sur le pastel). Les associations sont centralisées dans `src/lib/couleurs.ts` : ne pas redéfinir une couleur de catégorie dans un composant.
+- **La couleur est réservée aux choses à faire et aux étapes** :
+  - étapes du kanban : À contacter bleu, Contacté orange, En discussion rose, Proposition envoyée violet nuit, Signé vert, Pas pour cette fois gris. En-têtes de colonne en **pastel** (fond pastel + texte `-texte`), mêmes couleurs dans « Opportunités par étape » ;
+  - tâches de « À faire aujourd'hui » : couleur du type d'action sur le tag **et** sur la bordure gauche (`COULEURS_TYPE_ACTION`), calée sur l'étape correspondante : Premier contact bleu (À contacter), Relance orange (Contacté), Réponse, Rendez-vous à préparer et Document promis rose (En discussion), Proposition violet nuit (Proposition envoyée). La relance, tâche la plus fréquente, porte volontairement la couleur chaude ;
+  - tout le reste est neutre : chiffres clés (tuiles blanches, icône violet nuit dans un rond violet pâle), prochains rendez-vous (bordure gauche et date en violet pâle pour tous).
+- Une couleur n'est **jamais la seule information** : toujours avec son libellé.
+- Barres de progression et barres de score : dégradé `from-violet to-rose`.
+- Petits contrôles (case à cocher, interrupteur, radio, curseur) : `foreground` (gris foncé).
+- Texte ou icône « accent » sur fond clair : `text-accent-text` (framboise).
+- **IA (`ia`)** : réservé aux fonctionnalités IA (auto-complétion, ajout en une phrase, préparation de message). Ex. : badge « Auto-complété », icône `Sparkle`.
+- **États** : `success` (signé, objectif atteint, hausse), `warning` (relance proche), `destructive` (en retard, avec l'icône `Warning`). Ne jamais utiliser ces couleurs pour décorer.
+- **Tags de catégorie** : TPE/PME = `tag-bleu`, Porteur de projet = `tag-rose`, Agence = `tag-violet` (fond + texte `-text` assorti).
+- Graphiques : variables `chart-1` à `chart-5` (les couleurs des familles).
+- Drop sur une colonne du kanban : contour en pointillé de 2 px, `outline-violet/40`.
+
+### Boutons
+
+- **Texte seul, petits** (`size="sm"`, rayon 30 px, `cursor-pointer`), sans icône.
+- Plein (`default`) : l'action principale d'un bloc ou d'une ligne. Bordure (`outline`) : action secondaire. Grisé (`disabled`) : action bloquée pour l'instant.
+- Lien (`link`) : petite icône à gauche + texte, seul le texte se souligne au survol (ex. « Voir le brouillon » avec `ArrowCircleRight`).
+- Pointillé (`pointille`) : bouton d'ajout (ex. « + Ajouter une opportunité »), avec un « + » de 12 px, seule icône admise dans un bouton texte.
+- Bouton icône seule (menu « ⋯ », copier, appeler…) : rond, toujours un `aria-label`.
 
 ### Icônes
 
-- **Uniquement Phosphor Icons** (`@phosphor-icons/react`), aucune autre bibliothèque visible dans l'interface.
-- Les composants shadcn importent lucide-react par défaut : si la CLI shadcn propose Phosphor comme bibliothèque d'icônes (`iconLibrary` dans `components.json`), l'utiliser ; sinon, après chaque installation de composant, remplacer ses imports lucide par l'équivalent Phosphor (ex. `ChevronDown` → `CaretDown`, `X` → `X`, `Check` → `Check`). Vérifie lequel des deux cas s'applique avant de commencer, et dis-le-moi.
-- Réglages par défaut via `IconContext.Provider` : taille 20 px, graisse `regular`. Graisse `fill` pour l'entrée de menu active. Icône IA : `Sparkle`.
+- **Uniquement Phosphor Icons** (`@phosphor-icons/react`), aucune autre bibliothèque visible dans l'interface. `components.json` a `iconLibrary: phosphor` : les composants shadcn installés avec la CLI utilisent déjà Phosphor.
+- Réglages par défaut via `IconContext.Provider` (dans `main.tsx`) : taille 20 px, **graisse `fill` partout**. Seule exception : le chevron « Replier le menu » en `bold`.
+- Icônes fixées : menu « ⋯ » = `DotsThreeOutline`, Opportunités = `Lightbulb`, Rendez-vous = `CalendarCheck`, Aujourd'hui = `CalendarDots`, En retard = `Warning`, jours d'affilée = `Fire` (orange), IA = `Sparkle`.
 - Icône décorative à côté d'un texte : `aria-hidden="true"`. Icône seule dans un bouton : `aria-label` sur le bouton.
 
 ## Accessibilité (dès maintenant, pas après)
@@ -171,19 +190,20 @@ Les maquettes sont des wireframes en gris : reprends leur **structure**, et appl
 
 1. **Tableau de bord** :
    - En-tête : « Bonjour Camille » + date, ajout en une phrase (placeholder d'exemple) + bouton principal « Ajouter ».
-   - 4 indicateurs compacts, **sans aucun pourcentage** : Opportunités en cours, Montant en jeu, Rendez-vous cette semaine, **Signés ce mois** (nombre, avec le montant signé en sous-texte ; remplace « Taux de signature »).
+   - Bandeau coloré : date, « Bonjour Elise 👋 », phrase de résumé (actions du jour, rendez-vous de la semaine), ajout en une phrase.
+   - 5 indicateurs compacts et neutres, **sans aucun pourcentage** : Opportunités en cours, Montant en jeu, Rendez-vous cette semaine, **Signés ce mois** (nombre ; remplace « Taux de signature »), **Montant signé ce mois**. Icône dans un rond au-dessus, libellé à gauche, chiffre à droite.
    - **Rangée 1 — les prospects** (grille 2/3 + 1/3) :
      - à gauche, grand bloc **« À faire aujourd'hui »** : compteur, groupes En retard / Aujourd'hui, par tâche une case à cocher, l'heure si besoin, un tag de type (Relance, Email, Proposition, Rendez-vous à préparer), l'entreprise, le contact, une ligne de contexte et un bouton « Ouvrir la fiche » ;
      - à droite, empilés : **« Prochains rendez-vous »** (date + heure, entreprise, objet, mode : visio / sur place / téléphone ; lien « Agenda ») puis **« Pistes en attente »** (prospects Contacté, En discussion ou Proposition envoyée sans échange depuis le délai réglé, et actions reportées : entreprise, étape, « sans nouvelles depuis X jours », bouton « Ajouter à aujourd'hui »).
    - **Rangée 2 — les stats** (grille 1/3 + 2/3) :
-     - à gauche, **« Ma progression »** : objectif du mois (12 / 15 avec barre en `foreground`), jours actifs d'affilée, puis **les badges tout en bas du bloc** ;
+     - à gauche, **« Ma progression »** : objectif du mois (12 / 15 avec barre en dégradé), jours actifs d'affilée, puis **les badges tout en bas du bloc** ;
      - à droite, **« Évolution »** : barres « Montant en jeu » sur 4 semaines + répartition des opportunités par étape (nombres seulement, aucun pourcentage, libellés d'étapes du kanban).
    - Sur téléphone, tout s'empile dans cet ordre : indicateurs, À faire, Prochains RDV, Pistes en attente, Ma progression, Évolution.
 2. **Opportunités** : titre + objectif du mois à droite, ajout en une phrase (placeholder d'exemple), filtres (Type de cible, Score, Réinitialiser), totaux (nombre d'opportunités, « Montant en jeu » = total des 4 premières colonnes seulement). Kanban à 6 colonnes avec compteur et total par colonne. Carte : nom, tag de cible, score /100 avec barre, montant, prochaine relance + date, menu « ⋯ ». « + Ajouter une opportunité » en bas de colonne. Légende en pied : « Glissez une carte ou utilisez « ⋯ › Déplacer vers… » » et « Score : priorité suggérée, sur 100 ».
 3. **Fiche prospect** : fil d'Ariane, en-tête 2 colonnes (initiales, nom, tag, ville, score + libellé, dernière activité, montant estimé ; à droite sélecteur d'étape + menu « ⋯ » + bouton principal **« Préparer un message »** avec icône `Sparkle`, qui ouvre le panneau de F4 ; il remplace « Préparer le RDV » de la maquette), 3 cartes de même hauteur (Prochaine action avec « Marquer comme fait », Contact avec boutons copier / appeler, Entreprise auto-complétée), puis historique (2/3 : champ de saisie d'échange, onglets Tous / Emails / Appels / Rendez-vous / Notes, ligne verticale reliant les icônes, le plus récent en haut) et colonne de droite (À savoir, Détail du score par critère, Documents).
 
 **Navigation** (reprendre la maquette Stitch) :
-- **Barre latérale** repliable (icônes seules quand repliée, bouton pour replier/déplier) : en haut, logo + « Ariane » + « CRM freelance » ; pastille « 5 jours actifs d'affilée » ; entrées Tableau de bord, Opportunités, Prospects, Rendez-vous, Paramètres. Entrée active : fond `sidebar-accent`, texte `foreground`, icône en graisse `fill`. **En bas : « Aide »** (à la place du profil).
+- **Barre latérale** repliable (icônes seules quand repliée, bouton pour replier/déplier) : en haut, logo + « Ariane » + « CRM freelance » ; pastille « 5 jours actifs d'affilée » ; entrées Tableau de bord, Opportunités, Prospects, Rendez-vous, Paramètres. Entrée active : pastille ronde de fond `sidebar-accent`. **En bas : « Aide »** (à la place du profil).
 - **Barre du haut** : à gauche, fil d'Ariane (chemin de navigation, à ne pas confondre avec le nom de l'outil) + champ de recherche (« Rechercher un prospect, une entreprise… ») ; **à droite : la date du jour, puis les notifications (cloche avec pastille si non lues), puis le profil** (avatar à initiales, menu : Paramètres, Se déconnecter).
 - Sur téléphone : barre de navigation en bas d'écran avec les 5 entrées.
 
@@ -250,6 +270,12 @@ Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou 
 - Navigation : celle de Stitch (« Rendez-vous » remplace « Calendrier »), Aide en bas de la barre latérale, profil en haut à droite.
 - Prospects et Rendez-vous : version minimale pour le MVP.
 - Icônes : Phosphor partout.
+
+**Tranchés (28 nov., refonte de la charte)** :
+- Charte multicolore (voir « Design system ») : le violet remplace le lime, Poppins + DM Sans remplacent Plus Jakarta Sans.
+- Tableau de bord : 5 indicateurs (ajout de « Montant signé ce mois »), et non 4.
+- Boutons pleins : un par bloc ou par ligne (ex. « Ouvrir la fiche » sur chaque tâche), plus « un seul par écran ».
+- Icônes en `fill` partout (et non `regular`).
 
 Il ne reste plus d'écart ouvert. Si tu en trouves un nouveau en codant, signale-le-moi au lieu de choisir seul.
 

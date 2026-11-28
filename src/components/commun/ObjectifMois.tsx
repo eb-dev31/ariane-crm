@@ -18,7 +18,7 @@ export default function ObjectifMois({ valeur, objectif, unite }: ObjectifMoisPr
         </span>
       </p>
       <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary">
-        <div className="h-full rounded-full bg-foreground" style={{ width: `${part}%` }} />
+        <div className="h-full rounded-full bg-linear-to-r from-violet to-rose" style={{ width: `${part}%` }} />
       </div>
     </div>
   )

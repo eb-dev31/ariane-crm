@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import {
   ClockIcon,
-  DotsThreeIcon,
+  DotsThreeOutlineIcon,
   KanbanIcon,
   MapPinIcon,
   PencilSimpleIcon,
@@ -72,7 +72,7 @@ export default function EnTeteFiche({
   onSupprimer,
 }: EnTeteFicheProps) {
   return (
-    <header className="flex flex-col gap-6 rounded-lg border border-border bg-card p-5 shadow-xs md:p-6 lg:flex-row lg:items-start">
+    <header className="flex flex-col gap-6 rounded-lg border border-transparent bg-card p-5 shadow-sm md:p-6 lg:flex-row lg:items-start">
       {/* Identité */}
       <div className="flex min-w-0 flex-1 gap-4">
         <div
@@ -147,7 +147,7 @@ export default function EnTeteFiche({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="icon" className="size-10" aria-label="Plus d’actions">
-                  <DotsThreeIcon aria-hidden="true" weight="bold" />
+                  <DotsThreeOutlineIcon aria-hidden="true" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-60">

@@ -12,7 +12,7 @@ const MODES: Partial<Record<TypeEchange, { libelle: string; icone: Icon }>> = {
   appel: { libelle: 'Téléphone', icone: PhoneIcon },
 }
 
-/** Les 3 prochains rendez-vous (échanges datés dans le futur) */
+/** Les 3 prochains rendez-vous (échanges datés dans le futur), en violet pâle neutre : la couleur est réservée aux tâches */
 export default function ProchainsRendezVous({ rendezVous }: { rendezVous: RendezVous[] }) {
   return (
     <Bloc
@@ -21,7 +21,7 @@ export default function ProchainsRendezVous({ rendezVous }: { rendezVous: Rendez
       aDroite={
         <Link
           to="/rendez-vous"
-          className="-mr-2 inline-flex h-10 items-center gap-1 rounded-md px-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+          className="-mr-2 inline-flex h-10 items-center gap-1 rounded-full px-3 text-sm font-medium text-violet-texte hover:bg-accent"
         >
           Agenda
           <CaretRightIcon aria-hidden="true" size={16} />
@@ -31,14 +31,20 @@ export default function ProchainsRendezVous({ rendezVous }: { rendezVous: Rendez
       {rendezVous.length === 0 ? (
         <p className="text-sm text-muted-foreground">Aucun rendez-vous prévu pour l’instant.</p>
       ) : (
-        <ul className="divide-y divide-border">
+        <ul className="flex flex-col gap-3">
           {rendezVous.map(({ echange, opportunite }) => {
             const mode = MODES[echange.type]
             const Icone = mode?.icone
             return (
-              <li key={echange.id} className="py-3 first:pt-0 last:pb-0">
+              <li
+                key={echange.id}
+                className="rounded-carte border-l-4 border-l-violet/30 bg-background p-3"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <time dateTime={echange.date} className="rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold">
+                  <time
+                    dateTime={echange.date}
+                    className="rounded-full bg-violet-pastel px-2.5 py-0.5 text-xs font-semibold text-violet-texte"
+                  >
                     {jourSemaineEtHeure(echange.date)}
                   </time>
                   {mode && Icone && (

@@ -60,7 +60,7 @@ function Contenu({ opportunite, contacts, signature, onEnvoye }: PanneauMessageP
     <>
       <SheetHeader className="border-b border-border p-5">
         <SheetTitle className="flex items-center gap-2 text-lg">
-          <SparkleIcon aria-hidden="true" className="text-ia" weight="fill" />
+          <SparkleIcon aria-hidden="true" className="text-ia" />
           Préparer un message
         </SheetTitle>
         <SheetDescription>

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import AjoutEnUnePhrase from '@/components/commun/AjoutEnUnePhrase'
+import BandeauAccueil from '@/components/tableau-de-bord/BandeauAccueil'
 import AFaireAujourdhui from '@/components/tableau-de-bord/AFaireAujourdhui'
 import Evolution from '@/components/tableau-de-bord/Evolution'
 import IndicateursCles from '@/components/tableau-de-bord/IndicateursCles'
@@ -17,7 +17,6 @@ import {
 import { useAujourdhui } from '@/hooks/useAujourdhui'
 import { useReglages } from '@/hooks/useReglages'
 import { useTableauDeBord } from '@/hooks/useTableauDeBord'
-import { dateLongue, jourISO } from '@/lib/dates'
 import { joursActifsDAffilee } from '@/lib/progression'
 import {
   actionsDuJour,
@@ -44,6 +43,7 @@ export default function TableauDeBord() {
 
   // Tout est recalculé à chaque changement (pas de temps réel, pas de rechargement)
   const { enRetard, aujourdhui } = actionsDuJour(actions, opportunites, aujourdHui)
+  const chiffres = indicateurs(opportunites, echanges, aujourdHui)
   const pistes = pistesEnAttente(opportunites, echanges, actions, reglages.delai_relance, aujourdHui)
   const mois = FORMAT_MOIS.format(aujourdHui)
 
@@ -78,20 +78,17 @@ export default function TableauDeBord() {
 
   return (
     <>
-      {/* En-tête : bonjour + date, ajout en une phrase */}
-      <div className="mb-6 grid items-center gap-4 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-10">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-            Bonjour {reglages.prenom_affiche ?? ''}
-          </h1>
-          <p className="mt-1 text-muted-foreground">
-            <time dateTime={jourISO(aujourdHui)}>{dateLongue(aujourdHui)}</time>
-          </p>
-        </div>
-        <AjoutEnUnePhrase exemple="Rencontré Julie, gérante de la boulangerie Maison Rivage à Montauban, veut un site pour le printemps" />
-      </div>
+      {/* Bandeau : bonjour + date + résumé, ajout en une phrase */}
+      <BandeauAccueil
+        prenom={reglages.prenom_affiche ?? ''}
+        aujourdHui={aujourdHui}
+        actionsDuJour={enRetard.length + aujourdhui.length}
+        rendezVousSemaine={chiffres.rendezVousSemaine}
+      />
 
-      <IndicateursCles indicateurs={indicateurs(opportunites, echanges, aujourdHui)} />
+      <div className="mt-6">
+        <IndicateursCles indicateurs={chiffres} />
+      </div>
 
       {/* Rangée 1 — les prospects (2/3 + 1/3) */}
       <div className="mt-6 grid items-start gap-6 xl:grid-cols-3">
