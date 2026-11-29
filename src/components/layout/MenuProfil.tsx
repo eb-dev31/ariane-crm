@@ -31,18 +31,18 @@ export default function MenuProfil({ nom }: { nom: string }) {
         <span aria-hidden="true">{initiales}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="py-2">
+        <DropdownMenuLabel className="px-3 py-2">
           <span className="block text-sm font-semibold text-foreground">{nom}</span>
           <span className="block text-xs font-normal text-muted-foreground">Freelance web</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild className="min-h-10 gap-2.5">
+        <DropdownMenuItem asChild className="min-h-10 gap-2.5 px-3">
           <Link to="/parametres">
             <GearSixIcon aria-hidden="true" />
             Paramètres
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={seDeconnecter} className="min-h-10 gap-2.5">
+        <DropdownMenuItem onSelect={seDeconnecter} className="min-h-10 gap-2.5 px-3">
           <SignOutIcon aria-hidden="true" />
           Se déconnecter
         </DropdownMenuItem>

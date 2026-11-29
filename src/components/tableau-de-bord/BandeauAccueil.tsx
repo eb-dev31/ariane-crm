@@ -38,7 +38,7 @@ export default function BandeauAccueil({ prenom, aujourdHui, actionsDuJour, rend
             <time dateTime={jourISO(aujourdHui)}>{dateLongue(aujourdHui)}</time>
           </p>
           <h1 id="titre-accueil" className="mt-1 text-2xl font-semibold tracking-tight">
-            Bonjour {prenom} <span aria-hidden="true">👋</span>
+            Bonjour{prenom && ` ${prenom}`} <span aria-hidden="true">👋</span>
           </h1>
           <p className="mt-2 max-w-md opacity-90">{resume}</p>
         </div>

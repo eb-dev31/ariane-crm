@@ -266,7 +266,7 @@ Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou 
 
 1. **Socle** : projet Vite + Tailwind + shadcn + thème + police, layout (barre latérale, en-tête), routes. Dépôt Git local, puis dépôt GitHub **privé** `ariane-crm` sur mon compte `eb-dev31` (avec la CLI `gh` si elle est installée et connectée, sinon guide-moi pour le créer sur github.com) et premier push. Premier déploiement Vercel tout de suite (même vide) pour valider la chaîne GitHub → Vercel.
 2. **Écrans avec données fictives** (`src/data/`), un par un : Opportunités, Fiche prospect, Tableau de bord, puis Parcours de démarrage et Paramètres.
-3. **Supabase** : projet en région Paris et migrations (tables + RLS) **faits le 28 nov.** Reste : adapter `src/types/database.ts` et les données fictives au schéma (voir « Données »), Auth (`/connexion`), remplacement des données fictives par les vraies, script de données de test.
+3. **Supabase** : projet en région Paris et migrations (tables + RLS) **faits le 28 nov.** ; types alignés sur le schéma, Auth (`/connexion` + routes protégées), Opportunités, Fiche prospect et Tableau de bord sur les vraies données, script de données de test (bouton en développement) **faits le 29 nov.** Reste : envoi des documents dans Storage.
 4. **Entreprises** : auto-complétion via l'API Recherche d'entreprises.
 5. **IA** (Edge Functions) : ajout en une phrase, ajout d'un échange, préparation et réécriture de message.
 6. **Score par règles** et recalcul.

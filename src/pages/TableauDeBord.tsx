@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import BandeauAccueil from '@/components/tableau-de-bord/BandeauAccueil'
 import AFaireAujourdhui from '@/components/tableau-de-bord/AFaireAujourdhui'
@@ -15,7 +15,9 @@ import {
   reprendreAujourdhui,
 } from '@/hooks/useActions'
 import { useAujourdhui } from '@/hooks/useAujourdhui'
-import { useProfil } from '@/hooks/useProfil'
+import { tables } from '@/data/memoire'
+import { useChargement } from '@/hooks/useChargement'
+import { useProfil, useProfilCharge } from '@/hooks/useProfil'
 import { useTableauDeBord } from '@/hooks/useTableauDeBord'
 import {
   actionsDuJour,
@@ -33,7 +35,25 @@ import { LIBELLES_ETAPE, LIBELLES_TYPE_ACTION } from '@/types/libelles'
 
 export default function TableauDeBord() {
   const profil = useProfil()
+  const profilCharge = useProfilCharge()
   const aujourdHui = useAujourdhui()
+  const chargement = useChargement(
+    tables.opportunites,
+    tables.entreprises,
+    tables.contacts,
+    tables.postes,
+    tables.actions,
+    tables.messages,
+    tables.echanges,
+  )
+
+  // Mise à jour à l'ouverture (pas de temps réel) : l'automatisation peut avoir préparé
+  // de nouvelles actions et de nouveaux brouillons depuis le dernier chargement
+  useEffect(() => {
+    for (const table of [tables.actions, tables.messages, tables.echanges]) {
+      if (table.etat() === 'pret') void table.recharger()
+    }
+  }, [])
   const { opportunites, echanges, actions, messages, contacts } = useTableauDeBord()
   const [derniere, setDerniere] = useState<{ texte: string; onAnnuler: () => void } | null>(null)
   const [annonce, setAnnonce] = useState('')
@@ -70,6 +90,15 @@ export default function TableauDeBord() {
       })
     }
     setAnnonce(`${nom} a été ajouté à vos actions du jour.`)
+  }
+
+  // Premier chargement seulement : une relecture à l'ouverture garde l'écran affiché
+  if ((chargement === 'chargement' && opportunites.length === 0 && actions.length === 0) || !profilCharge) {
+    return (
+      <p role="status" className="py-10 text-center text-sm text-muted-foreground">
+        Chargement de votre tableau de bord…
+      </p>
+    )
   }
 
   return (
