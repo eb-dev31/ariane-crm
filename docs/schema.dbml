@@ -1,0 +1,486 @@
+// Ariane : modèle de données (Supabase « Ariane », Paris)
+// Généré depuis la base le 2 déc. 2026. La source de vérité reste supabase/migrations/.
+// À coller dans dbdiagram.io › Create Diagram.
+// Règles non exprimables en DBML : voir la note « Regles » en bas du fichier.
+
+// ===== LISTES FERMÉES =====
+
+Enum rythme {
+  quotidien
+  hebdo
+}
+
+Enum jour_semaine {
+  lundi
+  mardi
+  mercredi
+  jeudi
+  vendredi
+  samedi
+  dimanche
+}
+
+Enum persona_demo {
+  product_designer
+  webdesigner
+  developpeur
+}
+
+Enum type_critere {
+  type_cible
+  secteur
+  zone
+  effectif
+  site
+  etablissements
+  anciennete
+}
+
+Enum type_cible {
+  tpe_pme
+  porteur_projet
+  agence
+  esn
+}
+
+Enum site_statut {
+  renseigne
+  pas_de_site
+  a_verifier
+  a_refaire
+}
+
+Enum statut_poste {
+  actif
+  a_quitte
+}
+
+Enum canal_contact {
+  telephone
+  email
+  rencontre
+  autre
+}
+
+Enum etape {
+  a_contacter
+  contacte
+  en_discussion
+  proposition_envoyee
+  signe
+  pas_pour_cette_fois
+}
+
+Enum signal_potentiel {
+  besoin_exprime
+  outils_bricoles
+  budget_evoque
+  decideur_joignable
+}
+
+Enum delai_relance_refus {
+  six_mois
+  un_an
+}
+
+Enum type_echange {
+  rencontre
+  rdv_sur_place
+  appel
+  visio
+  email
+  note
+}
+
+Enum sens_echange {
+  envoye
+  recu
+}
+
+Enum type_action {
+  premier_contact
+  relance
+  reponse
+  rdv_a_preparer
+  proposition
+  document_promis
+  autre
+}
+
+Enum statut_action {
+  a_faire
+  faite
+  reportee
+}
+
+Enum origine_action {
+  automatique
+  manuelle
+}
+
+Enum statut_message {
+  brouillon
+  envoye
+}
+
+Enum type_document {
+  fichier
+  lien
+}
+
+Enum source_suggestion {
+  sirene
+  google_places
+  autre
+}
+
+Enum statut_suggestion {
+  proposee
+  acceptee
+  ecartee
+}
+
+Enum declencheur_agent {
+  manuel
+  schedule
+  webhook
+  db_trigger
+}
+
+Enum statut_agent {
+  succes
+  echec
+}
+
+// ===== AUTHENTIFICATION (gérée par Supabase) =====
+
+Table auth.users {
+  id uuid [pk]
+  Note: 'Table interne de Supabase Auth (email + mot de passe)'
+}
+
+// ===== UTILISATEUR, OFFRES ET CRITÈRES =====
+
+Table profils {
+  id uuid [pk, ref: - auth.users.id, note: 'Créé à l’inscription, supprimé avec le compte']
+  prenom varchar(100) [not null, default: '']
+  nom varchar(100) [not null, default: '']
+  rythme rythme
+  jours "jour_semaine[]" [not null, default: '{}']
+  delai_relance smallint [not null, default: 7, note: 'Jours sans réponse avant relance (> 0)']
+  parcours_termine boolean [not null, default: false]
+  est_demo boolean [not null, default: false]
+  persona_demo persona_demo [note: 'Seulement si est_demo']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table offres {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > profils.id]
+  nom varchar(100) [not null]
+  description text [note: 'Une phrase, envoyée à l’IA']
+  ordre smallint [not null, default: 0]
+  archivee_le timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (user_id, ordre)
+  }
+}
+
+Table criteres {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > profils.id]
+  offre_id uuid [ref: > offres.id, note: 'Vide = critère commun à toutes les offres (ex. zone)']
+  critere type_critere [not null]
+  valeur varchar(255) [not null, note: 'Choix multiple = plusieurs lignes']
+  importance smallint [not null, note: '1 à 3']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+// ===== ENTREPRISES ET CONTACTS =====
+
+Table entreprises {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > profils.id]
+  nom varchar(255) [not null]
+  siret char(14) [note: '14 chiffres, vide si non retrouvée']
+  adresse varchar(255)
+  code_postal varchar(10)
+  ville varchar(100)
+  departement varchar(3)
+  secteur_code varchar(6) [note: 'Code NAF']
+  secteur_libelle varchar(255)
+  effectif varchar(2) [note: 'Tranche INSEE']
+  type_cible type_cible
+  site_web varchar(500)
+  site_statut site_statut [not null, default: 'a_verifier']
+  auto_completee boolean [not null, default: false]
+  date_creation date
+  nb_etablissements smallint
+  google_place_id varchar(255)
+  archivee_le timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (user_id, siret) [unique]
+    (user_id, `lower(nom)`)
+  }
+}
+
+Table contacts {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > profils.id]
+  prenom varchar(100)
+  nom varchar(100)
+  email varchar(255)
+  telephone varchar(30)
+  linkedin varchar(500)
+  pseudonymise_le timestamptz [note: '3 ans sans échange ou sur demande']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (user_id, `lower(email)`)
+    (user_id, `lower(nom)`, `lower(prenom)`)
+  }
+}
+
+Table postes {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > profils.id]
+  contact_id uuid [not null, ref: > contacts.id]
+  entreprise_id uuid [not null, ref: > entreprises.id]
+  fonction varchar(100)
+  statut statut_poste [not null, default: 'actif', note: 'Un seul poste actif par contact']
+  debut date
+  fin date
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+Table ne_plus_contacter {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > profils.id]
+  contact_id uuid [ref: > contacts.id, note: 'Mis à vide si la fiche est supprimée']
+  prenom varchar(100) [not null]
+  nom varchar(100) [not null]
+  entreprise_nom varchar(255)
+  contexte_refus text
+  refuse_le timestamptz [not null]
+  debloque_le timestamptz
+  canal_deblocage canal_contact
+  contexte_deblocage text
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (user_id, `lower(nom)
+    lower
+    (prenom)
+  }
+}
+
+Table notes_a_savoir {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > profils.id]
+  entreprise_id uuid [ref: > entreprises.id]
+  contact_id uuid [ref: > contacts.id]
+  texte text [not null]
+  privee boolean [not null, default: false, note: 'true = jamais envoyée à l’IA']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+// ===== OPPORTUNITÉS ET SUIVI =====
+
+Table opportunites {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > profils.id]
+  entreprise_id uuid [ref: > entreprises.id]
+  contact_id uuid [ref: > contacts.id, note: 'Contact principal de la carte']
+  offre_id uuid [ref: > offres.id]
+  titre varchar(255) [not null]
+  montant numeric(10,2)
+  etape etape [not null, default: 'a_contacter']
+  score_adequation smallint [not null, default: 0, note: '0 à 100, calculé par règles']
+  raison_adequation varchar(255)
+  signaux "signal_potentiel[]" [not null, default: '{}', note: '25 points par signal']
+  score smallint [not null, default: 0, note: 'Score affiché (adéquation, ou 40 % adéquation + 60 % potentiel)']
+  date_changement_etape timestamptz [not null, default: `now()`]
+  date_signature date [note: 'Seulement si signe']
+  motif_perte text
+  relance_refus delai_relance_refus [note: 'Seulement si pas_pour_cette_fois']
+  date_recontact date
+  celebree boolean [not null, default: false]
+  archivee_le timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (user_id, etape) [note: 'Cartes non archivées']
+    entreprise_id
+    contact_id
+    offre_id
+  }
+}
+
+Table echanges {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > profils.id]
+  contact_id uuid [ref: > contacts.id]
+  entreprise_id uuid [ref: > entreprises.id]
+  opportunite_id uuid [ref: > opportunites.id]
+  type type_echange [not null]
+  date timestamptz [not null, note: 'Dans le futur = rendez-vous prévu']
+  duree_min smallint
+  resume text
+  texte_origine text
+  sens sens_echange [note: 'Emails seulement']
+  lien_email varchar(500) [note: 'Emails seulement']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (contact_id, date)
+    (entreprise_id, date)
+    opportunite_id
+  }
+}
+
+Table actions {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > profils.id]
+  opportunite_id uuid [not null, ref: > opportunites.id, note: 'Supprimée avec la carte']
+  contact_id uuid [ref: > contacts.id]
+  type type_action [not null]
+  date_prevue date [not null]
+  heure time
+  statut statut_action [not null, default: 'a_faire']
+  origine origine_action [not null]
+  contexte text
+  faite_le timestamptz [note: 'Seulement si faite']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (user_id, date_prevue) [note: 'Actions non faites']
+    opportunite_id
+  }
+}
+
+Table messages {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > profils.id]
+  opportunite_id uuid [not null, ref: > opportunites.id, note: 'Supprimé avec la carte']
+  contact_id uuid [ref: > contacts.id]
+  action_id uuid [ref: > actions.id, note: 'Brouillon de l’action ; détaché si l’action est supprimée']
+  angle varchar(500)
+  texte text [not null]
+  statut statut_message [not null, default: 'brouillon']
+  envoye_le timestamptz [note: 'Seulement si envoye']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    opportunite_id
+    action_id
+  }
+}
+
+Table documents {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > profils.id]
+  opportunite_id uuid [not null, ref: > opportunites.id, note: 'Supprimé avec la carte']
+  nom varchar(255) [not null]
+  type type_document [not null]
+  chemin_storage varchar(500) [note: 'Si fichier : <user_id>/<fichier> dans le bucket privé documents']
+  url varchar(1000) [note: 'Si lien']
+  description text
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+}
+
+// ===== SUGGESTIONS (F7) =====
+
+Table suggestions {
+  id uuid [pk, default: `gen_random_uuid()`]
+  user_id uuid [not null, ref: > profils.id]
+  source source_suggestion [not null]
+  identifiant_externe varchar(255) [not null]
+  nom varchar(255) [not null]
+  siret char(14)
+  ville varchar(100)
+  departement varchar(3)
+  secteur_code varchar(6)
+  secteur_libelle varchar(255)
+  date_creation_entreprise date
+  nb_etablissements smallint
+  site_statut site_statut [not null, default: 'a_verifier']
+  offre_id uuid [ref: > offres.id, note: 'Offre qui correspond le mieux']
+  score smallint [not null, default: 0]
+  raison_score varchar(255)
+  statut statut_suggestion [not null, default: 'proposee']
+  entreprise_id uuid [ref: > entreprises.id, note: 'Rempli à l’acceptation']
+  google_place_id varchar(255)
+  donnees_source jsonb [note: 'Réponse Sirene uniquement, jamais de données Google']
+  traitee_le timestamptz
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (user_id, source, identifiant_externe) [unique]
+    (user_id, statut, score)
+  }
+}
+
+// ===== SUIVI DES AGENTS IA =====
+
+Table administrateurs {
+  utilisateur_id uuid [pk, ref: - auth.users.id, note: 'Supprimé avec le compte']
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'Comptes autorisés à lire agent_logs. Rempli à la main (service_role).'
+}
+
+Table agent_logs {
+  id uuid [pk, default: `gen_random_uuid()`]
+  nom_agent text [not null]
+  version text [not null, default: 'agent-v1']
+  declencheur declencheur_agent [not null]
+  utilisateur_id uuid [note: 'Utilisateur concerné ; pas de clé étrangère']
+  entree jsonb
+  sortie jsonb
+  duree_ms integer
+  cout_usd numeric(10,6)
+  tokens_entree integer
+  tokens_sortie integer
+  statut statut_agent [not null]
+  erreur text
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    (nom_agent, created_at)
+  }
+  Note: 'Une ligne par exécution d’un agent. Écrit par les Edge Functions (service_role), lu par les administrateurs.'
+}
+
+Note Regles {
+'''
+Règles appliquées par la base, non exprimables en DBML :
+- RLS sur toutes les tables : chacun ne lit et n'écrit que ses lignes (user_id = auth.uid()).
+  Exceptions : administrateurs (lecture de sa propre ligne), agent_logs (lecture par les administrateurs, écriture par service_role seulement).
+- updated_at mis à jour par trigger ; date_changement_etape aussi, au changement d'étape.
+- opportunites, echanges, notes_a_savoir : entreprise_id ou contact_id obligatoire (au moins un).
+- echanges : sens et lien_email seulement pour le type email.
+- documents : chemin_storage si fichier, url si lien.
+- ne_plus_contacter : debloque_le impose canal_deblocage et contexte_deblocage.
+- postes : un seul poste actif par contact (index unique partiel) ; fin >= debut.
+- Carte Signé jamais supprimée (trigger) : seulement archivée.
+- Suppression du compte : tout part en cascade depuis auth.users et profils.
+- Entreprise, contact ou carte encore utilisés : suppression bloquée (pas de cascade) → archivage ou pseudonymisation.
+'''
+}
