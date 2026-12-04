@@ -1,0 +1,158 @@
+/**
+ * Convention des valeurs de la table criteres (colonne `valeur`), commune au score,
+ * au parcours de démarrage et aux Paramètres : c'est ici, et seulement ici, qu'on
+ * décide ce qu'une valeur veut dire et comment la comparer à une entreprise.
+ *
+ * | critere        | valeur                                   | comparée à                              |
+ * | -------------- | ---------------------------------------- | --------------------------------------- |
+ * | type_cible     | tpe_pme, porteur_projet, agence, esn     | entreprises.type_cible                  |
+ * | site           | pas_de_site, a_refaire, renseigne, a_verifier | entreprises.site_statut            |
+ * | zone           | code du département (« 31 »)             | entreprises.departement                 |
+ * | secteur        | code NAF complet ou début (« 62.01Z », « 62 ») | début de entreprises.secteur_code  |
+ * | effectif       | seul, 1-9, 10-49, 50+                    | tranche calculée depuis le code INSEE   |
+ * | etablissements | 2+                                       | entreprises.nb_etablissements >= 2      |
+ * | anciennete     | moins_3_ans                              | entreprises.date_creation < 3 ans       |
+ *
+ * Donnée manquante côté entreprise = critère inconnu (ignoré par le score, signalé dans la raison).
+ */
+import type { Entreprise, SiteStatut, TypeCible, TypeCritere } from '@/types/database'
+import { LIBELLES_SITE_STATUT, LIBELLES_TYPE_CIBLE } from '@/types/libelles'
+
+/** Ce que les critères regardent chez une entreprise (ou un porteur de projet sans entreprise) */
+export type CaracteristiquesScore = Pick<
+  Entreprise,
+  'type_cible' | 'site_statut' | 'secteur_code' | 'departement' | 'effectif' | 'nb_etablissements' | 'date_creation'
+>
+
+export const LIBELLES_CRITERE: Record<TypeCritere, string> = {
+  type_cible: 'Type de client',
+  secteur: 'Secteur',
+  zone: 'Zone',
+  effectif: 'Effectif',
+  site: 'Site web',
+  etablissements: 'Établissements',
+  anciennete: 'Ancienneté',
+}
+
+// ===== EFFECTIF =====
+
+export type TrancheEffectif = 'seul' | '1-9' | '10-49' | '50+'
+
+export const LIBELLES_TRANCHE_EFFECTIF: Record<TrancheEffectif, string> = {
+  seul: 'Seul·e (sans salarié)',
+  '1-9': '1 à 9 salariés',
+  '10-49': '10 à 49 salariés',
+  '50+': '50 salariés et plus',
+}
+
+/**
+ * Tranche Ariane d'après le code de tranche d'effectif salarié INSEE (Sirene), tel que renvoyé
+ * par l'API Recherche d'entreprises (`tranche_effectif_salarie`) :
+ * - NN : unité non employeuse (aucun salarié dans l'année) et 00 : 0 salarié au 31/12 → seul·e ;
+ * - 01 (1-2), 02 (3-5), 03 (6-9) → 1-9 ;
+ * - 11 (10-19), 12 (20-49) → 10-49 ;
+ * - 21 (50-99) à 53 (10 000 et plus) → 50+.
+ * Code absent (null) ou inconnu → null : l'effectif n'est pas connu.
+ */
+export function trancheEffectif(codeInsee: string | null): TrancheEffectif | null {
+  switch (codeInsee) {
+    case 'NN':
+    case '00':
+      return 'seul'
+    case '01':
+    case '02':
+    case '03':
+      return '1-9'
+    case '11':
+    case '12':
+      return '10-49'
+    case '21':
+    case '22':
+    case '31':
+    case '32':
+    case '41':
+    case '42':
+    case '51':
+    case '52':
+    case '53':
+      return '50+'
+    default:
+      return null
+  }
+}
+
+// ===== VALEURS PROPOSÉES (parcours et Paramètres) =====
+
+export interface OptionCritere {
+  valeur: string
+  libelle: string
+}
+
+/** Valeurs à choisir pour les critères à liste fermée. Zone et secteur se saisissent (code département, code NAF). */
+export const OPTIONS_CRITERE: Partial<Record<TypeCritere, OptionCritere[]>> = {
+  type_cible: (Object.keys(LIBELLES_TYPE_CIBLE) as TypeCible[]).map((v) => ({ valeur: v, libelle: LIBELLES_TYPE_CIBLE[v] })),
+  site: (['pas_de_site', 'a_refaire', 'renseigne', 'a_verifier'] as SiteStatut[]).map((v) => ({
+    valeur: v,
+    libelle: LIBELLES_SITE_STATUT[v],
+  })),
+  effectif: (Object.keys(LIBELLES_TRANCHE_EFFECTIF) as TrancheEffectif[]).map((v) => ({
+    valeur: v,
+    libelle: LIBELLES_TRANCHE_EFFECTIF[v],
+  })),
+  etablissements: [{ valeur: '2+', libelle: 'Plusieurs établissements' }],
+  anciennete: [{ valeur: 'moins_3_ans', libelle: 'Créée il y a moins de 3 ans' }],
+}
+
+/** Valeur d'un critère, lisible par un humain (« TPE/PME », « Site à refaire », « Département 31 »…) */
+export function libelleValeur(critere: TypeCritere, valeur: string): string {
+  if (critere === 'zone') return `Département ${valeur}`
+  if (critere === 'secteur') return `Code NAF ${valeur}`
+  return OPTIONS_CRITERE[critere]?.find((o) => o.valeur === valeur)?.libelle ?? valeur
+}
+
+// ===== COMPARAISON =====
+
+/** Il y a `annees` ans, au format AAAA-MM-JJ */
+function ilYA(annees: number, aujourdhui: Date): string {
+  const d = new Date(aujourdhui.getFullYear() - annees, aujourdhui.getMonth(), aujourdhui.getDate())
+  const deux = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`
+}
+
+/**
+ * La valeur de critère est-elle remplie par cette entreprise ?
+ * true / false, ou null quand la donnée de l'entreprise manque (critère inconnu, à ignorer).
+ */
+export function evaluerCritere(
+  critere: TypeCritere,
+  valeur: string,
+  e: CaracteristiquesScore,
+  aujourdhui: Date = new Date(),
+): boolean | null {
+  switch (critere) {
+    case 'type_cible':
+      return e.type_cible === null ? null : e.type_cible === valeur
+    case 'site':
+      // « À vérifier » = on ne sait pas encore (l'outil ne devine pas le site)
+      if (valeur === 'a_verifier') return e.site_statut === 'a_verifier'
+      return e.site_statut === 'a_verifier' ? null : e.site_statut === valeur
+    case 'zone':
+      return e.departement === null ? null : e.departement === valeur.trim()
+    case 'secteur':
+      return e.secteur_code === null ? null : e.secteur_code.toUpperCase().startsWith(valeur.trim().toUpperCase())
+    case 'effectif': {
+      const tranche = trancheEffectif(e.effectif)
+      return tranche === null ? null : tranche === valeur
+    }
+    case 'etablissements': {
+      const minimum = /^(\d+)\+$/.exec(valeur)
+      if (!minimum || e.nb_etablissements === null) return null
+      return e.nb_etablissements >= Number(minimum[1])
+    }
+    case 'anciennete': {
+      const maximum = /^moins_(\d+)_ans$/.exec(valeur)
+      if (!maximum || e.date_creation === null) return null
+      return e.date_creation > ilYA(Number(maximum[1]), aujourdhui)
+    }
+  }
+}

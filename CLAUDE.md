@@ -96,7 +96,7 @@ Routes (en français) : `/connexion`, `/bienvenue` (parcours de démarrage), `/t
 - Texte ou icône « accent » sur fond clair : `text-accent-text` (framboise).
 - **IA (`ia`)** : réservé aux fonctionnalités IA (auto-complétion, ajout en une phrase, préparation de message). Ex. : badge « Auto-complété », icône `Sparkle`.
 - **États** : `success` (signé, objectif atteint, hausse), `warning` (relance proche), `destructive` (en retard, avec l'icône `Warning`). Ne jamais utiliser ces couleurs pour décorer.
-- **Tags de catégorie** : TPE/PME = `tag-bleu`, Porteur de projet = `tag-rose`, Agence = `tag-violet` (fond + texte `-text` assorti).
+- **Tags de catégorie** : TPE/PME = `tag-bleu`, Porteur de projet = `tag-rose`, Agence = `tag-violet` (fond + texte `-text` assorti), ESN = famille orange (`bg-orange-pastel` + `text-orange-texte`, choisi le 4 déc.).
 - Graphiques : variables `chart-1` à `chart-5` (les couleurs des familles).
 - Drop sur une colonne du kanban : contour en pointillé de 2 px, `outline-violet/40`.
 
@@ -148,17 +148,22 @@ Pas de culpabilisation : une semaine manquée affiche un message neutre et encou
 
 ### F2 — Parcours de démarrage guidé (Must)
 - À la première connexion (tant que `parcours_termine = false`), 4 étapes, une par écran, barre de progression :
-  1. Son offre en une phrase (**obligatoire**, l'IA s'en sert), avec 3 exemples cliquables.
-  2. Son client idéal : 3 à 5 critères (type de client, secteur, zone, besoin repéré comme « pas de site / site ancien »), chacun avec une importance de 1 à 3.
+  1. **Ses offres** : 1 à 5, chacune avec un nom court et une phrase (au moins une **obligatoire**, l'IA s'en sert), avec des exemples cliquables (« Sites web », « Outils métier », « Sous-traitance pour agences »).
+  2. **Sa cible, offre par offre** : types de client (**choix multiple** : TPE/PME, porteur de projet, agence) et besoin repéré (sans site / site ancien), chacun avec une importance de 1 à 3. Puis, en commun à toutes les offres : la zone, un ou **plusieurs départements**. Cocher tous les types = critère neutre (il ne départage plus).
   3. Son rythme : chaque jour, ou 1 à 2 fois par semaine avec les jours choisis.
   4. Ses premiers prospects (ouvre F1).
 - Étapes 2 à 4 : bouton « Plus tard ». Jamais un champ vide sans exemple ni choix.
-- Tout se retrouve et se modifie dans `/parametres`. Modifier les critères recalcule le score de tous les prospects.
+- Tout se retrouve et se modifie dans `/parametres`. Modifier les offres ou les critères recalcule le score de tous les prospects.
+- Critères d'affinage, **uniquement dans `/parametres`** (pas dans le parcours) : effectif (tranches seul·e / 1 à 9 / 10 à 49 / 50 et plus, converties depuis les codes INSEE : voir `criteres` dans « Données »), nombre d'établissements, ancienneté de l'entreprise, secteur (facultatif).
 
 ### F3 — Opportunités (kanban) et score (Must)
 - Kanban à 6 colonnes : À contacter, Contacté, En discussion, Proposition envoyée, Signé, Pas pour cette fois (ces libellés remplacent « RDV planifié » et « Perdu » des maquettes).
 - Cartes triées par score décroissant dans chaque colonne. Glisser-déposer + menu « ⋯ › Déplacer vers… ». Sur téléphone : liste par étape avec menu « Changer d'étape ».
-- **Score calculé par règles, pas par l'IA** : chaque critère du client idéal rempli rapporte des points selon son importance, ramené sur 100. Toujours affiché avec sa raison en quelques mots (« TPE · secteur visé · site absent ») et en chiffres. Recalculé quand la fiche ou les critères changent.
+- **Deux scores, calculés par règles, pas par l'IA** :
+  - **Adéquation** (`score_adequation`, automatique) : critères de l'offre de la carte (ou, sans offre, de l'offre qui correspond le mieux) + critères communs. Chaque critère rempli rapporte des points selon son importance, **ramené sur 100 parmi les critères dont la donnée est connue**. **Donnée manquante = critère ignoré** (ni gagné ni perdu) et signalé dans la raison (« effectif inconnu »).
+  - **Potentiel** (`signaux`, coché par l'utilisateur sur la fiche après un échange) : a exprimé un besoin, gère sur papier / Excel, budget évoqué, décideur joignable. 25 points par signal.
+  - **Score affiché** (`score`) : tant qu'aucun signal n'est coché = l'adéquation ; ensuite 40 % adéquation + 60 % potentiel (pondération à ajuster à l'usage). Toujours affiché en chiffres avec sa raison (« Outils métier · 25 salariés · besoin exprimé »). Recalculé quand la fiche, les offres, les critères ou les signaux changent.
+  - La fiche montre le détail : adéquation critère par critère, et les 4 signaux à cocher.
 - Seul l'utilisateur change l'étape. Passage en Signé ou Pas pour cette fois : confirmation ; retour en arrière toujours possible.
 - Premier passage en Signé : célébration (une seule fois par opportunité, champ `celebree`). Respecter `prefers-reduced-motion`.
 - Signé / Pas pour cette fois : plus aucune action générée. Cartes Signé : date de signature, sans score. Cartes Pas pour cette fois : motif + « À recontacter le… ».
@@ -166,7 +171,7 @@ Pas de culpabilisation : une semaine manquée affiche un message neutre et encou
 - Seuls l'étape et le contact sont obligatoires.
 
 ### F4 — Messages et actions préparés par l'IA (Must)
-- Sur la fiche : « Préparer un message » → l'IA propose un angle d'approche en une phrase + un message court, adapté à l'offre, au secteur, à la fonction du contact et à l'historique.
+- Sur la fiche : « Préparer un message » → l'IA propose un angle d'approche en une phrase + un message court, adapté à **l'offre de la carte**, au secteur, à la fonction du contact et à l'historique.
 - Réécriture illimitée : Plus court, Plus chaleureux, Plus formel, Tutoyer / Vouvoyer, et un champ « Ajouter une info ». Une info ajoutée → proposer de l'enregistrer dans « À savoir ».
 - Boutons « Copier » et « Marquer comme envoyé » (crée un échange de type email). **Aucun envoi automatique.**
 - L'IA s'appuie uniquement sur la fiche, l'historique, l'offre de l'utilisateur et le site du prospect s'il est renseigné. Pas de formule commerciale, aucun fait inventé.
@@ -214,7 +219,7 @@ Les maquettes sont des wireframes en gris : reprends leur **structure**, et appl
      - à gauche, **« Ma progression »** : « Cette semaine » (X / Y avec barre en dégradé) et « Meilleure semaine » (un chiffre), puis **les badges tout en bas du bloc**. Les jours actifs d'affilée restent dans la pastille de la barre latérale ;
      - à droite, **« Évolution »** : barres « Montant en jeu » sur 4 semaines + répartition des opportunités par étape (nombres seulement, aucun pourcentage, libellés d'étapes du kanban).
    - Sur téléphone, tout s'empile dans cet ordre : indicateurs, À faire, Prochains RDV, Pistes en attente, Ma progression, Évolution.
-2. **Opportunités** : titre (rien à droite), ajout en une phrase (placeholder d'exemple), filtres (Type de cible, Score, Réinitialiser), totaux (nombre d'opportunités, « Montant en jeu » = total des 4 premières colonnes seulement). Kanban à 6 colonnes avec compteur et total par colonne. Carte : nom (de l'entreprise, ou du contact pour un porteur de projet sans entreprise), titre du projet, tag de cible, score /100 avec barre, montant, prochaine relance + date, menu « ⋯ ». « + Ajouter une opportunité » en bas de colonne. Légende en pied : « Glissez une carte ou utilisez « ⋯ › Déplacer vers… » » et « Score : priorité suggérée, sur 100 ».
+2. **Opportunités** : titre (rien à droite), ajout en une phrase (placeholder d'exemple), filtres (Offre, Type de cible, Score, Réinitialiser), totaux (nombre d'opportunités, « Montant en jeu » = total des 4 premières colonnes seulement). Kanban à 6 colonnes avec compteur et total par colonne. Carte : nom (de l'entreprise, ou du contact pour un porteur de projet sans entreprise), titre du projet, tag de cible, score /100 avec barre, montant, prochaine relance + date, menu « ⋯ ». « + Ajouter une opportunité » en bas de colonne. Légende en pied : « Glissez une carte ou utilisez « ⋯ › Déplacer vers… » » et « Score : priorité suggérée, sur 100 ».
 3. **Fiche prospect** : fil d'Ariane, en-tête 2 colonnes (initiales, nom, tag, ville, score + libellé, dernière activité, montant estimé ; à droite sélecteur d'étape + menu « ⋯ » + bouton principal **« Préparer un message »** avec icône `Sparkle`, qui ouvre le panneau de F4 ; il remplace « Préparer le RDV » de la maquette), 3 cartes de même hauteur (Prochaine action avec « Marquer comme fait », Contact avec boutons copier / appeler, Entreprise auto-complétée), puis historique (2/3 : champ de saisie d'échange, onglets Tous / Emails / Appels / Rendez-vous / Notes, ligne verticale reliant les icônes, le plus récent en haut) et colonne de droite (À savoir, Détail du score par critère, Documents).
 
 **Navigation** (reprendre la maquette Stitch) :
@@ -228,23 +233,34 @@ Responsive : utilisable dès la plus petite largeur de téléphone courante.
 
 ## Données (Supabase)
 
-Projet Supabase **« Ariane »**, région Paris (eu-west-3). Le schéma est dans `supabase/migrations/` : c'est la **source de vérité**. Toute modification passe par un nouveau fichier de migration, jamais par l'éditeur de tables. Les types TypeScript (`src/types/database.ts`) doivent correspondre exactement aux tables ci-dessous : à régénérer depuis Supabase (`supabase gen types`) au branchement.
+Projet Supabase **« Ariane »**, région Paris (eu-west-3). Le schéma est dans `supabase/migrations/` : c'est la **source de vérité**. Toute modification passe par un nouveau fichier de migration, jamais par l'éditeur de tables ni par le SQL Editor. Les types TypeScript (`src/types/database.ts`) doivent correspondre exactement aux tables ci-dessous : à régénérer depuis Supabase (`supabase gen types`) au branchement.
 
 Noms en français, sans accents. Toutes les tables ont `id uuid`, `user_id` (→ `profils.id`), `created_at`, `updated_at` (mis à jour par trigger) et **la RLS** : un utilisateur ne lit et n'écrit que ses lignes (`user_id = auth.uid()`).
 
-- `profils` (créé automatiquement à l'inscription, `id` = `auth.users.id`) : prenom, nom, offre, rythme (quotidien / hebdo), jours (liste), delai_relance (7), parcours_termine, est_demo, persona_demo. Pas d'objectif du mois. « Bonjour Elise » et « Elise B » se calculent depuis prenom / nom.
-- `criteres` : critere (type_cible, secteur, zone, effectif, site), valeur, importance (1 à 3).
-- `entreprises` : nom, siret, adresse, code_postal, ville, departement, secteur_code, secteur_libelle, effectif, type_cible, site_web, site_statut (renseigne, pas_de_site, a_verifier), auto_completee, google_place_id, archivee_le.
+- `profils` (créé automatiquement à l'inscription, `id` = `auth.users.id`) : prenom, nom, rythme (quotidien / hebdo), jours (liste), delai_relance (7), parcours_termine, est_demo, persona_demo. Pas d'objectif du mois. « Bonjour Elise » et « Elise B » se calculent depuis prenom / nom.
+- `offres` : nom, description (une phrase, envoyée à l'IA), ordre, archivee_le. 1 à 5 par utilisateur.
+- `criteres` : offre_id (**vide = critère commun à toutes les offres**, ex. la zone), critere (type_cible, secteur, zone, effectif, site, etablissements, anciennete), valeur, importance (1 à 3). **Choix multiple = plusieurs lignes** du même critère (ex. type_cible tpe_pme + agence ; zone 31 + 82). Convention des valeurs, codée **uniquement** dans `src/lib/criteres.ts` (score, parcours et Paramètres s'en servent) :
+  - `type_cible` : valeur de l'enum (tpe_pme, porteur_projet, agence, esn), comparée à `entreprises.type_cible` ;
+  - `site` : valeur de l'enum site_statut (pas_de_site, a_refaire, renseigne, a_verifier), comparée à `entreprises.site_statut` ; une entreprise « à vérifier » = site inconnu ;
+  - `zone` : code du département (« 31 »), comparé à `entreprises.departement`. Pas de région ;
+  - `secteur` : code NAF complet ou début de code (« 62.01Z », « 62 »), comparé au début de `entreprises.secteur_code`. Pas de correspondance par libellé ;
+  - `effectif` : tranche Ariane `seul`, `1-9`, `10-49`, `50+`, calculée depuis le code de tranche INSEE de l'entreprise : NN (non employeuse) et 00 (0 salarié) → seul ; 01, 02, 03 → 1-9 ; 11, 12 → 10-49 ; 21 et au-delà → 50+ ; code absent → inconnu ;
+  - `etablissements` : « 2+ » = `nb_etablissements` >= 2 ;
+  - `anciennete` : « moins_3_ans » = `date_creation` il y a moins de 3 ans.
+  - Donnée manquante côté entreprise = critère ignoré, signalé dans la raison. Les lignes d'un même critère (même offre, même type) comptent comme un seul critère : rempli si une valeur l'est, il rapporte l'importance de la meilleure valeur remplie, sur l'importance la plus haute du groupe.
+- `entreprises` : nom, siret, adresse, code_postal, ville, departement, secteur_code, secteur_libelle, effectif (code de tranche INSEE), type_cible, site_web, site_statut (renseigne, pas_de_site, a_refaire, a_verifier), auto_completee, date_creation, nb_etablissements (données publiques, pour les critères ancienneté et établissements), google_place_id, archivee_le.
 - `contacts` : prenom, nom, email, telephone, linkedin, pseudonymise_le. **Pas d'entreprise ni de fonction ici** : elles sont dans `postes`.
 - `postes` : contact_id, entreprise_id, fonction, statut (actif, a_quitte), debut, fin. **Un seul poste actif par contact** (index unique). Sert au parcours « Anciennement chez… ».
-- `opportunites` (les cartes) : entreprise_id **ou** contact_id (au moins un), titre, offre_visee, montant, etape, score, raison_score, date_changement_etape (trigger), date_signature (si signe), motif_perte, relance_refus (six_mois, un_an — si pas_pour_cette_fois), date_recontact, celebree, archivee_le. Le contact principal d'une carte est `opportunites.contact_id`.
+- `opportunites` (les cartes) : entreprise_id **ou** contact_id (au moins un), titre, offre_id, montant, etape, score_adequation, raison_adequation, signaux (liste : besoin_exprime, outils_bricoles, budget_evoque, decideur_joignable), score (affiché, combiné), date_changement_etape (trigger), date_signature (si signe), motif_perte, relance_refus (six_mois, un_an — si pas_pour_cette_fois), date_recontact, celebree, archivee_le. Le contact principal d'une carte est `opportunites.contact_id`.
 - `echanges` : contact_id **ou** entreprise_id (au moins un), opportunite_id (facultatif), type (rencontre, rdv_sur_place, appel, visio, email, note), date, duree_min, resume, texte_origine, sens et lien_email (emails seulement). Un rendez-vous prévu = un échange de type visio / rdv_sur_place / appel daté dans le futur.
 - `actions` : opportunite_id (obligatoire), contact_id, type (premier_contact, relance, reponse, rdv_a_preparer, proposition, document_promis, autre), date_prevue, heure, statut (a_faire, faite, reportee), origine (automatique, manuelle), contexte, faite_le.
 - `messages` : opportunite_id, contact_id, action_id (facultatif), angle, texte, statut (brouillon, envoye), envoye_le. **Le brouillon d'une action est le message lié à cette action** (pas de colonne `brouillon` dans `actions`).
 - `notes_a_savoir` : entreprise_id **ou** contact_id, texte, privee (true = jamais envoyée à l'IA).
 - `documents` : opportunite_id, nom, type (fichier, lien), chemin_storage (`<user_id>/<fichier>` dans le bucket privé `documents`) ou url, description.
 - `ne_plus_contacter` : prenom, nom, entreprise_nom, contexte_refus, refuse_le, debloque_le + canal_deblocage + contexte_deblocage (obligatoires ensemble), contact_id.
-- `suggestions` (F7) : source (sirene, google_places, autre), identifiant_externe (unique par utilisateur et source), nom, siret, ville, departement, secteur, date_creation_entreprise, site_statut, score, raison_score, statut (proposee, acceptee, ecartee), entreprise_id (à l'acceptation), google_place_id, donnees_source (réponse Sirene uniquement, jamais de données Google).
+- `suggestions` (F7) : source (sirene, google_places, autre), identifiant_externe (unique par utilisateur et source), nom, siret, ville, departement, secteur, date_creation_entreprise, nb_etablissements, site_statut, offre_id (offre qui correspond le mieux), score, raison_score, statut (proposee, acceptee, ecartee), entreprise_id (à l'acceptation), google_place_id, donnees_source (réponse Sirene uniquement, jamais de données Google).
+- `agent_logs` (journal des agents IA : Edge Functions, Cowork) : nom_agent, version, declencheur (manuel, schedule, webhook, db_trigger), user_id (**facultatif** : vide pour un passage global), entree, sortie, duree_ms, cout_usd, tokens_entree, tokens_sortie, statut (succes, echec), erreur. Pas d'`updated_at`. Écrit uniquement par les Edge Functions (`service_role`), lu seulement par les administrateurs (RLS). Contient des phrases et des notes : supprimé avec le compte, et purgé après 90 jours (tâche pg_cron `purge_agent_logs_90_jours`, chaque nuit à 3 h UTC).
+- `administrateurs` : user_id (clé primaire), created_at. Comptes autorisés à lire `agent_logs`, ajoutés à la main (`service_role`), jamais depuis l'application ; chacun ne voit que sa propre ligne.
 
 **Règles de suppression** (appliquées par la base, ne pas les contourner) :
 - Supprimer son compte supprime tout (et remet la démo à zéro).
@@ -252,7 +268,7 @@ Noms en français, sans accents. Toutes les tables ont `id uuid`, `user_id` (→
 - Carte Signé : jamais supprimée, seulement archivée (trigger). Carte supprimée → ses actions, messages et documents partent avec elle.
 - Action supprimée → son message est conservé, détaché.
 
-Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou côté client), pas stockés en double, sauf `score` / `raison_score` mis à jour au recalcul.
+Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou côté client), pas stockés en double, sauf les scores (`score_adequation`, `raison_adequation`, `score` des cartes ; `score`, `raison_score` des suggestions) mis à jour au recalcul.
 
 ## RGPD et sécurité
 
@@ -313,8 +329,15 @@ Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou 
 **Tranchés (29 nov.)** :
 - En-tête Opportunités : rien à la place de l'objectif du mois.
 - Carte sans entreprise (porteur de projet rattaché à un contact seul) : **une seule fiche prospect qui s'adapte**. En-tête = nom de l'entreprise, sinon nom du contact ; tag « Porteur de projet » quand il n'y a pas d'entreprise ; carte Entreprise = « Pas encore d'entreprise » + bouton « Rattacher une entreprise ». Sur le kanban, la carte affiche le nom du contact. Deux routes pour la même page : `/prospects/:id` (entreprise) et `/prospects/contact/:id` (contact sans entreprise) ; quand on rattache une entreprise, l'adresse du contact redirige vers celle de l'entreprise.
-- Titre de la carte (`opportunites.titre`) : affiché sur la carte du kanban (une ligne, tronqué avec « … », texte complet au survol) et dans l'en-tête de la fiche. À la création, pré-rempli avec l'offre visée, toujours modifiable (fenêtre « Titre, montant et offre »).
+- Titre de la carte (`opportunites.titre`) : affiché sur la carte du kanban (une ligne, tronqué avec « … », texte complet au survol) et dans l'en-tête de la fiche. À la création, pré-rempli avec le nom de l'offre de la carte, toujours modifiable (fenêtre « Titre, montant et offre »).
 - Supprimer un prospect = l'**archiver** (entreprise et cartes) ; supprimer un contact = le **pseudonymiser** (nom, coordonnées, notes et résumés effacés, dates et types d'échanges gardés), conformément aux règles de suppression de la base.
+
+**Tranchés (30 nov., offres et score)** — le premier parcours de démarrage est mis de côté sur la branche `parcours-v0` (réutiliser sa structure : 4 écrans, barre de progression, « Plus tard ») :
+- Plusieurs offres (table `offres`) au lieu d'une phrase unique ; chaque carte est rattachée à une offre.
+- Critères par offre, choix multiples ; zone = un ou plusieurs départements (rayon en km ou sélection de villes : V2) ; secteur facultatif.
+- Deux scores : adéquation (automatique) + potentiel (4 signaux cochés après un échange), combinés dans le score affiché.
+- Donnée manquante = critère ignoré, signalé dans la raison. Effectif, établissements, ancienneté et secteur : seulement dans Paramètres.
+- V2 : apprendre des signatures (repérer les points communs des cartes signées pour suggérer des critères).
 
 Si tu trouves un nouvel écart en codant, signale-le-moi au lieu de choisir seul.
 

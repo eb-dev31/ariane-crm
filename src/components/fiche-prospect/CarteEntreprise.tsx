@@ -8,9 +8,11 @@ import { libelleEffectif } from '@/types/libelles'
 import Bloc from '@/components/commun/Bloc'
 
 function SiteWeb({ entreprise }: { entreprise: Entreprise }) {
-  if (entreprise.site_statut === 'renseigne' && entreprise.site_web) {
+  const aRefaire = entreprise.site_statut === 'a_refaire'
+  if ((entreprise.site_statut === 'renseigne' || aRefaire) && entreprise.site_web) {
     const url = entreprise.site_web.startsWith('http') ? entreprise.site_web : `https://${entreprise.site_web}`
     return (
+      <>
       <a
         href={url}
         target="_blank"
@@ -21,8 +23,11 @@ function SiteWeb({ entreprise }: { entreprise: Entreprise }) {
         <ArrowSquareOutIcon aria-hidden="true" size={16} />
         <span className="sr-only">(nouvel onglet)</span>
       </a>
+      {aRefaire && <> · à refaire</>}
+      </>
     )
   }
+  if (aRefaire) return <>Site à refaire</>
   if (entreprise.site_statut === 'pas_de_site') return <>Pas de site</>
   // L'outil ne devine pas le site : il reste « à vérifier » tant que l'utilisateur ne l'a pas saisi
   return <span className="text-muted-foreground">À vérifier</span>
