@@ -8,6 +8,7 @@ Cibles de prospection : TPE/PME, porteurs de projet, agences web (sous-traitance
 
 **Documents de référence** (à lire avant de coder une fonctionnalité) :
 - `docs/prd.md` : le PRD complet (fonctionnalités, règles, parcours, critères d'acceptation, hors périmètre), copie du PRD Notion relevée le 4 déc. (Notion reste la référence : ne pas modifier Notion, aligner la copie).
+- `docs/tests-ia.md` : les 5 cas de test de l'agent « saisie en une phrase » (F1) et la règle de passage Sonnet → Haiku, à jouer avant de valider l'étape IA (copie de la page Notion du cours, qui reste la référence).
 - `supabase/migrations/` : le schéma de la base, **source de vérité pour les données** (voir « Données »).
 - `maquettes/` : wireframes en gris des 3 écrans principaux.
 - `globals.css` : le thème (design system), à copier dans `src/index.css`.
@@ -31,7 +32,7 @@ Personas : **Laure** (principale — product designer, prospecte en panique, oub
 | Base de données, connexion, back-end | Supabase, **région Paris (eu-west-3)** : Postgres, Auth (email + mot de passe), RLS, Storage (documents), Edge Functions (appels à l'IA) |
 | Schéma de base | Fichiers SQL versionnés dans `supabase/migrations/` (Supabase CLI), jamais de modification « à la main » non tracée |
 | Données entreprises | API Recherche d'entreprises de l'État (recherche par nom + ville ou SIRET, sans clé) |
-| IA | **API Claude (Anthropic)**, appelée **uniquement depuis une Edge Function**. Modèle intermédiaire au départ (Sonnet, `claude-sonnet-5-5`) ; passage à Haiku (`claude-haiku-5-5`) si les 5 cas de test passent. Conditions : pas d'entraînement sur les données envoyées, suppression sous 30 jours |
+| IA | **API Claude (Anthropic)**, appelée **uniquement depuis une Edge Function**. Modèle intermédiaire au départ (Sonnet, `claude-sonnet-5-5`) ; passage à Haiku (`claude-haiku-5-5`) si les 5 cas de test de `docs/tests-ia.md` passent. Conditions : pas d'entraînement sur les données envoyées, suppression sous 30 jours |
 | Automatisation | Claude Cowork, qui écrit dans la table `actions` (hors de l'app : l'app affiche seulement ce qui s'y trouve) |
 | Code source | GitHub |
 | Mise en ligne | Vercel, déploiement automatique depuis GitHub, HTTPS |
@@ -136,7 +137,12 @@ Pas de culpabilisation : une semaine manquée affiche un message neutre et encou
 
 ### F1 — Ajouter un prospect en une phrase et garder la mémoire des échanges (Must)
 - Un champ unique (tapé ou dicté avec le clavier du téléphone) : « Rencontré Julie, gérante de la boulangerie X à Montauban, veut un site pour le printemps, rappeler mi-décembre ».
-- Une Edge Function envoie la phrase à l'IA, qui renvoie un JSON : contact (prénom, nom, fonction), entreprise, ville, note de contexte, date de prochaine action, statut du site. **Champ absent = champ vide : l'IA n'invente rien.**
+- Une Edge Function envoie la phrase à l'IA, qui renvoie un JSON : contact (prénom, nom, fonction), entreprise, ville, note de contexte, date de prochaine action, statut du site, et pour la carte :
+  - **offre** : choisie **uniquement parmi les offres de l'utilisateur** (la liste lui est envoyée), vide si aucune ne correspond ;
+  - **montant estimé** : seulement s'il est **chiffré dans la phrase** (« budget autour de 1 500 € »), sinon vide ;
+  - **type de cible** : seulement s'il est **dit explicitement** (« l'agence Pixel 81 »), sinon il vient des données officielles ou reste vide.
+  
+  **Champ absent = champ vide : l'IA n'invente rien.** Tout reste modifiable à la validation. Les 5 cas de test de `docs/tests-ia.md` vérifient ces règles.
 - L'app interroge ensuite l'API Recherche d'entreprises : plusieurs résultats → on en propose 3 avec leur ville ; aucun → entreprise enregistrée sans SIRET. Badge « Auto-complété » (violet) + « Source : INSEE (base Sirene) ».
 - Fiche pré-remplie à valider : **rien n'est enregistré avant le clic sur « Valider »**.
 - Sans date dans la phrase : prochaine action proposée selon le rythme de l'utilisateur.
@@ -345,6 +351,10 @@ Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou 
 - Donnée inconnue = critère ignoré (inchangé), mais la moitié des critères connus ou moins → « Score provisoire · X critères connus sur Y » à côté du score.
 - Seuils sur l'échelle du score affiché, partout (filtre Score du kanban, libellé de la fiche) : 50 et plus (« Très bonne correspondance ») / 30 à 49 (« Correspondance moyenne ») / moins de 30 (« Faible correspondance »). Sans signal, le score plafonne à 60. Constantes `SEUIL_SCORE_HAUT` et `SEUIL_SCORE_MOYEN` dans `src/lib/score.ts`.
 - Carte sans offre : le score utilise l'offre qui correspond le mieux, sans l'enregistrer sur la carte (« Offre la plus proche » sur la fiche).
+
+**Tranchés (4 déc., ajout en une phrase)** :
+- « Rappeler mi-décembre » = action de type **relance** (pas de type « rappel »).
+- Le JSON de F1 propose aussi l'offre (parmi les offres de l'utilisateur, vide sinon), le montant estimé (seulement s'il est chiffré) et le type de cible (seulement s'il est dit explicitement, sinon données officielles ou vide).
 
 Si tu trouves un nouvel écart en codant, signale-le-moi au lieu de choisir seul.
 

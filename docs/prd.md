@@ -49,6 +49,7 @@ _Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion relevée 
 - Rien n'est enregistré sans validation de l'utilisateur.
 - Si plusieurs entreprises correspondent au nom, l'outil en propose 2 ou 3 avec leur ville. Si aucune ne correspond, l'entreprise est enregistrée sans SIRET.
 - Une information absente de la phrase reste vide : l'IA n'invente rien.
+- Pour la carte, l'IA propose aussi : l'offre concernée, choisie uniquement parmi les offres de l'utilisateur (vide si aucune ne correspond) ; le montant estimé, seulement s'il est chiffré dans la phrase ; le type de cible (agence, TPE/PME, porteur de projet…), seulement s'il est dit explicitement, sinon il vient des données officielles ou reste vide. Tout reste modifiable à la validation.
 - Le secteur d'activité vient des données officielles de l'entreprise, modifiable par l'utilisateur. L'IA s'en sert, avec la fonction du contact, pour adapter ses messages.
 - Chaque échange est rattaché à un contact précis quand il est connu, sinon à l'entreprise.
 - Sans date dans la phrase, la prochaine action est proposée selon le rythme choisi par l'utilisateur.
