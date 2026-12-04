@@ -1,4 +1,4 @@
-// Types générés automatiquement depuis le projet Supabase « Ariane » (28 nov. 2026).
+// Types générés automatiquement depuis le projet Supabase « Ariane » (4 déc. 2026).
 // Ne pas modifier à la main : régénérer après chaque migration
 // (`npx supabase gen types typescript --project-id nstkpnlsxzhgbtmfplga > src/types/supabase.ts`).
 
@@ -34,6 +34,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           contact_id?: string | null
           contexte?: string | null
@@ -88,6 +89,90 @@ export type Database = {
           },
         ]
       }
+      administrateurs: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "administrateurs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_logs: {
+        Row: {
+          cout_usd: number | null
+          created_at: string
+          declencheur: Database["public"]["Enums"]["declencheur_agent"]
+          duree_ms: number | null
+          entree: Json | null
+          erreur: string | null
+          id: string
+          nom_agent: string
+          sortie: Json | null
+          statut: Database["public"]["Enums"]["statut_agent"]
+          tokens_entree: number | null
+          tokens_sortie: number | null
+          user_id: string | null
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          cout_usd?: number | null
+          created_at?: string
+          declencheur: Database["public"]["Enums"]["declencheur_agent"]
+          duree_ms?: number | null
+          entree?: Json | null
+          erreur?: string | null
+          id?: string
+          nom_agent: string
+          sortie?: Json | null
+          statut: Database["public"]["Enums"]["statut_agent"]
+          tokens_entree?: number | null
+          tokens_sortie?: number | null
+          user_id?: string | null
+          version?: string
+        }
+        Update: {
+          cout_usd?: number | null
+          created_at?: string
+          declencheur?: Database["public"]["Enums"]["declencheur_agent"]
+          duree_ms?: number | null
+          entree?: Json | null
+          erreur?: string | null
+          id?: string
+          nom_agent?: string
+          sortie?: Json | null
+          statut?: Database["public"]["Enums"]["statut_agent"]
+          tokens_entree?: number | null
+          tokens_sortie?: number | null
+          user_id?: string | null
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contacts: {
         Row: {
           created_at: string
@@ -101,6 +186,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -146,6 +232,7 @@ export type Database = {
           user_id: string
           valeur: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           critere: Database["public"]["Enums"]["type_critere"]
@@ -196,6 +283,7 @@ export type Database = {
           url: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           chemin_storage?: string | null
           created_at?: string
@@ -254,6 +342,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           contact_id?: string | null
           created_at?: string
@@ -341,6 +430,7 @@ export type Database = {
           user_id: string
           ville: string | null
         }
+        ComputedFields: never
         Insert: {
           adresse?: string | null
           archivee_le?: string | null
@@ -411,6 +501,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action_id?: string | null
           angle?: string | null
@@ -484,6 +575,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           canal_deblocage?: Database["public"]["Enums"]["canal_contact"] | null
           contact_id?: string | null
@@ -542,6 +634,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           contact_id?: string | null
           created_at?: string
@@ -597,6 +690,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archivee_le?: string | null
           created_at?: string
@@ -653,6 +747,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archivee_le?: string | null
           celebree?: boolean
@@ -747,6 +842,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           contact_id: string
           created_at?: string
@@ -809,6 +905,7 @@ export type Database = {
           rythme: Database["public"]["Enums"]["rythme"] | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           delai_relance?: number
@@ -863,6 +960,7 @@ export type Database = {
           user_id: string
           ville: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date_creation_entreprise?: string | null
@@ -946,6 +1044,7 @@ export type Database = {
     }
     Enums: {
       canal_contact: "telephone" | "email" | "rencontre" | "autre"
+      declencheur_agent: "manuel" | "schedule" | "webhook" | "db_trigger"
       delai_relance_refus: "six_mois" | "un_an"
       etape:
         | "a_contacter"
@@ -974,6 +1073,7 @@ export type Database = {
       site_statut: "renseigne" | "pas_de_site" | "a_verifier" | "a_refaire"
       source_suggestion: "sirene" | "google_places" | "autre"
       statut_action: "a_faire" | "faite" | "reportee"
+      statut_agent: "succes" | "echec"
       statut_message: "brouillon" | "envoye"
       statut_poste: "actif" | "a_quitte"
       statut_suggestion: "proposee" | "acceptee" | "ecartee"
@@ -1130,6 +1230,7 @@ export const Constants = {
   public: {
     Enums: {
       canal_contact: ["telephone", "email", "rencontre", "autre"],
+      declencheur_agent: ["manuel", "schedule", "webhook", "db_trigger"],
       delai_relance_refus: ["six_mois", "un_an"],
       etape: [
         "a_contacter",
@@ -1161,6 +1262,7 @@ export const Constants = {
       site_statut: ["renseigne", "pas_de_site", "a_verifier", "a_refaire"],
       source_suggestion: ["sirene", "google_places", "autre"],
       statut_action: ["a_faire", "faite", "reportee"],
+      statut_agent: ["succes", "echec"],
       statut_message: ["brouillon", "envoye"],
       statut_poste: ["actif", "a_quitte"],
       statut_suggestion: ["proposee", "acceptee", "ecartee"],

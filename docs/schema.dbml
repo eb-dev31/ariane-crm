@@ -1,5 +1,5 @@
 // Ariane : modèle de données (Supabase « Ariane », Paris)
-// Généré depuis la base le 2 déc. 2026. La source de vérité reste supabase/migrations/.
+// Généré depuis la base le 2 déc. 2026, mis à jour le 4 déc. La source de vérité reste supabase/migrations/.
 // À coller dans dbdiagram.io › Create Diagram.
 // Règles non exprimables en DBML : voir la note « Regles » en bas du fichier.
 
@@ -441,7 +441,7 @@ Table suggestions {
 // ===== SUIVI DES AGENTS IA =====
 
 Table administrateurs {
-  utilisateur_id uuid [pk, ref: - auth.users.id, note: 'Supprimé avec le compte']
+  user_id uuid [pk, ref: - profils.id, note: 'Supprimé avec le compte']
   created_at timestamptz [not null, default: `now()`]
   Note: 'Comptes autorisés à lire agent_logs. Rempli à la main (service_role).'
 }
@@ -451,7 +451,7 @@ Table agent_logs {
   nom_agent text [not null]
   version text [not null, default: 'agent-v1']
   declencheur declencheur_agent [not null]
-  utilisateur_id uuid [note: 'Utilisateur concerné ; pas de clé étrangère']
+  user_id uuid [ref: > profils.id, note: 'Utilisateur concerné, vide pour un passage global ; supprimé avec le compte']
   entree jsonb
   sortie jsonb
   duree_ms integer
@@ -464,8 +464,9 @@ Table agent_logs {
 
   indexes {
     (nom_agent, created_at)
+    user_id
   }
-  Note: 'Une ligne par exécution d’un agent. Écrit par les Edge Functions (service_role), lu par les administrateurs.'
+  Note: 'Une ligne par exécution d’un agent. Écrit par les Edge Functions (service_role), lu par les administrateurs, purgé après 90 jours (pg_cron).'
 }
 
 Note Regles {
