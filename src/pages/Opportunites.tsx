@@ -80,6 +80,7 @@ export default function Opportunites() {
 
   const affichees = opportunites.filter(
     (o) =>
+      (filtres.offre === 'tous' || (o.offre_id ?? 'sans') === filtres.offre) &&
       (filtres.typeCible === 'tous' || o.typeCible === filtres.typeCible) &&
       scoreCorrespond(o.score, filtres.score),
   )

@@ -16,7 +16,6 @@ const PROFIL_PAR_DEFAUT: Profil = {
   updated_at: '',
   prenom: '',
   nom: '',
-  offre: null,
   rythme: null,
   jours: [],
   delai_relance: 7,

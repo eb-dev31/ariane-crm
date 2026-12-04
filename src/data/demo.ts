@@ -13,6 +13,7 @@ import type {
   LigneBase,
   Message,
   NoteASavoir,
+  Offre,
   Opportunite,
   Poste,
   Profil,
@@ -32,6 +33,7 @@ const PREFIXES = {
   note: 9,
   document: 10,
   poste: 11,
+  offre: 12,
 } as const
 
 function uuid(table: keyof typeof PREFIXES, n: number): string {
@@ -51,7 +53,6 @@ export const profil: Profil = {
   updated_at: '2026-11-01T10:00:00+01:00',
   prenom: 'Elise',
   nom: 'Basty',
-  offre: 'Je crée des sites vitrines clairs et faciles à mettre à jour pour les artisans et commerçants.',
   rythme: 'hebdo',
   jours: ['lundi', 'jeudi'],
   delai_relance: 7,
@@ -60,11 +61,29 @@ export const profil: Profil = {
   persona_demo: null,
 }
 
+/* Trois offres ; chaque carte est rattachée à l'une d'elles */
+const OF = {
+  sitesWeb: uuid('offre', 1),
+  outilsMetier: uuid('offre', 2),
+  sousTraitance: uuid('offre', 3),
+}
+
+export const offres: Offre[] = [
+  { ...base('offre', 1), nom: 'Sites web', description: 'Je crée des sites vitrines clairs et faciles à mettre à jour pour les artisans et commerçants.', ordre: 0, archivee_le: null },
+  { ...base('offre', 2), nom: 'Outils métier', description: 'Je conçois des outils simples (devis, planning, suivi de chantier) pour remplacer les tableurs bricolés des petites entreprises.', ordre: 1, archivee_le: null },
+  { ...base('offre', 3), nom: 'Sous-traitance pour agences', description: 'Je renforce les agences web en webdesign et en intégration, en marque blanche.', ordre: 2, archivee_le: null },
+]
+
+/* Critères : par offre (choix multiple = plusieurs lignes) ; offre_id vide = commun (zone) */
 export const criteres: Critere[] = [
-  { ...base('critere', 1), critere: 'type_cible', valeur: 'tpe_pme', importance: 3 },
-  { ...base('critere', 2), critere: 'secteur', valeur: 'Artisanat et commerce de proximité', importance: 2 },
-  { ...base('critere', 3), critere: 'zone', valeur: 'Occitanie', importance: 2 },
-  { ...base('critere', 4), critere: 'site', valeur: 'pas_de_site', importance: 3 },
+  { ...base('critere', 1), offre_id: OF.sitesWeb, critere: 'type_cible', valeur: 'tpe_pme', importance: 3 },
+  { ...base('critere', 2), offre_id: OF.sitesWeb, critere: 'type_cible', valeur: 'porteur_projet', importance: 3 },
+  { ...base('critere', 3), offre_id: OF.sitesWeb, critere: 'site', valeur: 'pas_de_site', importance: 3 },
+  { ...base('critere', 4), offre_id: OF.outilsMetier, critere: 'type_cible', valeur: 'tpe_pme', importance: 3 },
+  { ...base('critere', 5), offre_id: OF.sousTraitance, critere: 'type_cible', valeur: 'agence', importance: 3 },
+  { ...base('critere', 6), offre_id: null, critere: 'zone', valeur: '31', importance: 2 },
+  { ...base('critere', 7), offre_id: null, critere: 'zone', valeur: '81', importance: 2 },
+  { ...base('critere', 8), offre_id: null, critere: 'zone', valeur: '82', importance: 2 },
 ]
 
 /* ---------- Entreprises ---------- */
@@ -80,7 +99,7 @@ const E = {
   cafeHalles: uuid('entreprise', 8),
 }
 
-const entrepriseVide = { code_postal: null, google_place_id: null, archivee_le: null }
+const entrepriseVide = { code_postal: null, google_place_id: null, archivee_le: null, date_creation: null, nb_etablissements: null }
 
 export const entreprises: Entreprise[] = [
   {
@@ -277,7 +296,8 @@ const O = {
 }
 
 const opportuniteVide = {
-  offre_visee: null,
+  offre_id: null,
+  signaux: [],
   date_signature: null,
   motif_perte: null,
   relance_refus: null,
@@ -287,14 +307,14 @@ const opportuniteVide = {
 }
 
 export const opportunites: Opportunite[] = [
-  { ...base('opportunite', 1, '2026-10-20T09:00:00+02:00'), ...opportuniteVide, entreprise_id: E.jardinsVerts, contact_id: C.claire, titre: 'Refonte du site vitrine', etape: 'proposition_envoyee', offre_visee: 'Refonte du site vitrine + demande de devis en ligne', montant: 7500, score: 70, raison_score: 'TPE · secteur visé · Occitanie', date_changement_etape: '2026-11-18T16:20:00+01:00' },
-  { ...base('opportunite', 2, '2026-11-20T11:00:00+01:00'), ...opportuniteVide, entreprise_id: E.maisonRivage, contact_id: C.julie, titre: 'Site vitrine', etape: 'a_contacter', offre_visee: 'Site vitrine', montant: 2400, score: 100, raison_score: 'TPE · secteur visé · Occitanie · site absent', date_changement_etape: '2026-11-20T11:00:00+01:00' },
-  { ...base('opportunite', 3, '2026-11-19T17:30:00+01:00'), ...opportuniteVide, entreprise_id: E.studioAlto, contact_id: C.marc, titre: 'Sous-traitance intégration', etape: 'a_contacter', offre_visee: 'Sous-traitance intégration', montant: 1200, score: 20, raison_score: 'Occitanie', date_changement_etape: '2026-11-19T09:00:00+01:00' },
-  { ...base('opportunite', 4, '2026-10-28T09:00:00+01:00'), ...opportuniteVide, entreprise_id: E.atelierNord, contact_id: C.sophie, titre: 'Refonte du site', etape: 'contacte', offre_visee: 'Refonte du site', montant: 4500, score: 70, raison_score: 'TPE · secteur visé · Occitanie', date_changement_etape: '2026-11-10T14:00:00+01:00' },
-  { ...base('opportunite', 5, '2026-11-03T09:00:00+01:00'), ...opportuniteVide, entreprise_id: E.projetElan, contact_id: C.thomas, titre: 'Site vitrine et identité', etape: 'en_discussion', offre_visee: 'Site vitrine + identité', montant: 5500, score: 50, raison_score: 'Occitanie · site absent', date_changement_etape: '2026-11-17T10:00:00+01:00' },
-  { ...base('opportunite', 6, '2026-10-15T09:00:00+02:00'), ...opportuniteVide, entreprise_id: E.studioForma, contact_id: C.lea, titre: 'Sous-traitance webdesign', etape: 'signe', offre_visee: 'Sous-traitance webdesign', montant: 6400, score: 20, raison_score: 'Occitanie', date_changement_etape: '2026-11-18T09:30:00+01:00', date_signature: '2026-11-18', celebree: true },
-  { ...base('opportunite', 7, '2026-10-22T09:00:00+02:00'), ...opportuniteVide, entreprise_id: E.projetHorizon, contact_id: C.david, titre: 'Site vitrine', etape: 'pas_pour_cette_fois', offre_visee: 'Site vitrine', montant: 2500, score: 20, raison_score: 'Occitanie', date_changement_etape: '2026-11-12T17:00:00+01:00', motif_perte: 'Budget reporté', date_recontact: '2027-01-15' },
-  { ...base('opportunite', 8, '2026-11-09T09:00:00+01:00'), ...opportuniteVide, entreprise_id: E.cafeHalles, contact_id: C.marion, titre: 'Site vitrine', etape: 'contacte', offre_visee: 'Site vitrine avec la carte et les horaires', montant: 1800, score: 50, raison_score: 'TPE · Occitanie', date_changement_etape: '2026-11-09T10:00:00+01:00' },
+  { ...base('opportunite', 1, '2026-10-20T09:00:00+02:00'), ...opportuniteVide, entreprise_id: E.jardinsVerts, contact_id: C.claire, titre: 'Refonte du site vitrine', etape: 'proposition_envoyee', offre_id: OF.sitesWeb, montant: 7500, score_adequation: 70, raison_adequation: 'TPE · secteur visé · Occitanie', score: 70, date_changement_etape: '2026-11-18T16:20:00+01:00' },
+  { ...base('opportunite', 2, '2026-11-20T11:00:00+01:00'), ...opportuniteVide, entreprise_id: E.maisonRivage, contact_id: C.julie, titre: 'Site vitrine', etape: 'a_contacter', offre_id: OF.sitesWeb, montant: 2400, score_adequation: 100, raison_adequation: 'TPE · secteur visé · Occitanie · site absent', score: 100, date_changement_etape: '2026-11-20T11:00:00+01:00' },
+  { ...base('opportunite', 3, '2026-11-19T17:30:00+01:00'), ...opportuniteVide, entreprise_id: E.studioAlto, contact_id: C.marc, titre: 'Sous-traitance intégration', etape: 'a_contacter', offre_id: OF.sousTraitance, montant: 1200, score_adequation: 20, raison_adequation: 'Occitanie', score: 20, date_changement_etape: '2026-11-19T09:00:00+01:00' },
+  { ...base('opportunite', 4, '2026-10-28T09:00:00+01:00'), ...opportuniteVide, entreprise_id: E.atelierNord, contact_id: C.sophie, titre: 'Outil de suivi de chantier', etape: 'contacte', offre_id: OF.outilsMetier, montant: 4500, score_adequation: 70, raison_adequation: 'TPE · secteur visé · Occitanie', score: 70, date_changement_etape: '2026-11-10T14:00:00+01:00' },
+  { ...base('opportunite', 5, '2026-11-03T09:00:00+01:00'), ...opportuniteVide, entreprise_id: E.projetElan, contact_id: C.thomas, titre: 'Site vitrine et identité', etape: 'en_discussion', offre_id: OF.sitesWeb, montant: 5500, score_adequation: 50, raison_adequation: 'Occitanie · site absent', score: 50, date_changement_etape: '2026-11-17T10:00:00+01:00' },
+  { ...base('opportunite', 6, '2026-10-15T09:00:00+02:00'), ...opportuniteVide, entreprise_id: E.studioForma, contact_id: C.lea, titre: 'Sous-traitance webdesign', etape: 'signe', offre_id: OF.sousTraitance, montant: 6400, score_adequation: 20, raison_adequation: 'Occitanie', score: 20, date_changement_etape: '2026-11-18T09:30:00+01:00', date_signature: '2026-11-18', celebree: true },
+  { ...base('opportunite', 7, '2026-10-22T09:00:00+02:00'), ...opportuniteVide, entreprise_id: E.projetHorizon, contact_id: C.david, titre: 'Site vitrine', etape: 'pas_pour_cette_fois', offre_id: OF.sitesWeb, montant: 2500, score_adequation: 20, raison_adequation: 'Occitanie', score: 20, date_changement_etape: '2026-11-12T17:00:00+01:00', motif_perte: 'Budget reporté', date_recontact: '2027-01-15' },
+  { ...base('opportunite', 8, '2026-11-09T09:00:00+01:00'), ...opportuniteVide, entreprise_id: E.cafeHalles, contact_id: C.marion, titre: 'Site vitrine', etape: 'contacte', offre_id: OF.sitesWeb, montant: 1800, score_adequation: 50, raison_adequation: 'TPE · Occitanie', score: 50, date_changement_etape: '2026-11-09T10:00:00+01:00' },
 ]
 
 /* ---------- Échanges (historique) ---------- */
@@ -410,7 +430,7 @@ export const porteurSansEntreprise = {
     { ...base('contact', 10), ...contactVide, prenom: 'Inès', nom: 'Laurent', email: 'ines.laurent@email.fr' },
   ] satisfies Contact[],
   opportunites: [
-    { ...base('opportunite', 9, '2026-11-21T18:00:00+01:00'), ...opportuniteVide, entreprise_id: null, contact_id: INES, titre: 'Boutique en ligne de céramique', etape: 'en_discussion', offre_visee: 'Boutique en ligne', montant: 3200, score: 0, raison_score: 'Aucun critère rempli', date_changement_etape: '2026-11-21T18:00:00+01:00' },
+    { ...base('opportunite', 9, '2026-11-21T18:00:00+01:00'), ...opportuniteVide, entreprise_id: null, contact_id: INES, titre: 'Boutique en ligne de céramique', etape: 'en_discussion', offre_id: OF.sitesWeb, montant: 3200, score_adequation: 0, raison_adequation: 'Aucun critère rempli', score: 0, date_changement_etape: '2026-11-21T18:00:00+01:00' },
   ] satisfies Opportunite[],
   echanges: [
     { ...base('echange', 16), ...echangeVide, opportunite_id: O_INES, entreprise_id: null, contact_id: INES, type: 'rencontre', date: '2026-11-21T16:30:00+01:00', resume: 'Rencontrée au marché des créateurs : lance sa marque de céramique, veut vendre en ligne au printemps.' },

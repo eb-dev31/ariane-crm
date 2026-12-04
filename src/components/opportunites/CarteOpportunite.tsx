@@ -111,7 +111,7 @@ export default function CarteOpportunite({
         {!fantome && <MenuCarte opportunite={opportunite} onDeplacer={onDeplacer} aPlat={menuAPlat} />}
       </header>
 
-      {avecScore && <Score score={opportunite.score} raison={opportunite.raison_score} />}
+      {avecScore && <Score score={opportunite.score} raison={opportunite.raison_adequation} />}
 
       {etape === 'pas_pour_cette_fois' && opportunite.motif_perte && (
         <p className="text-sm text-muted-foreground">Motif : {opportunite.motif_perte}</p>

@@ -10,18 +10,23 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useToutesLesOffres } from '@/hooks/useOffres'
 import type { Opportunite } from '@/types/database'
 import { idErreur } from '@/lib/formulaire'
 import Champ from '@/components/commun/Champ'
+
+/** Valeur du menu quand la carte n'a pas d'offre (le score prend alors l'offre qui correspond le mieux) */
+const SANS_OFFRE = 'aucune'
 
 interface DialogueOpportuniteProps {
   opportunite: Opportunite
   ouvert: boolean
   onFermer: () => void
-  onEnregistrer: (champs: Pick<Opportunite, 'titre' | 'montant' | 'offre_visee'>) => void
+  onEnregistrer: (champs: Pick<Opportunite, 'titre' | 'montant' | 'offre_id'>) => void
 }
 
-/** Titre de la carte (obligatoire), montant estimé et offre visée (facultatifs) */
+/** Titre de la carte (obligatoire), montant estimé et offre (facultatifs) */
 export default function DialogueOpportunite(props: DialogueOpportuniteProps) {
   return (
     <Dialog open={props.ouvert} onOpenChange={(o) => !o && props.onFermer()}>
@@ -32,9 +37,11 @@ export default function DialogueOpportunite(props: DialogueOpportuniteProps) {
 
 function Formulaire({ opportunite, onEnregistrer }: DialogueOpportuniteProps) {
   const [montant, setMontant] = useState(opportunite.montant?.toString() ?? '')
-  const [offre, setOffre] = useState(opportunite.offre_visee ?? '')
-  // Titre vide : pré-rempli avec l'offre visée, toujours modifiable
-  const [titre, setTitre] = useState(opportunite.titre || opportunite.offre_visee || '')
+  const offres = useToutesLesOffres()
+  const [offreId, setOffreId] = useState(opportunite.offre_id ?? SANS_OFFRE)
+  const nomOffre = (id: string) => offres.find((o) => o.id === id)?.nom ?? ''
+  // Titre vide : pré-rempli avec le nom de l'offre, toujours modifiable
+  const [titre, setTitre] = useState(opportunite.titre || nomOffre(offreId))
   const [erreurTitre, setErreurTitre] = useState('')
   const [erreur, setErreur] = useState('')
 
@@ -52,7 +59,7 @@ function Formulaire({ opportunite, onEnregistrer }: DialogueOpportuniteProps) {
       document.getElementById('opportunite-montant')?.focus()
       return
     }
-    onEnregistrer({ titre: titre.trim(), montant: nombre === null ? null : Math.round(nombre), offre_visee: offre.trim() || null })
+    onEnregistrer({ titre: titre.trim(), montant: nombre === null ? null : Math.round(nombre), offre_id: offreId === SANS_OFFRE ? null : offreId })
   }
 
   return (
@@ -74,14 +81,32 @@ function Formulaire({ opportunite, onEnregistrer }: DialogueOpportuniteProps) {
           className="h-10"
         />
       </Champ>
-      <Champ id="opportunite-offre" libelle="Offre visée">
-        <Input
-          id="opportunite-offre"
-          value={offre}
-          onChange={(e) => setOffre(e.target.value)}
-          placeholder="Ex. : site vitrine avec prise de rendez-vous"
-          className="h-10"
-        />
+      <Champ id="opportunite-offre" libelle="Offre">
+        <Select
+          value={offreId}
+          onValueChange={(id) => {
+            // Titre encore vide ou égal à l'ancienne offre : il suit l'offre choisie
+            if (!titre.trim() || titre === nomOffre(offreId)) setTitre(nomOffre(id))
+            setOffreId(id)
+          }}
+        >
+          <SelectTrigger id="opportunite-offre" className="h-10! w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={SANS_OFFRE} className="min-h-10">
+              Pas d’offre choisie
+            </SelectItem>
+            {offres
+              .filter((o) => !o.archivee_le || o.id === offreId)
+              .sort((a, b) => a.ordre - b.ordre)
+              .map((o) => (
+                <SelectItem key={o.id} value={o.id} className="min-h-10">
+                  {o.nom}
+                </SelectItem>
+              ))}
+          </SelectContent>
+        </Select>
       </Champ>
       <Champ id="opportunite-montant" libelle="Montant estimé (€)" erreur={erreur}>
         <Input

@@ -54,7 +54,6 @@ function Situation({ opportunite, aujourdHui }: { opportunite: OpportuniteDetail
     ].filter(Boolean)
     return morceaux.length ? <p className="text-sm text-muted-foreground">{morceaux.join(' · ')}</p> : null
   }
-  if (opportunite.score === null) return <p className="text-sm text-muted-foreground">Score à calculer</p>
   return (
     <p className="inline-flex w-fit flex-wrap items-center gap-x-1.5 rounded-md bg-ia/10 px-2.5 py-1 text-sm">
       <span className="font-semibold whitespace-nowrap">Score {opportunite.score}/100</span>
@@ -126,11 +125,11 @@ export default function EnTeteFiche({
             </Button>
           </div>
         )}
-        {opportunite?.offre_visee && (
+        {opportunite?.offre && (
           <div className="flex gap-1.5 text-muted-foreground lg:max-w-72">
             <dt>Offre :</dt>
-            <dd className="truncate text-foreground" title={opportunite.offre_visee}>
-              {opportunite.offre_visee}
+            <dd className="truncate text-foreground" title={opportunite.offre.nom}>
+              {opportunite.offre.nom}
             </dd>
           </div>
         )}

@@ -233,7 +233,8 @@ function recalculerScore(entrepriseId: string) {
   if (!entreprise) return
   const resultat = calculerScore(entreprise, tables.criteres.lire())
   for (const o of tables.opportunites.lire().filter((o) => o.entreprise_id === entrepriseId)) {
-    tables.opportunites.modifier(o.id, resultat)
+    // Étape 1 : score affiché = adéquation (le potentiel arrive à l'étape 2)
+    tables.opportunites.modifier(o.id, { ...resultat, score: resultat.score_adequation })
   }
 }
 
@@ -305,7 +306,7 @@ export function supprimerContact(id: string) {
   }
 }
 
-export function modifierOpportunite(id: string, champs: Pick<Opportunite, 'titre' | 'montant' | 'offre_visee'>) {
+export function modifierOpportunite(id: string, champs: Pick<Opportunite, 'titre' | 'montant' | 'offre_id'>) {
   tables.opportunites.modifier(id, champs)
 }
 

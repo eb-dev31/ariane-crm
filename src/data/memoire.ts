@@ -13,6 +13,7 @@ import type {
   LigneBase,
   Message,
   NoteASavoir,
+  Offre,
   Opportunite,
   Poste,
 } from '@/types/database'
@@ -61,6 +62,7 @@ export function decalerLigne<T extends LigneBase>(ligne: T): T {
  * Le nom du fichier vient de la phase 1, où elles vivaient en mémoire : l'interface n'a pas changé.
  */
 export const tables = {
+  offres: tableSupabase<Offre>('offres'),
   criteres: tableSupabase<Critere>('criteres'),
   entreprises: tableSupabase<Entreprise>('entreprises'),
   contacts: tableSupabase<Contact>('contacts'),

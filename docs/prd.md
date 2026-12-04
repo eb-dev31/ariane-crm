@@ -1,6 +1,6 @@
 # PRD — Ariane, CRM de prospection pour freelances
 
-_Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion mis à jour le 28 nov. 2026 (le PRD Notion reste la version de référence). Les écarts tranchés sont listés dans `CLAUDE.md` › « Écarts entre PRD et maquettes »._
+_Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion mis à jour le 30 nov. 2026 (le PRD Notion reste la version de référence). Les écarts tranchés sont listés dans `CLAUDE.md` › « Écarts entre PRD et maquettes »._
 
 ## 1. Vue d'ensemble
 
@@ -68,21 +68,24 @@ _Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion mis à jo
 
 **Utilisateurs concernés** : Sofiane en priorité, tout nouvel utilisateur.
 
-**Ce que l'utilisateur fait** : à sa première connexion, il répond à 4 questions courtes, une par écran. 1) Son offre de services, c'est-à-dire ce qu'il vend à ses clients, en une phrase (par exemple « Je crée des sites vitrines pour les artisans et commerçants »), avec des exemples pour l'aider. 2) Son client idéal, en choisissant 3 à 5 critères (type de client : TPE/PME, porteur de projet, agence ; secteur ; zone géographique ; besoin repéré, par exemple un site absent ou ancien). 3) Son rythme de prospection : chaque jour, ou une à deux fois par semaine avec les jours choisis. 4) Ses premiers prospects, ajoutés en une phrase (fonctionnalité 1). Il arrive ensuite sur son tableau de bord, avec une première action à faire.
+**Ce que l'utilisateur fait** : à sa première connexion, il répond à 4 questions courtes, une par écran. 1) Ses offres de services : 1 à 5, chacune avec un nom court et une phrase (par exemple « Sites web : je crée des sites vitrines pour les artisans et commerçants », « Outils métier », « Sous-traitance pour agences »), avec des exemples pour l'aider. 2) Pour chaque offre, sa cible : les types de client visés (plusieurs choix possibles : TPE/PME, porteur de projet, agence) et le besoin repéré (site absent ou ancien) ; puis sa zone de prospection, un ou plusieurs départements. 3) Son rythme de prospection : chaque jour, ou une à deux fois par semaine avec les jours choisis. 4) Ses premiers prospects, ajoutés en une phrase (fonctionnalité 1). Il arrive ensuite sur son tableau de bord, avec une première action à faire.
 
 **Écrans concernés** : le parcours de démarrage (4 étapes avec une barre de progression), puis l'écran Réglages, où il retrouve et modifie ses réponses.
 
 **Données manipulées** :
 
-- Réglages de l'utilisateur : offre (texte), rythme (fréquence, jours), date de fin du parcours.
-- Critères du client idéal : critère, valeur attendue, importance (servent au scoring de la fonctionnalité 3).
+- Offres : nom, description en une phrase, ordre.
+- Réglages de l'utilisateur : rythme (fréquence, jours), parcours terminé.
+- Critères du client idéal : offre concernée (ou toutes, comme la zone), critère, valeur attendue (plusieurs valeurs possibles), importance (servent au scoring de la fonctionnalité 3).
 
 **Règles** :
 
 - Le parcours s'affiche uniquement à la première connexion, ou tant qu'il n'est pas terminé.
-- L'offre est obligatoire, car l'IA s'en sert pour rédiger les messages. Les autres étapes peuvent être passées et complétées plus tard dans Réglages.
+- Au moins une offre est obligatoire, car l'IA s'en sert pour rédiger les messages. Les autres étapes peuvent être passées et complétées plus tard dans Réglages.
 - Chaque étape propose des choix ou des exemples : l'utilisateur n'est jamais face à un champ vide.
 - Modifier les critères du client idéal recalcule le score de tous les prospects.
+- Critères d'affinage, proposés uniquement dans Réglages (pas dans le parcours) : effectif en tranches lisibles (seul·e, 1 à 9, 10 à 49, 50 et plus, converties depuis les codes de tranche INSEE), nombre d'établissements, ancienneté de l'entreprise et secteur.
+- Choisir tous les types de client revient à ne pas filtrer : ce critère ne départage alors plus les prospects.
 - Vocabulaire simple, sans jargon commercial.
 
 **Priorité** : Must. Sans offre ni critères, l'IA ne peut pas rédiger de message pertinent et le scoring n'a pas de base. C'est aussi la réponse à la principale frustration de Sofiane : des outils qui supposent qu'on a déjà une méthode.
@@ -91,20 +94,23 @@ _Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion mis à jo
 
 **Utilisateurs concernés** : Sofiane (savoir qui contacter en priorité) et Laure (vue d'ensemble de ses pistes).
 
-**Ce que l'utilisateur fait** : il voit ses prospects répartis en colonnes selon leur avancement : À contacter, Contacté, En discussion, Proposition envoyée, Signé, Pas pour cette fois. Il fait glisser une carte d'une colonne à l'autre quand la relation avance. Chaque carte affiche le nom, l'entreprise, la prochaine action et un score qui indique à quel point le prospect correspond à son client idéal, avec la raison en quelques mots (« TPE · secteur visé · site absent »). Dans chaque colonne, les prospects les mieux notés sont en haut.
+**Ce que l'utilisateur fait** : il voit ses prospects répartis en colonnes selon leur avancement : À contacter, Contacté, En discussion, Proposition envoyée, Signé, Pas pour cette fois. Il fait glisser une carte d'une colonne à l'autre quand la relation avance. Chaque carte affiche le nom, l'entreprise, la prochaine action et un score qui indique à quel point le prospect correspond à son client idéal, avec la raison en quelques mots (« TPE · secteur visé · site absent »). Dans chaque colonne, les prospects les mieux notés sont en haut. Après un premier échange, il coche sur la fiche les signaux qui montrent un vrai potentiel (besoin exprimé, outils bricolés, budget évoqué, décideur joignable) : le score en tient compte.
 
 **Écrans concernés** : l'écran Pipeline, et la fiche prospect qui s'ouvre au clic sur une carte.
 
 **Données manipulées** :
 
-- Opportunité : titre, étape, offre visée, montant estimé (facultatif), score, raison du score, date du dernier changement d'étape, date de signature, motif et date de recontact pour « Pas pour cette fois », archivage.
-- Entreprise : type, secteur d'activité, zone, effectif, site web (adresse, ou « pas de site »), comparés aux critères du client idéal.
+- Opportunité : titre, offre, étape, montant estimé (facultatif), score d'adéquation et sa raison, signaux de potentiel, score affiché, date du dernier changement d'étape, date de signature, motif et date de recontact pour « Pas pour cette fois », archivage.
+- Entreprise : type, secteur d'activité, département, effectif, nombre d'établissements, date de création, site web (adresse, ou « pas de site »), comparés aux critères de l'offre.
 - Critères du client idéal (définis dans la fonctionnalité 2).
 
 **Règles** :
 
 - Chaque utilisateur ne voit que ses propres prospects.
-- Le score est calculé par règles : chaque critère rempli rapporte des points selon son importance. Il est recalculé quand la fiche ou les critères changent.
+- Deux scores, calculés par règles (pas par l'IA). Le score d'adéquation est automatique : les critères de l'offre de la carte et les critères communs, chacun rapportant des points selon son importance, ramenés sur 100 parmi les critères dont la donnée est connue. Le score de potentiel vient des 4 signaux cochés par l'utilisateur après un échange (25 points chacun).
+- Le score affiché est l'adéquation tant qu'aucun signal n'est coché, puis 40 % adéquation + 60 % potentiel (pondération à ajuster à l'usage). Il est recalculé quand la fiche, les offres, les critères ou les signaux changent.
+- Un score d'adéquation seul indique si l'entreprise peut être cliente, pas si elle a besoin de l'utilisateur : c'est le rôle des signaux de potentiel.
+- **Donnée manquante** : si l'information d'un critère est inconnue pour une entreprise (effectif non renseigné, secteur absent…), ce critère est ignoré dans le calcul, ni gagné ni perdu, et la raison du score le signale (« effectif inconnu »). Un prospect n'est jamais pénalisé pour une donnée absente.
 - Le score affiche toujours sa raison : l'utilisateur comprend pourquoi un prospect est prioritaire.
 - Seul l'utilisateur change l'étape d'un prospect : l'outil ne la modifie jamais seul.
 - Le passage en Signé ou Pas pour cette fois demande une confirmation. L'utilisateur peut toujours ramener le prospect à une étape précédente.
@@ -125,7 +131,7 @@ _Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion mis à jo
 
 **Ce que l'utilisateur fait** :
 
-- **Sur une fiche prospect**, il clique sur « Préparer un message ». L'IA propose un angle d'approche en une phrase (pourquoi contacter ce prospect maintenant) et un message court, adapté à son offre, au secteur de l'entreprise, à la fonction du contact et à l'historique. Il peut demander à l'IA de le réécrire : sur un autre ton (plus court, plus chaleureux, plus formel, tutoiement ou vouvoiement), ou en tenant compte d'une information qu'il ajoute (« mentionne qu'on s'est vus au salon des artisans »). Il le modifie, l'envoie lui-même, puis le marque comme envoyé.
+- **Sur une fiche prospect**, il clique sur « Préparer un message ». L'IA propose un angle d'approche en une phrase (pourquoi contacter ce prospect maintenant) et un message court, adapté à l'offre de la carte, au secteur de l'entreprise, à la fonction du contact et à l'historique. Il peut demander à l'IA de le réécrire : sur un autre ton (plus court, plus chaleureux, plus formel, tutoiement ou vouvoiement), ou en tenant compte d'une information qu'il ajoute (« mentionne qu'on s'est vus au salon des artisans »). Il le modifie, l'envoie lui-même, puis le marque comme envoyé.
 - **À chaque séance, au rythme qu'il a choisi**, il retrouve ses actions à faire, préparées automatiquement : premier contact, relance, réponse à un prospect, document promis. Chacune affiche le contexte du dernier échange et un brouillon prêt. Il peut aussi ajouter lui-même un prospect à ses actions du jour, depuis la fiche ou le pipeline.
 - **Ses échanges par mail** avec ses prospects sont ajoutés à leur historique, avec un résumé de 2 ou 3 lignes proposé par l'IA, qu'il peut corriger.
 
@@ -220,7 +226,7 @@ _Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion mis à jo
 **Règles** :
 
 - Rien n'entre dans le pipeline sans acceptation de l'utilisateur.
-- Les suggestions sont filtrées et classées avec les mêmes critères du client idéal que le scoring (fonctionnalité 3).
+- Les suggestions sont filtrées et classées avec les mêmes critères que le score d'adéquation (fonctionnalité 3), chacune rattachée à l'offre qui lui correspond le mieux.
 - Une entreprise déjà enregistrée, ou une suggestion déjà écartée, n'est jamais reproposée.
 - La vérification Google se fait uniquement au clic, une suggestion à la fois. Son résultat est affiché sans être stocké (conditions d'utilisation de Google) : seul l'identifiant Google est gardé, et le statut du site enregistré est celui que l'utilisateur confirme. Tant qu'il n'a pas confirmé, le site reste « à vérifier ».
 - Un plafond quotidien d'appels est fixé dans la console Google Cloud pour rester dans la partie gratuite.
@@ -238,8 +244,8 @@ _Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion mis à jo
 ### Parcours 1 — Premier démarrage (Sofiane, moins de 15 minutes)
 
 1. Il crée son compte et arrive sur le parcours de démarrage.
-2. Il écrit son offre en une phrase, en s'aidant des exemples.
-3. Il choisit 3 critères de client idéal et son rythme : chaque jour.
+2. Il crée deux offres en s'aidant des exemples.
+3. Pour chacune, il coche les types de client visés, puis choisit son département et son rythme : chaque jour.
 4. Il dicte un premier prospect, vérifie la fiche proposée et la valide.
 5. Sur la fiche, il clique sur « Préparer un message » : l'IA propose un angle et un message court.
 6. Il demande une version plus courte, la modifie, l'envoie depuis sa messagerie et la marque comme envoyée.
@@ -327,6 +333,8 @@ Ce que la V1 ne fera pas, pour tenir un MVP serré en 6 semaines. Chaque exclusi
 | Audit du site du prospect (score de référencement, vitesse) | Demande des API externes payantes et un audit fiable : complexité sans rapport avec l'objectif principal. |
 | Suggestions de prospects selon l'actualité (levée de fonds, recrutement) | Nécessite des sources de données externes, coûteuses ou difficiles d'accès ; le scoring par règles suffit à prioriser. Les nouvelles entreprises créées, issues des données publiques, sont traitées par la fonctionnalité 7. |
 | Offres de missions des plateformes freelance (Free-work, Indeed…) — prévu en V2 | Pas d'API publique connue et conditions d'utilisation souvent hostiles à la collecte automatique, même risque que LinkedIn : à étudier en V2. |
+| Zone en rayon autour d'une ville ou sélection de villes — prévu en V2 | Le département suffit pour la V1 ; le rayon demande les coordonnées des entreprises. |
+| Apprendre des signatures (suggérer des critères à partir des clients signés) — prévu en V2 | Demande un historique de signatures suffisant pour être fiable. |
 | Scoring calculé par l'IA | Le scoring par règles est explicable et suffisant pour classer les prospects. |
 | Messages calés sur le ton de l'utilisateur | Analyser ses mails envoyés ajoute de la complexité et des questions de données ; la réécriture couvre l'essentiel. |
 | Fiche de préparation de rendez-vous | Utile, mais la fiche prospect et son historique donnent déjà le contexte avant un rendez-vous. |
@@ -346,8 +354,8 @@ Ce que la V1 ne fera pas, pour tenir un MVP serré en 6 semaines. Chaque exclusi
 | Fonctionnalité | Critère d'acceptation |
 | --- | --- |
 | 1. Capturer un prospect et garder la mémoire des échanges | Je dicte une phrase contenant un nom, une entreprise et une date : en moins de 30 secondes, la fiche est créée avec l'entreprise complétée et la prochaine action datée, toujours présente après rechargement de la page. Je dicte ensuite le compte rendu d'un rendez-vous : il apparaît en haut de l'historique avec la date, le contact et le résumé. |
-| 2. Parcours de démarrage guidé | Un nouvel utilisateur termine le parcours sans aide en moins de 10 minutes. Après déconnexion puis reconnexion, son offre, ses critères et son rythme sont bien enregistrés dans Réglages. |
-| 3. Pipeline et scoring | Je déplace un prospect de À contacter à Contacté : l'étape est conservée après rechargement de la page. Un prospect qui remplit plus de critères apparaît au-dessus d'un prospect qui en remplit moins, avec la raison de son score affichée. |
+| 2. Parcours de démarrage guidé | Un nouvel utilisateur termine le parcours sans aide en moins de 10 minutes. Après déconnexion puis reconnexion, ses offres, ses critères et son rythme sont bien enregistrés dans Réglages. |
+| 3. Pipeline et scoring | Je déplace un prospect de À contacter à Contacté : l'étape est conservée après rechargement de la page. Un prospect qui remplit plus de critères apparaît au-dessus d'un prospect qui en remplit moins, avec la raison de son score affichée. Je coche « besoin exprimé » sur une fiche : son score augmente et la raison l'indique. |
 | 4. Messages et actions préparés par l'IA | Un prospect dont l'action est prévue aujourd'hui apparaît dans mes actions à faire, avec le contexte du dernier échange et un brouillon. Je modifie le brouillon, je l'envoie et je marque l'action faite : elle disparaît de la liste et l'échange apparaît dans l'historique du prospect. |
 | 5. Tableau de bord | À l'ouverture, je vois mes indicateurs, mes actions du jour, mes prochains rendez-vous, mes pistes en attente, ma progression de la semaine et ma meilleure semaine. Quand je marque une action faite, elle quitte la liste et la jauge avance sans recharger la page ; si je dépasse ma meilleure semaine, un message le fête. |
 | Doublons et ne plus contacter | Je dicte une entreprise déjà enregistrée : l'alerte « Doublon possible » s'affiche avec le lien vers la fiche existante. Je dicte un contact de la liste « ne plus contacter » : l'ajout est bloqué tant que je ne le débloque pas. |

@@ -1,4 +1,4 @@
-import type { Action, Contact, Entreprise, Message, Opportunite, Poste, TypeCible } from './database'
+import type { Action, Contact, Entreprise, Message, Offre, Opportunite, Poste, TypeCible } from './database'
 
 /**
  * Types « prêts à afficher » : une ligne de table + ce qu'on va chercher dans les tables liées.
@@ -23,6 +23,8 @@ export interface ActionAvecBrouillon extends Action {
  */
 export interface OpportuniteDetaillee extends Opportunite {
   entreprise: Entreprise | null
+  /** Offre de la carte (null : pas encore choisie) */
+  offre: Offre | null
   /** Nom affiché : celui de l'entreprise, sinon celui du contact */
   nom: string
   /** Type de cible : celui de l'entreprise, « porteur de projet » s'il n'y a pas d'entreprise */

@@ -43,18 +43,23 @@ export type StatutAction = Enums<'statut_action'>
 export type OrigineAction = Enums<'origine_action'>
 export type StatutMessage = Enums<'statut_message'>
 export type TypeDocument = Enums<'type_document'>
+/** Signaux de potentiel, cochés par l'utilisateur sur la fiche après un échange */
+export type SignalPotentiel = Enums<'signal_potentiel'>
 
 /* ---------- Tables ---------- */
 
 /** L'utilisateur et ses réglages (id = auth.users.id, pas de user_id) */
 export type Profil = Tables<'profils'>
+/** Une offre de l'utilisateur (1 à 5) ; sa description est envoyée à l'IA */
+export type Offre = Tables<'offres'>
+/** Critère du client idéal ; offre_id vide = commun à toutes les offres ; choix multiple = plusieurs lignes */
 export type Critere = Tables<'criteres'>
 export type Entreprise = Tables<'entreprises'>
 /** Une personne : son entreprise et sa fonction sont dans `postes` */
 export type Contact = Tables<'contacts'>
 /** Lien daté contact ↔ entreprise, avec la fonction (un seul poste actif par contact) */
 export type Poste = Tables<'postes'>
-/** Une carte du kanban ; son contact principal est `contact_id` */
+/** Une carte du kanban, rattachée à une offre ; son contact principal est `contact_id` ; score = score affiché (combiné) */
 export type Opportunite = Tables<'opportunites'>
 /** Rattaché à un contact ou à une entreprise ; la carte (opportunite_id) est facultative */
 export type Echange = Tables<'echanges'>

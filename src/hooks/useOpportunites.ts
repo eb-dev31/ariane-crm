@@ -4,7 +4,7 @@ import { tables } from '@/data/memoire'
 import { jourISO } from '@/lib/dates'
 import { nomContact } from '@/lib/format'
 import { avecBrouillon, versContactFiche } from '@/lib/relations'
-import type { Action, Contact, Entreprise, Etape, Message, Opportunite, Poste } from '@/types/database'
+import type { Action, Contact, Entreprise, Etape, Message, Offre, Opportunite, Poste } from '@/types/database'
 import type { OpportuniteDetaillee } from '@/types/vues'
 import { useTable } from './useTable'
 
@@ -34,6 +34,7 @@ export function changerEtape(id: string, etape: Etape, infos?: InfosPasPourCette
 
 /** Tables nécessaires pour détailler une opportunité */
 export interface TablesLiees {
+  offres: Offre[]
   entreprises: Entreprise[]
   contacts: Contact[]
   postes: Poste[]
@@ -59,6 +60,7 @@ export function detailler(o: Opportunite, t: TablesLiees): OpportuniteDetaillee 
   return {
     ...o,
     entreprise,
+    offre: t.offres.find((of) => of.id === o.offre_id) ?? null,
     nom: entreprise ? entreprise.nom : nomContact(contact!),
     typeCible: entreprise ? entreprise.type_cible : 'porteur_projet',
     lienFiche: entreprise ? `/prospects/${entreprise.id}` : `/prospects/contact/${contact!.id}`,
@@ -70,6 +72,7 @@ export function detailler(o: Opportunite, t: TablesLiees): OpportuniteDetaillee 
 /** Lit toutes les tables liées aux opportunités */
 export function useTablesLiees(): TablesLiees {
   return {
+    offres: useTable(tables.offres),
     entreprises: useTable(tables.entreprises),
     contacts: useTable(tables.contacts),
     postes: useTable(tables.postes),
@@ -80,14 +83,14 @@ export function useTablesLiees(): TablesLiees {
 
 export function useOpportunites() {
   const lignes = useTable(tables.opportunites)
-  const { entreprises, contacts, postes, actions, messages } = useTablesLiees()
+  const { offres, entreprises, contacts, postes, actions, messages } = useTablesLiees()
 
   const detaillees = useMemo(
     () =>
       lignes
-        .map((o) => detailler(o, { entreprises, contacts, postes, actions, messages }))
+        .map((o) => detailler(o, { offres, entreprises, contacts, postes, actions, messages }))
         .filter((o): o is OpportuniteDetaillee => o !== null),
-    [lignes, entreprises, contacts, postes, actions, messages],
+    [lignes, offres, entreprises, contacts, postes, actions, messages],
   )
 
   return { opportunites: detaillees, changerEtape }

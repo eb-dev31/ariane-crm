@@ -1,4 +1,4 @@
-import type { Etape, TypeAction, TypeCible, TypeEchange } from './database'
+import type { Etape, SiteStatut, TypeAction, TypeCible, TypeEchange } from './database'
 
 /** Libellés affichés dans l'interface pour les valeurs stockées en base */
 
@@ -25,6 +25,14 @@ export const LIBELLES_TYPE_CIBLE: Record<TypeCible, string> = {
   tpe_pme: 'TPE/PME',
   porteur_projet: 'Porteur de projet',
   agence: 'Agence',
+  esn: 'ESN',
+}
+
+export const LIBELLES_SITE_STATUT: Record<SiteStatut, string> = {
+  renseigne: 'Site existant',
+  pas_de_site: 'Pas de site',
+  a_refaire: 'Site à refaire',
+  a_verifier: 'Site à vérifier',
 }
 
 export const LIBELLES_TYPE_ECHANGE: Record<TypeEchange, string> = {

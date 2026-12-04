@@ -23,6 +23,8 @@ export const LIBELLES_CRITERE: Record<TypeCritere, string> = {
   zone: 'Zone',
   effectif: 'Effectif',
   site: 'Site web',
+  etablissements: 'Établissements',
+  anciennete: 'Ancienneté',
 }
 
 const LIBELLES_VALEUR_SITE: Record<string, string> = {
@@ -63,6 +65,9 @@ function estRempli(critere: Critere, entreprise: CaracteristiquesScore): boolean
       )
     case 'effectif':
       return !!entreprise.effectif && entreprise.effectif === critere.valeur
+    default:
+      // Établissements et ancienneté : comparés à l'étape du score (étape 2)
+      return false
   }
 }
 
@@ -129,10 +134,10 @@ function motCourt(critere: Critere): string {
 }
 
 /** Score et raison en quelques mots (« TPE · secteur visé · Occitanie · site absent »), dans l'ordre des critères */
-export function calculerScore(entreprise: CaracteristiquesScore, criteres: Critere[]): { score: number; raison_score: string } {
+export function calculerScore(entreprise: CaracteristiquesScore, criteres: Critere[]): { score_adequation: number; raison_adequation: string } {
   const remplis = criteres.filter((c) => estRempli(c, entreprise))
   return {
-    score: detailScore(entreprise, criteres).score,
-    raison_score: remplis.map(motCourt).join(' · ') || 'Aucun critère rempli',
+    score_adequation: detailScore(entreprise, criteres).score,
+    raison_adequation: remplis.map(motCourt).join(' · ') || 'Aucun critère rempli',
   }
 }

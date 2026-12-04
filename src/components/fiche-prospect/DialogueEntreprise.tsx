@@ -13,15 +13,9 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { ChampsEntreprise } from '@/hooks/useFicheProspect'
 import type { Entreprise, SiteStatut, TypeCible } from '@/types/database'
-import { LIBELLES_TYPE_CIBLE, TRANCHES_EFFECTIF } from '@/types/libelles'
+import { LIBELLES_SITE_STATUT as LIBELLES_SITE, LIBELLES_TYPE_CIBLE, TRANCHES_EFFECTIF } from '@/types/libelles'
 import { idErreur } from '@/lib/formulaire'
 import Champ from '@/components/commun/Champ'
-
-const LIBELLES_SITE: Record<SiteStatut, string> = {
-  renseigne: 'A un site',
-  pas_de_site: 'Pas de site',
-  a_verifier: 'À vérifier',
-}
 
 /** Valeurs de départ quand on rattache une entreprise à un porteur de projet */
 const ENTREPRISE_VIDE: ChampsEntreprise & Pick<Entreprise, 'auto_completee'> = {
@@ -37,6 +31,8 @@ const ENTREPRISE_VIDE: ChampsEntreprise & Pick<Entreprise, 'auto_completee'> = {
   effectif: null,
   site_web: null,
   site_statut: 'a_verifier',
+  date_creation: null,
+  nb_etablissements: null,
   auto_completee: false,
 }
 
@@ -95,6 +91,9 @@ function Formulaire({ entreprise, onEnregistrer }: DialogueEntrepriseProps) {
       adresse: vide(adresse),
       siret: vide(siret.replace(/\s/g, '')),
       secteur_code: base.secteur_code,
+      // Données publiques (API Recherche d'entreprises) : gardées telles quelles
+      date_creation: base.date_creation,
+      nb_etablissements: base.nb_etablissements,
       secteur_libelle: vide(secteur),
       effectif: effectif === 'inconnu' ? null : effectif,
       site_statut: siteStatut,

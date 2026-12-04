@@ -141,6 +141,7 @@ export type Database = {
           critere: Database["public"]["Enums"]["type_critere"]
           id: string
           importance: number
+          offre_id: string | null
           updated_at: string
           user_id: string
           valeur: string
@@ -150,6 +151,7 @@ export type Database = {
           critere: Database["public"]["Enums"]["type_critere"]
           id?: string
           importance: number
+          offre_id?: string | null
           updated_at?: string
           user_id: string
           valeur: string
@@ -159,11 +161,19 @@ export type Database = {
           critere?: Database["public"]["Enums"]["type_critere"]
           id?: string
           importance?: number
+          offre_id?: string | null
           updated_at?: string
           user_id?: string
           valeur?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "criteres_offre_id_fkey"
+            columns: ["offre_id"]
+            isOneToOne: false
+            referencedRelation: "offres"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "criteres_user_id_fkey"
             columns: ["user_id"]
@@ -314,10 +324,12 @@ export type Database = {
           auto_completee: boolean
           code_postal: string | null
           created_at: string
+          date_creation: string | null
           departement: string | null
           effectif: string | null
           google_place_id: string | null
           id: string
+          nb_etablissements: number | null
           nom: string
           secteur_code: string | null
           secteur_libelle: string | null
@@ -335,10 +347,12 @@ export type Database = {
           auto_completee?: boolean
           code_postal?: string | null
           created_at?: string
+          date_creation?: string | null
           departement?: string | null
           effectif?: string | null
           google_place_id?: string | null
           id?: string
+          nb_etablissements?: number | null
           nom: string
           secteur_code?: string | null
           secteur_libelle?: string | null
@@ -356,10 +370,12 @@ export type Database = {
           auto_completee?: boolean
           code_postal?: string | null
           created_at?: string
+          date_creation?: string | null
           departement?: string | null
           effectif?: string | null
           google_place_id?: string | null
           id?: string
+          nb_etablissements?: number | null
           nom?: string
           secteur_code?: string | null
           secteur_libelle?: string | null
@@ -570,6 +586,47 @@ export type Database = {
           },
         ]
       }
+      offres: {
+        Row: {
+          archivee_le: string | null
+          created_at: string
+          description: string | null
+          id: string
+          nom: string
+          ordre: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          archivee_le?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          nom: string
+          ordre?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          archivee_le?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          nom?: string
+          ordre?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "offres_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profils"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       opportunites: {
         Row: {
           archivee_le: string | null
@@ -584,12 +641,14 @@ export type Database = {
           id: string
           montant: number | null
           motif_perte: string | null
-          offre_visee: string | null
-          raison_score: string | null
+          offre_id: string | null
+          raison_adequation: string | null
           relance_refus:
             | Database["public"]["Enums"]["delai_relance_refus"]
             | null
           score: number
+          score_adequation: number
+          signaux: Database["public"]["Enums"]["signal_potentiel"][]
           titre: string
           updated_at: string
           user_id: string
@@ -607,12 +666,14 @@ export type Database = {
           id?: string
           montant?: number | null
           motif_perte?: string | null
-          offre_visee?: string | null
-          raison_score?: string | null
+          offre_id?: string | null
+          raison_adequation?: string | null
           relance_refus?:
             | Database["public"]["Enums"]["delai_relance_refus"]
             | null
           score?: number
+          score_adequation?: number
+          signaux?: Database["public"]["Enums"]["signal_potentiel"][]
           titre: string
           updated_at?: string
           user_id: string
@@ -630,17 +691,26 @@ export type Database = {
           id?: string
           montant?: number | null
           motif_perte?: string | null
-          offre_visee?: string | null
-          raison_score?: string | null
+          offre_id?: string | null
+          raison_adequation?: string | null
           relance_refus?:
             | Database["public"]["Enums"]["delai_relance_refus"]
             | null
           score?: number
+          score_adequation?: number
+          signaux?: Database["public"]["Enums"]["signal_potentiel"][]
           titre?: string
           updated_at?: string
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "opportunites_offre_id_fkey"
+            columns: ["offre_id"]
+            isOneToOne: false
+            referencedRelation: "offres"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "opportunites_contact_id_fkey"
             columns: ["contact_id"]
@@ -733,7 +803,6 @@ export type Database = {
           id: string
           jours: Database["public"]["Enums"]["jour_semaine"][]
           nom: string
-          offre: string | null
           parcours_termine: boolean
           persona_demo: Database["public"]["Enums"]["persona_demo"] | null
           prenom: string
@@ -747,7 +816,6 @@ export type Database = {
           id: string
           jours?: Database["public"]["Enums"]["jour_semaine"][]
           nom?: string
-          offre?: string | null
           parcours_termine?: boolean
           persona_demo?: Database["public"]["Enums"]["persona_demo"] | null
           prenom?: string
@@ -761,7 +829,6 @@ export type Database = {
           id?: string
           jours?: Database["public"]["Enums"]["jour_semaine"][]
           nom?: string
-          offre?: string | null
           parcours_termine?: boolean
           persona_demo?: Database["public"]["Enums"]["persona_demo"] | null
           prenom?: string
@@ -780,7 +847,9 @@ export type Database = {
           google_place_id: string | null
           id: string
           identifiant_externe: string
+          nb_etablissements: number | null
           nom: string
+          offre_id: string | null
           raison_score: string | null
           score: number
           secteur_code: string | null
@@ -803,7 +872,9 @@ export type Database = {
           google_place_id?: string | null
           id?: string
           identifiant_externe: string
+          nb_etablissements?: number | null
           nom: string
+          offre_id?: string | null
           raison_score?: string | null
           score?: number
           secteur_code?: string | null
@@ -826,7 +897,9 @@ export type Database = {
           google_place_id?: string | null
           id?: string
           identifiant_externe?: string
+          nb_etablissements?: number | null
           nom?: string
+          offre_id?: string | null
           raison_score?: string | null
           score?: number
           secteur_code?: string | null
@@ -841,6 +914,13 @@ export type Database = {
           ville?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "suggestions_offre_id_fkey"
+            columns: ["offre_id"]
+            isOneToOne: false
+            referencedRelation: "offres"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "suggestions_entreprise_id_fkey"
             columns: ["entreprise_id"]
@@ -886,7 +966,12 @@ export type Database = {
       persona_demo: "product_designer" | "webdesigner" | "developpeur"
       rythme: "quotidien" | "hebdo"
       sens_echange: "envoye" | "recu"
-      site_statut: "renseigne" | "pas_de_site" | "a_verifier"
+      signal_potentiel:
+        | "besoin_exprime"
+        | "outils_bricoles"
+        | "budget_evoque"
+        | "decideur_joignable"
+      site_statut: "renseigne" | "pas_de_site" | "a_verifier" | "a_refaire"
       source_suggestion: "sirene" | "google_places" | "autre"
       statut_action: "a_faire" | "faite" | "reportee"
       statut_message: "brouillon" | "envoye"
@@ -900,8 +985,15 @@ export type Database = {
         | "proposition"
         | "document_promis"
         | "autre"
-      type_cible: "tpe_pme" | "porteur_projet" | "agence"
-      type_critere: "type_cible" | "secteur" | "zone" | "effectif" | "site"
+      type_cible: "tpe_pme" | "porteur_projet" | "agence" | "esn"
+      type_critere:
+        | "type_cible"
+        | "secteur"
+        | "zone"
+        | "effectif"
+        | "site"
+        | "etablissements"
+        | "anciennete"
       type_document: "fichier" | "lien"
       type_echange:
         | "rencontre"
@@ -1060,7 +1152,13 @@ export const Constants = {
       persona_demo: ["product_designer", "webdesigner", "developpeur"],
       rythme: ["quotidien", "hebdo"],
       sens_echange: ["envoye", "recu"],
-      site_statut: ["renseigne", "pas_de_site", "a_verifier"],
+      signal_potentiel: [
+        "besoin_exprime",
+        "outils_bricoles",
+        "budget_evoque",
+        "decideur_joignable",
+      ],
+      site_statut: ["renseigne", "pas_de_site", "a_verifier", "a_refaire"],
       source_suggestion: ["sirene", "google_places", "autre"],
       statut_action: ["a_faire", "faite", "reportee"],
       statut_message: ["brouillon", "envoye"],
@@ -1075,8 +1173,16 @@ export const Constants = {
         "document_promis",
         "autre",
       ],
-      type_cible: ["tpe_pme", "porteur_projet", "agence"],
-      type_critere: ["type_cible", "secteur", "zone", "effectif", "site"],
+      type_cible: ["tpe_pme", "porteur_projet", "agence", "esn"],
+      type_critere: [
+        "type_cible",
+        "secteur",
+        "zone",
+        "effectif",
+        "site",
+        "etablissements",
+        "anciennete",
+      ],
       type_document: ["fichier", "lien"],
       type_echange: [
         "rencontre",

@@ -16,6 +16,7 @@ type Ordre = (readonly [string, readonly LigneBase[]])[]
 
 /** Ordre d'insertion : chaque table après celles qu'elle référence */
 const ORDRE: Ordre = [
+  ['offres', demo.offres],
   ['entreprises', demo.entreprises],
   ['contacts', [...demo.contacts, ...demo.porteurSansEntreprise.contacts]],
   ['postes', demo.postes],
