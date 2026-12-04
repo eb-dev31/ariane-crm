@@ -7,7 +7,7 @@ Projet fil rouge de ma formation (product builder / vibe coding, MVP en 6 semain
 Cibles de prospection : TPE/PME, porteurs de projet, agences web (sous-traitance).
 
 **Documents de référence** (à lire avant de coder une fonctionnalité) :
-- `docs/prd.md` : le PRD complet (fonctionnalités, règles, parcours, critères d'acceptation, hors périmètre), copie du PRD Notion à jour du 28 nov.
+- `docs/prd.md` : le PRD complet (fonctionnalités, règles, parcours, critères d'acceptation, hors périmètre), copie du PRD Notion relevée le 4 déc. (Notion reste la référence : ne pas modifier Notion, aligner la copie).
 - `supabase/migrations/` : le schéma de la base, **source de vérité pour les données** (voir « Données »).
 - `maquettes/` : wireframes en gris des 3 écrans principaux.
 - `globals.css` : le thème (design system), à copier dans `src/index.css`.
@@ -31,7 +31,7 @@ Personas : **Laure** (principale — product designer, prospecte en panique, oub
 | Base de données, connexion, back-end | Supabase, **région Paris (eu-west-3)** : Postgres, Auth (email + mot de passe), RLS, Storage (documents), Edge Functions (appels à l'IA) |
 | Schéma de base | Fichiers SQL versionnés dans `supabase/migrations/` (Supabase CLI), jamais de modification « à la main » non tracée |
 | Données entreprises | API Recherche d'entreprises de l'État (recherche par nom + ville ou SIRET, sans clé) |
-| IA | API d'un fournisseur d'IA, appelée **uniquement depuis une Edge Function** |
+| IA | **API Claude (Anthropic)**, appelée **uniquement depuis une Edge Function**. Modèle intermédiaire au départ (Sonnet, `claude-sonnet-5-5`) ; passage à Haiku (`claude-haiku-5-5`) si les 5 cas de test passent. Conditions : pas d'entraînement sur les données envoyées, suppression sous 30 jours |
 | Automatisation | Claude Cowork, qui écrit dans la table `actions` (hors de l'app : l'app affiche seulement ce qui s'y trouve) |
 | Code source | GitHub |
 | Mise en ligne | Vercel, déploiement automatique depuis GitHub, HTTPS |
@@ -69,7 +69,7 @@ Routes (en français) : `/connexion`, `/bienvenue` (parcours de démarrage), `/t
 ### Variables d'environnement
 
 - Dans `.env.local` (jamais commité, vérifier `.gitignore`) : `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (clé publique, protégée par la RLS).
-- La clé `service_role` et la clé de l'API d'IA ne vont **jamais** dans le front ni dans une variable `VITE_` : uniquement dans les secrets des Edge Functions.
+- La clé `service_role` et la clé de l'API Claude (`ANTHROPIC_API_KEY`) ne vont **jamais** dans le front, dans une variable `VITE_` ni dans le code commité : uniquement dans les secrets des Edge Functions.
 
 ## Design system (charte « refonte », validée le 28 nov.)
 
@@ -160,9 +160,10 @@ Pas de culpabilisation : une semaine manquée affiche un message neutre et encou
 - Kanban à 6 colonnes : À contacter, Contacté, En discussion, Proposition envoyée, Signé, Pas pour cette fois (ces libellés remplacent « RDV planifié » et « Perdu » des maquettes).
 - Cartes triées par score décroissant dans chaque colonne. Glisser-déposer + menu « ⋯ › Déplacer vers… ». Sur téléphone : liste par étape avec menu « Changer d'étape ».
 - **Deux scores, calculés par règles, pas par l'IA** :
-  - **Adéquation** (`score_adequation`, automatique) : critères de l'offre de la carte (ou, sans offre, de l'offre qui correspond le mieux) + critères communs. Chaque critère rempli rapporte des points selon son importance, **ramené sur 100 parmi les critères dont la donnée est connue**. **Donnée manquante = critère ignoré** (ni gagné ni perdu) et signalé dans la raison (« effectif inconnu »).
-  - **Potentiel** (`signaux`, coché par l'utilisateur sur la fiche après un échange) : a exprimé un besoin, gère sur papier / Excel, budget évoqué, décideur joignable. 25 points par signal.
-  - **Score affiché** (`score`) : tant qu'aucun signal n'est coché = l'adéquation ; ensuite 40 % adéquation + 60 % potentiel (pondération à ajuster à l'usage). Toujours affiché en chiffres avec sa raison (« Outils métier · 25 salariés · besoin exprimé »). Recalculé quand la fiche, les offres, les critères ou les signaux changent.
+  - **Adéquation** (`score_adequation`, automatique) : critères de l'offre de la carte (ou, sans offre, de l'offre qui correspond le mieux) + critères communs. Chaque critère rempli rapporte des points selon son importance, **ramené sur 100 parmi les critères dont la donnée est connue**. **Donnée manquante = critère ignoré** (ni gagné ni perdu) et signalé dans la raison (« effectif inconnu »). Quand **la moitié des critères ou moins sont connus** (critères neutres exclus), le score est signalé comme provisoire : « Score provisoire · X critères connus sur Y », sur la carte, dans l'en-tête et le détail de la fiche.
+  - **Potentiel** (`signaux`, coché par l'utilisateur sur la fiche après un échange) : a exprimé un besoin, gère sur papier / Excel, budget évoqué, décideur joignable. **10 points par signal.**
+  - **Score affiché** (`score`) = **0,6 × adéquation + 10 points par signal coché, au plus 100** (une adéquation de 100 donne 60, les 4 signaux ajoutent 40). Cocher un signal ne peut que faire monter le score. Toujours affiché en chiffres avec sa raison (« Outils métier · 25 salariés · besoin exprimé »). Recalculé quand la fiche, les offres, les critères ou les signaux changent.
+  - **Seuils** (sur le score affiché, partout) : 50 et plus = « Très bonne correspondance », 30 à 49 = « Correspondance moyenne », moins de 30 = « Faible correspondance ». Mêmes tranches dans le filtre Score du kanban.
   - La fiche montre le détail : adéquation critère par critère, et les 4 signaux à cocher.
 - Seul l'utilisateur change l'étape. Passage en Signé ou Pas pour cette fois : confirmation ; retour en arrière toujours possible.
 - Premier passage en Signé : célébration (une seule fois par opportunité, champ `celebree`). Respecter `prefers-reduced-motion`.
@@ -275,7 +276,7 @@ Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou 
 - Données de contacts professionnels : hébergement UE (Supabase Paris), droit d'opposition à respecter : liste `ne_plus_contacter` (blocage à l'ajout, déblocage tracé), pseudonymisation à 3 ans sans échange ou sur demande (coordonnées, notes et résumés effacés, mini-historique conservé).
 - Notes privées et coordonnées jamais envoyées à l'IA (elle écrit « [prénom] »).
 - RLS sur toutes les tables et sur le bucket Storage, testée avec deux comptes différents.
-- L'IA ne reçoit que le strict nécessaire à la tâche, jamais de donnée sensible. Plafond de dépense fixé chez le fournisseur.
+- L'IA ne reçoit que le strict nécessaire à la tâche, jamais de donnée sensible. Plafond de dépense fixé dans la console Anthropic.
 - Jamais de clé secrète dans le front, dans le code commité ou dans les logs.
 
 ## Feuille de route de développement
@@ -338,6 +339,12 @@ Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou 
 - Deux scores : adéquation (automatique) + potentiel (4 signaux cochés après un échange), combinés dans le score affiché.
 - Donnée manquante = critère ignoré, signalé dans la raison. Effectif, établissements, ancienneté et secteur : seulement dans Paramètres.
 - V2 : apprendre des signatures (repérer les points communs des cartes signées pour suggérer des critères).
+
+**Tranchés (4 déc., score affiché)** :
+- Score affiché = 0,6 × adéquation + 10 points par signal coché (au plus 100), à la place de « adéquation seule, puis 40 % adéquation + 60 % potentiel » : avec l'ancienne règle, cocher un signal pouvait faire baisser le score.
+- Donnée inconnue = critère ignoré (inchangé), mais la moitié des critères connus ou moins → « Score provisoire · X critères connus sur Y » à côté du score.
+- Seuils sur l'échelle du score affiché, partout (filtre Score du kanban, libellé de la fiche) : 50 et plus (« Très bonne correspondance ») / 30 à 49 (« Correspondance moyenne ») / moins de 30 (« Faible correspondance »). Sans signal, le score plafonne à 60. Constantes `SEUIL_SCORE_HAUT` et `SEUIL_SCORE_MOYEN` dans `src/lib/score.ts`.
+- Carte sans offre : le score utilise l'offre qui correspond le mieux, sans l'enregistrer sur la carte (« Offre la plus proche » sur la fiche).
 
 Si tu trouves un nouvel écart en codant, signale-le-moi au lieu de choisir seul.
 

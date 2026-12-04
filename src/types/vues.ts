@@ -35,4 +35,6 @@ export interface OpportuniteDetaillee extends Opportunite {
   contactPrincipal: ContactFiche | null
   /** Prochaine action à faire (la plus proche dans le temps), ou null */
   prochaineAction: ActionAvecBrouillon | null
+  /** « Score provisoire · 1 critère connu sur 4 » quand la moitié des critères ou moins sont connus, sinon null */
+  mentionScore: string | null
 }

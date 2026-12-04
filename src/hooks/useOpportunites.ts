@@ -4,7 +4,8 @@ import { tables } from '@/data/memoire'
 import { jourISO } from '@/lib/dates'
 import { nomContact } from '@/lib/format'
 import { avecBrouillon, versContactFiche } from '@/lib/relations'
-import type { Action, Contact, Entreprise, Etape, Message, Offre, Opportunite, Poste } from '@/types/database'
+import { CARACTERISTIQUES_PORTEUR, evaluerOpportunite, mentionProvisoire } from '@/lib/score'
+import type { Action, Contact, Critere, Entreprise, Etape, Message, Offre, Opportunite, Poste } from '@/types/database'
 import type { OpportuniteDetaillee } from '@/types/vues'
 import { useTable } from './useTable'
 
@@ -35,6 +36,7 @@ export function changerEtape(id: string, etape: Etape, infos?: InfosPasPourCette
 /** Tables nécessaires pour détailler une opportunité */
 export interface TablesLiees {
   offres: Offre[]
+  criteres: Critere[]
   entreprises: Entreprise[]
   contacts: Contact[]
   postes: Poste[]
@@ -57,6 +59,12 @@ export function detailler(o: Opportunite, t: TablesLiees): OpportuniteDetaillee 
     t.actions
       .filter((a) => a.opportunite_id === o.id && a.statut === 'a_faire')
       .sort((a, b) => a.date_prevue.localeCompare(b.date_prevue))[0] ?? null
+  // La moitié des critères connus ou moins : le score est signalé comme provisoire
+  const { adequation } = evaluerOpportunite(
+    { caracteristiques: entreprise ?? CARACTERISTIQUES_PORTEUR, offreId: o.offre_id, signaux: o.signaux },
+    t.criteres,
+    t.offres,
+  )
   return {
     ...o,
     entreprise,
@@ -66,6 +74,7 @@ export function detailler(o: Opportunite, t: TablesLiees): OpportuniteDetaillee 
     lienFiche: entreprise ? `/prospects/${entreprise.id}` : `/prospects/contact/${contact!.id}`,
     contactPrincipal: contact ? versContactFiche(contact, t.postes) : null,
     prochaineAction: prochaineAction ? avecBrouillon(prochaineAction, t.messages) : null,
+    mentionScore: mentionProvisoire(adequation),
   }
 }
 
@@ -73,6 +82,7 @@ export function detailler(o: Opportunite, t: TablesLiees): OpportuniteDetaillee 
 export function useTablesLiees(): TablesLiees {
   return {
     offres: useTable(tables.offres),
+    criteres: useTable(tables.criteres),
     entreprises: useTable(tables.entreprises),
     contacts: useTable(tables.contacts),
     postes: useTable(tables.postes),
@@ -83,14 +93,14 @@ export function useTablesLiees(): TablesLiees {
 
 export function useOpportunites() {
   const lignes = useTable(tables.opportunites)
-  const { offres, entreprises, contacts, postes, actions, messages } = useTablesLiees()
+  const { offres, criteres, entreprises, contacts, postes, actions, messages } = useTablesLiees()
 
   const detaillees = useMemo(
     () =>
       lignes
-        .map((o) => detailler(o, { offres, entreprises, contacts, postes, actions, messages }))
+        .map((o) => detailler(o, { offres, criteres, entreprises, contacts, postes, actions, messages }))
         .filter((o): o is OpportuniteDetaillee => o !== null),
-    [lignes, offres, entreprises, contacts, postes, actions, messages],
+    [lignes, offres, criteres, entreprises, contacts, postes, actions, messages],
   )
 
   return { opportunites: detaillees, changerEtape }

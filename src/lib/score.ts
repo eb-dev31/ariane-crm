@@ -1,15 +1,20 @@
 /**
- * Score d'adéquation par règles (pas par l'IA). La signification des valeurs de critère
- * est dans lib/criteres.ts.
+ * Score par règles (pas par l'IA). La signification des valeurs de critère est dans lib/criteres.ts.
  *
+ * Adéquation (automatique) : critères communs + critères de l'offre de la carte (sans offre :
+ * l'offre active qui correspond le mieux).
  * - Les lignes d'un même critère (même offre, même type, ex. type_cible tpe_pme + agence)
  *   forment un seul critère à choix multiple : il est rempli si une des valeurs l'est, et
  *   rapporte l'importance de la meilleure valeur remplie, sur l'importance la plus haute du groupe.
  * - Donnée manquante côté entreprise : critère ignoré (ni gagné ni perdu), signalé dans la raison.
  * - Tous les types de client cochés : critère neutre, ignoré (il ne départage plus).
- * - Score = points obtenus / points possibles des critères connus, ramené sur 100.
+ * - Adéquation = points obtenus / points possibles des critères connus, ramenée sur 100.
+ * - La moitié des critères connus ou moins (hors critères neutres) : score provisoire.
+ *
+ * Score affiché = 0,6 × adéquation + 10 points par signal de potentiel coché (au plus 100) :
+ * cocher un signal ne peut que faire monter le score.
  */
-import type { Critere, TypeCible, TypeCritere } from '@/types/database'
+import type { Critere, Offre, SignalPotentiel, TypeCible, TypeCritere } from '@/types/database'
 import { LIBELLES_TYPE_CIBLE } from '@/types/libelles'
 import {
   LIBELLES_CRITERE,
@@ -32,7 +37,8 @@ export const CARACTERISTIQUES_PORTEUR: CaracteristiquesScore = {
   date_creation: null,
 }
 
-export type EtatCritere = 'rempli' | 'non_rempli' | 'inconnu'
+/** inconnu : donnée manquante côté entreprise ; neutre : tous les types de client cochés. Les deux sont ignorés. */
+export type EtatCritere = 'rempli' | 'non_rempli' | 'inconnu' | 'neutre'
 
 export interface LigneDetailScore {
   id: string
@@ -49,6 +55,12 @@ export interface LigneDetailScore {
 export interface DetailScore {
   score: number
   lignes: LigneDetailScore[]
+  /** Critères dont la donnée est connue (remplis ou non) */
+  connus: number
+  /** Critères qui départagent (tous sauf les neutres) */
+  total: number
+  /** La moitié des critères connus ou moins : le score est provisoire */
+  provisoire: boolean
 }
 
 const NB_TYPES_CIBLE = Object.keys(LIBELLES_TYPE_CIBLE).length
@@ -72,8 +84,13 @@ function evaluerGroupe(groupe: Critere[], entreprise: CaracteristiquesScore, auj
   const importance = Math.max(...groupe.map((c) => c.importance))
   const resultats = groupe.map((c) => ({ c, rempli: evaluerCritere(c.critere, c.valeur, entreprise, aujourdhui) }))
   const remplis = resultats.filter((r) => r.rempli === true)
-  const etat: EtatCritere =
-    estNeutre(groupe) || resultats.every((r) => r.rempli === null) ? 'inconnu' : remplis.length ? 'rempli' : 'non_rempli'
+  const etat: EtatCritere = estNeutre(groupe)
+    ? 'neutre'
+    : resultats.every((r) => r.rempli === null)
+      ? 'inconnu'
+      : remplis.length
+        ? 'rempli'
+        : 'non_rempli'
   return {
     id: groupe[0].id,
     critere: groupe[0].critere,
@@ -97,16 +114,27 @@ export function detailScore(
   const lignes = grouper(criteres)
     .map((g) => evaluerGroupe(g, entreprise, aujourdhui))
     .sort((a, b) => b.importance - a.importance)
-  const connues = lignes.filter((l) => l.etat !== 'inconnu')
+  const connues = lignes.filter((l) => l.etat === 'rempli' || l.etat === 'non_rempli')
+  const total = lignes.filter((l) => l.etat !== 'neutre').length
   const possibles = connues.reduce((s, l) => s + l.importance, 0)
   const obtenus = connues.reduce((s, l) => s + l.points, 0)
-  return { score: possibles ? Math.round((obtenus / possibles) * 100) : 0, lignes }
+  return {
+    score: possibles ? Math.round((obtenus / possibles) * 100) : 0,
+    lignes,
+    connus: connues.length,
+    total,
+    provisoire: total > 0 && connues.length <= total / 2,
+  }
 }
+
+/** Seuils sur l'échelle du score affiché (sans signal, il plafonne à 60) : libellé de la fiche et filtre du kanban */
+export const SEUIL_SCORE_HAUT = 50
+export const SEUIL_SCORE_MOYEN = 30
 
 /** Libellé qui accompagne le score (mêmes seuils que le filtre du kanban) */
 export function libelleScore(score: number): string {
-  if (score >= 70) return 'Très bonne correspondance'
-  if (score >= 40) return 'Correspondance moyenne'
+  if (score >= SEUIL_SCORE_HAUT) return 'Très bonne correspondance'
+  if (score >= SEUIL_SCORE_MOYEN) return 'Correspondance moyenne'
   return 'Faible correspondance'
 }
 
@@ -146,6 +174,8 @@ function motRempli(ligne: LigneDetailScore, e: CaracteristiquesScore): string {
   }
 }
 
+const AUCUN_CRITERE = 'Aucun critère rempli'
+
 const MOTS_INCONNU: Record<TypeCritere, string> = {
   type_cible: 'type inconnu',
   site: 'site à vérifier',
@@ -167,10 +197,106 @@ export function calculerScore(
 ): { score_adequation: number; raison_adequation: string } {
   const { score, lignes } = detailScore(entreprise, criteres, aujourdhui)
   const remplis = lignes.filter((l) => l.etat === 'rempli').map((l) => motRempli(l, entreprise))
-  // Un critère neutre (tous les types cochés) n'est pas une donnée manquante
+  // Un critère neutre (tous les types cochés) n'est pas une donnée manquante : il n'apparaît pas
   const inconnus = lignes
-    .filter((l) => l.etat === 'inconnu' && !(l.critere === 'type_cible' && entreprise.type_cible))
+    .filter((l) => l.etat === 'inconnu')
     .map((l) => MOTS_INCONNU[l.critere])
-  const raison = [...new Set([...remplis, ...inconnus])].join(' · ') || 'Aucun critère rempli'
+  const raison = [...new Set([...remplis, ...inconnus])].join(' · ') || AUCUN_CRITERE
   return { score_adequation: score, raison_adequation: raison.slice(0, 255) }
+}
+
+// ===== OFFRE, POTENTIEL ET SCORE AFFICHÉ =====
+
+/** Part de l'adéquation dans le score affiché (une adéquation de 100 donne 60 points) */
+export const PART_ADEQUATION = 0.6
+/** Points ajoutés au score affiché par signal de potentiel coché (4 signaux = 40 points) */
+export const POINTS_PAR_SIGNAL = 10
+
+/** Signaux de potentiel, dans l'ordre d'affichage */
+export const LIBELLES_SIGNAL: Record<SignalPotentiel, string> = {
+  besoin_exprime: 'A exprimé un besoin',
+  outils_bricoles: 'Gère sur papier ou Excel',
+  budget_evoque: 'Budget évoqué',
+  decideur_joignable: 'Décideur joignable',
+}
+
+const MOTS_SIGNAL: Record<SignalPotentiel, string> = {
+  besoin_exprime: 'besoin exprimé',
+  outils_bricoles: 'papier ou Excel',
+  budget_evoque: 'budget évoqué',
+  decideur_joignable: 'décideur joignable',
+}
+
+/** Critères qui comptent pour une offre : ceux de l'offre + ceux communs à toutes les offres */
+export function criteresPourOffre(criteres: Critere[], offreId: string | null): Critere[] {
+  return criteres.filter((c) => c.offre_id === null || c.offre_id === offreId)
+}
+
+export interface EvaluationOpportunite {
+  /** Offre dont les critères sont utilisés (null : aucune offre, seuls les critères communs comptent) */
+  offre: Offre | null
+  /** true : la carte n'a pas d'offre, c'est celle qui correspond le mieux */
+  offreDevinee: boolean
+  adequation: DetailScore
+  score_adequation: number
+  /** Offre et critères remplis en quelques mots (« Sites web · TPE/PME · site à refaire ») */
+  raison_adequation: string
+  /** Points de potentiel : 10 par signal coché */
+  potentiel: number
+  /** Score affiché : 0,6 × adéquation + potentiel, au plus 100 */
+  score: number
+}
+
+export function evaluerOpportunite(
+  carte: { caracteristiques: CaracteristiquesScore; offreId: string | null; signaux: SignalPotentiel[] },
+  criteres: Critere[],
+  offres: Offre[],
+  aujourdhui: Date = new Date(),
+): EvaluationOpportunite {
+  const adequationPour = (offre: Offre | null) =>
+    calculerScore(carte.caracteristiques, criteresPourOffre(criteres, offre?.id ?? null), aujourdhui)
+
+  // L'offre de la carte, sinon l'offre active qui correspond le mieux (à égalité : la première dans l'ordre choisi)
+  let offre = carte.offreId ? (offres.find((o) => o.id === carte.offreId) ?? null) : null
+  const offreDevinee = offre === null
+  if (offreDevinee) {
+    const actives = offres.filter((o) => !o.archivee_le).sort((a, b) => a.ordre - b.ordre)
+    let meilleur = -1
+    for (const candidate of actives) {
+      const s = adequationPour(candidate).score_adequation
+      if (s > meilleur) {
+        meilleur = s
+        offre = candidate
+      }
+    }
+  }
+
+  const { score_adequation, raison_adequation } = adequationPour(offre)
+  const signaux = [...new Set(carte.signaux)]
+  const potentiel = signaux.length * POINTS_PAR_SIGNAL
+  return {
+    offre,
+    offreDevinee: offreDevinee && offre !== null,
+    adequation: detailScore(carte.caracteristiques, criteresPourOffre(criteres, offre?.id ?? null), aujourdhui),
+    score_adequation,
+    raison_adequation: (offre
+      ? `${offre.nom} · ${raison_adequation === AUCUN_CRITERE ? 'aucun critère rempli' : raison_adequation}`
+      : raison_adequation
+    ).slice(0, 255),
+    potentiel,
+    score: Math.min(100, Math.round(PART_ADEQUATION * score_adequation) + potentiel),
+  }
+}
+
+/** Raison affichée avec le score : celle de l'adéquation, suivie des signaux cochés (« Sites web · TPE/PME · besoin exprimé ») */
+export function raisonAffichee(raisonAdequation: string | null, signaux: SignalPotentiel[]): string | null {
+  const mots = (Object.keys(LIBELLES_SIGNAL) as SignalPotentiel[]).filter((s) => signaux.includes(s)).map((s) => MOTS_SIGNAL[s])
+  return [raisonAdequation, ...mots].filter(Boolean).join(' · ') || null
+}
+
+/** « Score provisoire · 1 critère connu sur 4 », ou null quand plus de la moitié des critères sont connus */
+export function mentionProvisoire(detail: Pick<DetailScore, 'connus' | 'total' | 'provisoire'>): string | null {
+  if (!detail.provisoire) return null
+  const pluriel = detail.connus > 1 ? 's' : ''
+  return `Score provisoire · ${detail.connus} critère${pluriel} connu${pluriel} sur ${detail.total}`
 }

@@ -58,7 +58,8 @@ function Situation({ opportunite, aujourdHui }: { opportunite: OpportuniteDetail
     <p className="inline-flex w-fit flex-wrap items-center gap-x-1.5 rounded-md bg-ia/10 px-2.5 py-1 text-sm">
       <span className="font-semibold whitespace-nowrap">Score {opportunite.score}/100</span>
       <span aria-hidden="true">·</span>
-      <span className="whitespace-nowrap">{libelleScore(opportunite.score)}</span>
+      {/* Score provisoire : on dit combien de critères sont connus plutôt qu'un libellé peu fiable */}
+      <span className="whitespace-nowrap">{opportunite.mentionScore ?? libelleScore(opportunite.score)}</span>
     </p>
   )
 }

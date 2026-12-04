@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { tables } from '@/data/memoire'
 import { nomContact } from '@/lib/format'
 import { contactsDeLEntreprise, versContactFiche } from '@/lib/relations'
-import { CARACTERISTIQUES_PORTEUR, calculerScore, type CaracteristiquesScore } from '@/lib/score'
+import { CARACTERISTIQUES_PORTEUR, type CaracteristiquesScore } from '@/lib/score'
 import type {
   Action,
   Document,
@@ -12,6 +12,7 @@ import type {
   LigneBase,
   NoteASavoir,
   Opportunite,
+  SignalPotentiel,
   TypeCible,
   TypeEchange,
 } from '@/types/database'
@@ -227,20 +228,9 @@ export interface ChampsContact {
   principal: boolean
 }
 
-/** Recalcule le score des opportunités de l'entreprise (le score change quand la fiche change) */
-function recalculerScore(entrepriseId: string) {
-  const entreprise = tables.entreprises.lire().find((e) => e.id === entrepriseId)
-  if (!entreprise) return
-  const resultat = calculerScore(entreprise, tables.criteres.lire())
-  for (const o of tables.opportunites.lire().filter((o) => o.entreprise_id === entrepriseId)) {
-    // Étape 1 : score affiché = adéquation (le potentiel arrive à l'étape 2)
-    tables.opportunites.modifier(o.id, { ...resultat, score: resultat.score_adequation })
-  }
-}
-
 export function modifierEntreprise(id: string, champs: ChampsEntreprise) {
+  // Le score des cartes est recalculé par useRecalculScores
   tables.entreprises.modifier(id, champs)
-  recalculerScore(id)
 }
 
 /**
@@ -306,13 +296,18 @@ export function supprimerContact(id: string) {
   }
 }
 
+/** Signaux de potentiel cochés sur la fiche après un échange (le score est recalculé par useRecalculScores) */
+export function modifierSignaux(id: string, signaux: SignalPotentiel[]) {
+  tables.opportunites.modifier(id, { signaux })
+}
+
 export function modifierOpportunite(id: string, champs: Pick<Opportunite, 'titre' | 'montant' | 'offre_id'>) {
   tables.opportunites.modifier(id, champs)
 }
 
 /**
  * Rattache une entreprise à un porteur de projet : crée l'entreprise, le poste actif du contact,
- * et relie la carte à l'entreprise (score recalculé). Renvoie l'identifiant de l'entreprise.
+ * et relie la carte à l'entreprise (le score est recalculé par useRecalculScores). Renvoie l'identifiant de l'entreprise.
  */
 export function rattacherEntreprise(contactId: string, opportuniteId: string | null, champs: ChampsEntreprise): string {
   const entreprise = tables.entreprises.ajouter({ ...champs, auto_completee: false, google_place_id: null, archivee_le: null })
@@ -325,6 +320,5 @@ export function rattacherEntreprise(contactId: string, opportuniteId: string | n
     fin: null,
   })
   if (opportuniteId) tables.opportunites.modifier(opportuniteId, { entreprise_id: entreprise.id })
-  recalculerScore(entreprise.id)
   return entreprise.id
 }

@@ -22,6 +22,7 @@ import { marquerActionFaite } from '@/hooks/useActions'
 import { useAujourdhui } from '@/hooks/useAujourdhui'
 import { useChargement } from '@/hooks/useChargement'
 import { useCriteres } from '@/hooks/useCriteres'
+import { useToutesLesOffres } from '@/hooks/useOffres'
 import {
   ajouterEchange,
   ajouterNoteASavoir,
@@ -30,6 +31,7 @@ import {
   marquerMessageEnvoye,
   modifierEntreprise,
   modifierOpportunite,
+  modifierSignaux,
   rattacherEntreprise,
   supprimerContact,
   useFicheProspect,
@@ -39,7 +41,7 @@ import { useInfosPage } from '@/hooks/useInfosPage'
 import { changerEtape } from '@/hooks/useOpportunites'
 import { useProfil } from '@/hooks/useProfil'
 import { demandeConfirmation } from '@/lib/opportunites'
-import { detailScore } from '@/lib/score'
+import { evaluerOpportunite } from '@/lib/score'
 import type { Etape } from '@/types/database'
 import type { ContactFiche } from '@/types/vues'
 import { LIBELLES_ETAPE } from '@/types/libelles'
@@ -72,6 +74,7 @@ export default function FicheProspect({ genre }: { genre: CibleFiche['genre'] })
     tables.criteres,
   )
   const criteres = useCriteres()
+  const offres = useToutesLesOffres()
   const profil = useProfil()
   const aujourdHui = useAujourdhui()
   const naviguer = useNavigate()
@@ -191,7 +194,24 @@ export default function FicheProspect({ genre }: { genre: CibleFiche['genre'] })
               setAnnonce('Information ajoutée dans « À savoir ».')
             }}
           />
-          <DetailScore detail={detailScore(fiche.caracteristiques, criteres)} />
+          <DetailScore
+            evaluation={evaluerOpportunite(
+              {
+                caracteristiques: fiche.caracteristiques,
+                offreId: opportunite?.offre_id ?? null,
+                signaux: opportunite?.signaux ?? [],
+              },
+              criteres,
+              offres,
+              aujourdHui,
+            )}
+            signaux={opportunite ? opportunite.signaux : null}
+            onSignaux={(signaux) => {
+              if (!opportunite) return
+              modifierSignaux(opportunite.id, signaux)
+              setAnnonce('Signaux mis à jour, score recalculé.')
+            }}
+          />
           <BlocDocuments documents={fiche.documents} />
         </div>
       </div>

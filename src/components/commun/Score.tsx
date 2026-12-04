@@ -2,14 +2,23 @@
  * Score sur 100, toujours avec sa raison en quelques mots.
  * La barre est décorative : le chiffre et la raison portent l'information.
  */
-export default function Score({ score, raison }: { score: number | null; raison: string | null }) {
+export default function Score({
+  score,
+  raison,
+  mention = null,
+}: {
+  score: number | null
+  raison: string | null
+  /** « Score provisoire · 1 critère connu sur 4 », affiché à la place de « Score » */
+  mention?: string | null
+}) {
   if (score === null) {
     return <p className="text-xs text-muted-foreground">Score à calculer</p>
   }
   return (
     <div>
       <div className="flex items-baseline justify-between text-xs">
-        <span className="text-muted-foreground">Score</span>
+        <span className={mention ? 'font-medium text-muted-foreground' : 'text-muted-foreground'}>{mention ?? 'Score'}</span>
         <span className="font-semibold">
           {score}
           <span className="font-normal text-muted-foreground"> / 100</span>

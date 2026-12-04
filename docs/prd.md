@@ -1,6 +1,6 @@
 # PRD — Ariane, CRM de prospection pour freelances
 
-_Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion mis à jour le 30 nov. 2026 (le PRD Notion reste la version de référence). Les écarts tranchés sont listés dans `CLAUDE.md` › « Écarts entre PRD et maquettes »._
+_Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion relevée le 4 déc. 2026 (le PRD Notion reste la version de référence). Les écarts tranchés sont listés dans `CLAUDE.md` › « Écarts entre PRD et maquettes »._
 
 ## 1. Vue d'ensemble
 
@@ -59,8 +59,8 @@ _Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion mis à jo
 - **Notes « À savoir »** : sur un contact ou une entreprise, chaque note est soit partagée avec l'IA (pour adapter les messages), soit privée (jamais envoyée). À la validation de la fiche, l'outil propose de classer en note privée ce qui ressemble à une information personnelle (santé, famille, vie privée).
 - **Documents** : la fiche liste les documents d'une opportunité (fichier déposé dans un espace privé, ou lien), visibles uniquement par l'utilisateur.
 - Un contact « a quitté l'entreprise » garde son historique ; l'IA ne lui prépare plus de message pour cette entreprise.
-- **Parcours du contact** (Should) : sur la fiche de l'entreprise actuelle, le bloc du contact affiche « Anciennement chez [entreprise] (dates) · X projet(s) signé(s) », avec un lien vers cette entreprise, uniquement s'il a un poste passé. Au clic sur le contact, un panneau « Parcours » affiche ses postes en ligne de temps avec les opportunités liées à chacun (projet, étape, montant, date). La donnée (postes datés) est enregistrée dès le MVP ; l'affichage vient si le temps le permet.
-- L'IA peut s'appuyer sur ce parcours pour personnaliser un message (« On avait travaillé ensemble sur le site de [entreprise] »).
+- **Parcours du contact** (Should) : sur la fiche de l'entreprise actuelle, le bloc du contact affiche « Anciennement chez \[entreprise\] (dates) · X projet(s) signé(s) », avec un lien vers cette entreprise, uniquement s'il a un poste passé. Au clic sur le contact, un panneau « Parcours » affiche ses postes en ligne de temps avec les opportunités liées à chacun (projet, étape, montant, date). La donnée (postes datés) est enregistrée dès le MVP ; l'affichage vient si le temps le permet.
+- L'IA peut s'appuyer sur ce parcours pour personnaliser un message (« On avait travaillé ensemble sur le site de \[entreprise\] »).
 
 **Priorité** : Must. C'est la condition d'adoption pour Laure et Nathalie : si l'outil demande une saisie fastidieuse, il n'est jamais à jour et il est abandonné.
 
@@ -107,10 +107,10 @@ _Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion mis à jo
 **Règles** :
 
 - Chaque utilisateur ne voit que ses propres prospects.
-- Deux scores, calculés par règles (pas par l'IA). Le score d'adéquation est automatique : les critères de l'offre de la carte et les critères communs, chacun rapportant des points selon son importance, ramenés sur 100 parmi les critères dont la donnée est connue. Le score de potentiel vient des 4 signaux cochés par l'utilisateur après un échange (25 points chacun).
-- Le score affiché est l'adéquation tant qu'aucun signal n'est coché, puis 40 % adéquation + 60 % potentiel (pondération à ajuster à l'usage). Il est recalculé quand la fiche, les offres, les critères ou les signaux changent.
+- Deux scores, calculés par règles (pas par l'IA). Le score d'adéquation est automatique : les critères de l'offre de la carte et les critères communs, chacun rapportant des points selon son importance, ramenés sur 100 parmi les critères dont la donnée est connue. Le score de potentiel vient des 4 signaux cochés par l'utilisateur après un échange (10 points chacun).
+- Le score affiché = 0,6 × adéquation + 10 points par signal coché (maximum 100). Un prospect qui correspond parfaitement mais sans échange affiche 60, et monte à 100 avec les 4 signaux. Cocher un signal fait toujours monter le score, jamais l'inverse, et un vrai besoin exprimé peut faire passer un prospect moyen sur le papier devant un prospect parfait jamais contacté. Il est recalculé quand la fiche, les offres, les critères ou les signaux changent.
 - Un score d'adéquation seul indique si l'entreprise peut être cliente, pas si elle a besoin de l'utilisateur : c'est le rôle des signaux de potentiel.
-- **Donnée manquante** : si l'information d'un critère est inconnue pour une entreprise (effectif non renseigné, secteur absent…), ce critère est ignoré dans le calcul, ni gagné ni perdu, et la raison du score le signale (« effectif inconnu »). Un prospect n'est jamais pénalisé pour une donnée absente.
+- **Donnée manquante** : si l'information d'un critère est inconnue pour une entreprise (effectif non renseigné, secteur absent…), ce critère est ignoré dans le calcul, ni gagné ni perdu, et la raison du score le signale (« effectif inconnu »). Un prospect n'est jamais pénalisé pour une donnée absente. Quand la moitié des critères ou moins sont connus, le score est affiché comme provisoire (« score provisoire · 2 critères connus sur 5 »), pour ne pas confondre un score élevé faute de données avec une vraie priorité.
 - Le score affiche toujours sa raison : l'utilisateur comprend pourquoi un prospect est prioritaire.
 - Seul l'utilisateur change l'étape d'un prospect : l'outil ne la modifie jamais seul.
 - Le passage en Signé ou Pas pour cette fois demande une confirmation. L'utilisateur peut toujours ramener le prospect à une étape précédente.
@@ -150,8 +150,8 @@ _Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion mis à jo
 - L'utilisateur peut faire réécrire un message autant de fois qu'il le souhaite. Quand il donne une nouvelle information, l'outil lui propose de l'enregistrer dans les notes du prospect, pour qu'elle serve aux messages suivants.
 - La limite de 3 à 5 actions s'applique aux propositions automatiques : l'utilisateur peut en ajouter autant qu'il veut.
 - L'IA s'appuie uniquement sur la fiche, l'historique, l'offre de l'utilisateur et le site du prospect s'il est renseigné. Elle n'invente aucun fait.
-- L'IA ne reçoit jamais le nom, l'email ni le téléphone du contact : elle écrit « [prénom] », remplacé ensuite par l'outil. Elle ne reçoit pas les notes privées.
-- Le fournisseur d'IA est choisi pour ses conditions : pas d'entraînement sur les données envoyées, conservation limitée.
+- L'IA ne reçoit jamais le nom, l'email ni le téléphone du contact : elle écrit « \[prénom\] », remplacé ensuite par l'outil. Elle ne reçoit pas les notes privées.
+- Le fournisseur d'IA est choisi pour ses conditions : API Claude (Anthropic), sans entraînement sur les données envoyées et avec suppression sous 30 jours.
 - L'automatisation prépare les actions aux jours du rythme choisi, 3 à 5 maximum par séance, classées par date puis par score.
 - Un prospect sans réponse après un délai réglable (7 jours par défaut) reçoit une proposition de relance.
 - Une action peut être marquée faite ou reportée. Faite, elle s'ajoute à l'historique.
@@ -232,10 +232,33 @@ _Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion mis à jo
 - Un plafond quotidien d'appels est fixé dans la console Google Cloud pour rester dans la partie gratuite.
 - Quantité limitée par séance (par exemple 5 à 10), pour ne pas noyer l'utilisateur.
 - Les offres de missions des plateformes freelance ne sont pas couvertes en V1 (voir Hors périmètre).
-- ⚠️ À vérifier avant de développer : l'accès à l'API Sirene (compte et clé sur portail-api.insee.fr), et le quota gratuit du niveau Google qui donne le site web.
+- ⚠️ À vérifier avant de développer : l'accès à l'API Sirene (compte et clé sur [portail-api.insee.fr](http://portail-api.insee.fr)), et le quota gratuit du niveau Google qui donne le site web.
 - Ordre de développement : les suggestions Sirene d'abord, le bouton Google en dernier.
 
 **Priorité** : Should. Elle répond au premier blocage de la prospection, trouver qui contacter, mais l'outil reste utile sans elle : elle vient après les fonctionnalités 1 à 5.
+
+### Vue d'ensemble : IA et automatisation
+
+L'IA est utilisée uniquement là où une règle ne suffit pas : comprendre une phrase libre et rédiger. Les scores, les suggestions et les relances programmées sont calculés par des règles : toujours le même résultat, sans coût, explicables en une phrase.
+
+**Les 3 agents IA**
+
+| Agent | Fonctionnalité | Moment | Ce qu'il fait | Si l'IA échoue |
+| --- | --- | --- | --- | --- |
+| Saisie en une phrase | 1 | Au clic | En un seul appel : propose la fiche (contact, entreprise, poste), la prochaine action datée, les notes triées (partagées avec l'IA ou privées) et le résumé de l'échange | Rien n'est enregistré sans validation. Un nouvel essai si la réponse est mal formée, puis formulaire vide avec la phrase gardée en note et un message clair |
+| Préparer un message | 4 | Au clic | Propose un angle et un message court, réécrit à la demande | Un nouvel essai, puis message d'erreur clair : l'utilisateur rédige lui-même. L'envoi reste toujours manuel |
+| Préparer mes séances | 4 | Aux jours du rythme choisi (tâche planifiée Claude) | Crée 3 à 5 actions à faire avec contexte et brouillon ; ajoute à l'historique les mails échangés avec des contacts connus (si l'accès Gmail est confirmé) | Un nouvel essai, puis erreur notée dans le journal. Si un brouillon échoue, l'action est créée sans brouillon et « Préparer un message » prend le relais |
+
+**Les automatisations sans IA**
+
+| Déclencheur | Ce qui se fait tout seul |
+| --- | --- |
+| Carte passée en « Pas pour cette fois » avec la case relance cochée | Une action de relance est créée à 6 mois ou 1 an (automatisation présentée en soutenance) |
+| Fiche, offres, critères ou signaux modifiés | Les scores sont recalculés |
+| Suggestion acceptée | La fiche et une carte « À contacter » sont créées |
+| Passage en « Signé » | Plus aucune action automatique pour cette opportunité |
+
+**Journal** : chaque passage d'un agent est tracé dans la table `agent_logs` (agent, version, déclencheur, entrée et sortie, durée, coût, statut, erreur), lisible uniquement par l'administratrice.
 
 ---
 
@@ -282,7 +305,7 @@ _Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion mis à jo
 | Données entreprises | API Recherche d'entreprises (État) | Compléter l'entreprise par nom ou SIRET : adresse, secteur, effectif. |
 | Nouvelles entreprises | API Sirene de l'INSEE, appelée depuis une Edge Function | Repérer les entreprises récemment créées par date de création, secteur et commune (fonctionnalité 7). |
 | Présence en ligne | API Google Places, à la demande, depuis une Edge Function | Vérifier au clic si une entreprise semble avoir un site ; seul l'identifiant Google est conservé (fonctionnalité 7). |
-| IA | API d'un fournisseur d'IA, appelée depuis une Edge Function | Découper une phrase en fiche, résumer un échange, proposer un angle et un message. |
+| IA | API Claude (Anthropic), appelée depuis une Edge Function | Découper une phrase en fiche, résumer un échange, proposer un angle et un message. |
 | Automatisation | Claude Cowork | Préparer les actions à faire et les brouillons ; récupérer les mails si l'accès Gmail est confirmé. |
 | Déploiement | Vercel | Mise en ligne en HTTPS depuis GitHub. |
 
@@ -300,9 +323,10 @@ _Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion mis à jo
 - Données hébergées dans l'Union européenne : Supabase en région Paris, choisie précisément.
 - RLS sur toutes les tables : chaque utilisateur ne lit et n'écrit que ses propres données.
 - Clés d'API uniquement côté serveur (Edge Functions), jamais dans le front.
-- L'IA ne reçoit que les informations nécessaires à la tâche : ni coordonnées, ni notes privées. La phrase dictée au départ transite une fois chez le fournisseur pour être transformée en fiche ; le tri en note privée empêche ensuite une information personnelle de repartir. Les conditions du fournisseur sur l'usage des données envoyées sont à vérifier.
+- L'IA ne reçoit que les informations nécessaires à la tâche : ni coordonnées, ni notes privées. La phrase dictée au départ transite une fois chez le fournisseur pour être transformée en fiche ; le tri en note privée empêche ensuite une information personnelle de repartir. Conditions du fournisseur vérifiées le 1er déc. 2026 : les conditions commerciales de l'API Claude excluent l'entraînement sur les données envoyées, supprimées sous 30 jours.
 - Accès Gmail limité aux échanges avec des contacts déjà enregistrés, et révocable à tout moment.
 - **Conservation** : un contact sans échange depuis 3 ans (dernière interaction enregistrée) est pseudonymisé : nom, email et téléphone remplacés par « Contact supprimé · fonction », notes et résumés effacés. L'entreprise et un mini-historique (dates et types d'échanges) sont conservés.
+- **Journaux des agents** (`agent_logs`) : ils contiennent une copie des phrases envoyées à l'IA, notes privées comprises. Ils sont supprimés automatiquement au bout de 90 jours (tâche quotidienne dans Supabase) et lisibles uniquement par l'administratrice. Les fiches et les notes d'origine ne sont pas concernées : elles suivent la règle des 3 ans.
 - **Demande de suppression** (« ne me contactez plus ») : coordonnées, notes et résumés effacés immédiatement. Une entrée est conservée dans la liste « ne plus contacter » (nom, entreprise, contexte, date du refus), pour garantir que la personne ne soit pas recontactée par erreur.
 - Les cartes et entreprises sont archivées plutôt que supprimées (voir fonctionnalité 3).
 - **Suggestions** (fonctionnalité 7) : seules des données publiques d'entreprises sont récupérées (Sirene). Les résultats Google ne sont pas stockés, à l'exception de l'identifiant Google. Pour une entreprise individuelle, le nom de l'entreprise peut être celui de la personne : c'est une donnée personnelle, traitée avec les mêmes règles qu'un contact. Une suggestion écartée ne garde que l'identifiant nécessaire pour ne pas la reproposer.
@@ -312,7 +336,7 @@ _Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion mis à jo
 
 - Supabase gratuit met en pause un projet peu actif pendant 7 jours : l'automatisation quotidienne génère l'activité nécessaire.
 - Abonnement Lovable sur 2 mois (testé, non retenu pour la construction) ; Stitch, Supabase et Vercel en plan gratuit.
-- Plafond de dépense fixé chez le fournisseur d'IA.
+- API Claude : 5 $ de crédit minimum, puis quelques centimes par fiche ; plafond de dépense fixé dans la console.
 - Dépendance à l'accès Gmail de Claude Cowork, à confirmer, avec un plan B défini dans la fonctionnalité 4.
 
 ---

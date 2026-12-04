@@ -5,6 +5,7 @@ import { WarningIcon } from '@phosphor-icons/react'
 import BadgeCible from '@/components/commun/BadgeCible'
 import { useAujourdhui } from '@/hooks/useAujourdhui'
 import Score from '@/components/commun/Score'
+import { raisonAffichee } from '@/lib/score'
 import { jourCourt, jourISO } from '@/lib/dates'
 import { euros } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -111,7 +112,13 @@ export default function CarteOpportunite({
         {!fantome && <MenuCarte opportunite={opportunite} onDeplacer={onDeplacer} aPlat={menuAPlat} />}
       </header>
 
-      {avecScore && <Score score={opportunite.score} raison={opportunite.raison_adequation} />}
+      {avecScore && (
+        <Score
+          score={opportunite.score}
+          raison={raisonAffichee(opportunite.raison_adequation, opportunite.signaux)}
+          mention={opportunite.mentionScore}
+        />
+      )}
 
       {etape === 'pas_pour_cette_fois' && opportunite.motif_perte && (
         <p className="text-sm text-muted-foreground">Motif : {opportunite.motif_perte}</p>
