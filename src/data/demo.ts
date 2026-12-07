@@ -99,7 +99,16 @@ const E = {
   cafeHalles: uuid('entreprise', 8),
 }
 
-const entrepriseVide = { code_postal: null, google_place_id: null, archivee_le: null, date_creation: null, nb_etablissements: null }
+const entrepriseVide = {
+  code_postal: null,
+  google_place_id: null,
+  archivee_le: null,
+  date_creation: null,
+  nb_etablissements: null,
+  raison_sociale: null,
+  est_siege: null,
+  ville_siege: null,
+}
 
 export const entreprises: Entreprise[] = [
   {
@@ -111,8 +120,8 @@ export const entreprises: Entreprise[] = [
     code_postal: '31200',
     ville: 'Toulouse',
     departement: '31',
-    secteur_code: '81.30Z',
-    secteur_libelle: "Services d'aménagement paysager",
+    secteur_code: '81.30Y',
+    secteur_libelle: 'Activités de service d’aménagement paysager',
     effectif: '03',
     type_cible: 'tpe_pme',
     site_web: 'lesjardinsverts.fr',
@@ -128,7 +137,7 @@ export const entreprises: Entreprise[] = [
     code_postal: '82000',
     ville: 'Montauban',
     departement: '82',
-    secteur_code: '10.71C',
+    secteur_code: '10.71H',
     secteur_libelle: 'Boulangerie et boulangerie-pâtisserie',
     effectif: '02',
     type_cible: 'tpe_pme',
@@ -161,7 +170,7 @@ export const entreprises: Entreprise[] = [
     code_postal: '31000',
     ville: 'Toulouse',
     departement: '31',
-    secteur_code: '16.23Z',
+    secteur_code: '16.23Y',
     secteur_libelle: 'Fabrication de charpentes et autres menuiseries',
     effectif: '01',
     type_cible: 'tpe_pme',
@@ -194,7 +203,7 @@ export const entreprises: Entreprise[] = [
     code_postal: '31000',
     ville: 'Toulouse',
     departement: '31',
-    secteur_code: '73.11Z',
+    secteur_code: '73.11Y',
     secteur_libelle: 'Activités des agences de publicité',
     effectif: '11',
     type_cible: 'agence',
@@ -227,7 +236,7 @@ export const entreprises: Entreprise[] = [
     code_postal: '31000',
     ville: 'Toulouse',
     departement: '31',
-    secteur_code: '56.30Z',
+    secteur_code: '56.30Y',
     secteur_libelle: 'Débits de boissons',
     effectif: '02',
     type_cible: 'tpe_pme',

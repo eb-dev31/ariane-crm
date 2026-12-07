@@ -416,10 +416,12 @@ export type Database = {
           date_creation: string | null
           departement: string | null
           effectif: string | null
+          est_siege: boolean | null
           google_place_id: string | null
           id: string
           nb_etablissements: number | null
           nom: string
+          raison_sociale: string | null
           secteur_code: string | null
           secteur_libelle: string | null
           siret: string | null
@@ -429,6 +431,7 @@ export type Database = {
           updated_at: string
           user_id: string
           ville: string | null
+          ville_siege: string | null
         }
         ComputedFields: never
         Insert: {
@@ -440,10 +443,12 @@ export type Database = {
           date_creation?: string | null
           departement?: string | null
           effectif?: string | null
+          est_siege?: boolean | null
           google_place_id?: string | null
           id?: string
           nb_etablissements?: number | null
           nom: string
+          raison_sociale?: string | null
           secteur_code?: string | null
           secteur_libelle?: string | null
           siret?: string | null
@@ -453,6 +458,7 @@ export type Database = {
           updated_at?: string
           user_id: string
           ville?: string | null
+          ville_siege?: string | null
         }
         Update: {
           adresse?: string | null
@@ -463,10 +469,12 @@ export type Database = {
           date_creation?: string | null
           departement?: string | null
           effectif?: string | null
+          est_siege?: boolean | null
           google_place_id?: string | null
           id?: string
           nb_etablissements?: number | null
           nom?: string
+          raison_sociale?: string | null
           secteur_code?: string | null
           secteur_libelle?: string | null
           siret?: string | null
@@ -476,6 +484,7 @@ export type Database = {
           updated_at?: string
           user_id?: string
           ville?: string | null
+          ville_siege?: string | null
         }
         Relationships: [
           {

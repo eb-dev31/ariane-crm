@@ -3,12 +3,11 @@ import { useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import ContenuDialogue, { PiedDialogue } from '@/components/commun/ContenuDialogue'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useToutesLesOffres } from '@/hooks/useOffres'
@@ -30,7 +29,7 @@ interface DialogueOpportuniteProps {
 export default function DialogueOpportunite(props: DialogueOpportuniteProps) {
   return (
     <Dialog open={props.ouvert} onOpenChange={(o) => !o && props.onFermer()}>
-      <DialogContent className="sm:max-w-md">{props.ouvert && <Formulaire {...props} />}</DialogContent>
+      <ContenuDialogue taille="m">{props.ouvert && <Formulaire {...props} />}</ContenuDialogue>
     </Dialog>
   )
 }
@@ -120,11 +119,11 @@ function Formulaire({ opportunite, onEnregistrer }: DialogueOpportuniteProps) {
           className="h-10"
         />
       </Champ>
-      <DialogFooter>
+      <PiedDialogue>
         <Button type="submit" className="h-10 font-semibold">
           Enregistrer
         </Button>
-      </DialogFooter>
+      </PiedDialogue>
     </form>
   )
 }

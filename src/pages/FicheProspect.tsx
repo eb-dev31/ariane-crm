@@ -133,6 +133,7 @@ export default function FicheProspect({ genre }: { genre: CibleFiche['genre'] })
     <>
       <EnTeteFiche
         nom={nom}
+        raisonSociale={entreprise?.raison_sociale ?? null}
         typeCible={fiche.typeCible}
         ville={entreprise?.ville ?? null}
         opportunite={opportunite}

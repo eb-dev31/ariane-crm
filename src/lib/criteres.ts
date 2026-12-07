@@ -8,15 +8,17 @@
  * | type_cible     | tpe_pme, porteur_projet, agence, esn     | entreprises.type_cible                  |
  * | site           | pas_de_site, a_refaire, renseigne, a_verifier | entreprises.site_statut            |
  * | zone           | code du département (« 31 »)             | entreprises.departement                 |
- * | secteur        | code NAF complet ou début (« 62.01Z », « 62 ») | début de entreprises.secteur_code  |
+ * | secteur        | poste NAF 2025 : section (« J »), division (« 62 ») ou code plus fin (« 62.10Y ») | entreprises.secteur_code (tous les codes sous ce poste) |
  * | effectif       | seul, 1-9, 10-49, 50+                    | tranche calculée depuis le code INSEE   |
  * | etablissements | 2+                                       | entreprises.nb_etablissements >= 2      |
  * | anciennete     | moins_3_ans                              | entreprises.date_creation < 3 ans       |
  *
  * Donnée manquante côté entreprise = critère inconnu (ignoré par le score, signalé dans la raison).
+ * Secteur : nomenclature NAF 2025 de l'INSEE (voir ./naf.ts) ; les Paramètres proposent sections et divisions.
  */
 import type { Entreprise, SiteStatut, TypeCible, TypeCritere } from '@/types/database'
 import { LIBELLES_SITE_STATUT, LIBELLES_TYPE_CIBLE } from '@/types/libelles'
+import { POSTES_CRITERE_SECTEUR, codeCouvert, libellePosteNaf } from './naf'
 
 /** Ce que les critères regardent chez une entreprise (ou un porteur de projet sans entreprise) */
 export type CaracteristiquesScore = Pick<
@@ -88,7 +90,10 @@ export interface OptionCritere {
   libelle: string
 }
 
-/** Valeurs à choisir pour les critères à liste fermée. Zone et secteur se saisissent (code département, code NAF). */
+/**
+ * Valeurs à choisir pour les critères à liste fermée. La zone se saisit (code département).
+ * Secteur : sections puis divisions NAF 2025 (regroupées par section dans POSTES_CRITERE_SECTEUR).
+ */
 export const OPTIONS_CRITERE: Partial<Record<TypeCritere, OptionCritere[]>> = {
   type_cible: (Object.keys(LIBELLES_TYPE_CIBLE) as TypeCible[]).map((v) => ({ valeur: v, libelle: LIBELLES_TYPE_CIBLE[v] })),
   site: (['pas_de_site', 'a_refaire', 'renseigne', 'a_verifier'] as SiteStatut[]).map((v) => ({
@@ -101,12 +106,13 @@ export const OPTIONS_CRITERE: Partial<Record<TypeCritere, OptionCritere[]>> = {
   })),
   etablissements: [{ valeur: '2+', libelle: 'Plusieurs établissements' }],
   anciennete: [{ valeur: 'moins_3_ans', libelle: 'Créée il y a moins de 3 ans' }],
+  secteur: POSTES_CRITERE_SECTEUR.flatMap((s) => [{ valeur: s.valeur, libelle: s.libelle }, ...s.divisions]),
 }
 
 /** Valeur d'un critère, lisible par un humain (« TPE/PME », « Site à refaire », « Département 31 »…) */
 export function libelleValeur(critere: TypeCritere, valeur: string): string {
   if (critere === 'zone') return `Département ${valeur}`
-  if (critere === 'secteur') return `Code NAF ${valeur}`
+  if (critere === 'secteur') return libellePosteNaf(valeur)
   return OPTIONS_CRITERE[critere]?.find((o) => o.valeur === valeur)?.libelle ?? valeur
 }
 
@@ -139,7 +145,7 @@ export function evaluerCritere(
     case 'zone':
       return e.departement === null ? null : e.departement === valeur.trim()
     case 'secteur':
-      return e.secteur_code === null ? null : e.secteur_code.toUpperCase().startsWith(valeur.trim().toUpperCase())
+      return e.secteur_code === null ? null : codeCouvert(valeur, e.secteur_code)
     case 'effectif': {
       const tranche = trancheEffectif(e.effectif)
       return tranche === null ? null : tranche === valeur

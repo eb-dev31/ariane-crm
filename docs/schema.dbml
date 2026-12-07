@@ -1,5 +1,5 @@
 // Ariane : modèle de données (Supabase « Ariane », Paris)
-// Généré depuis la base le 2 déc. 2026, mis à jour le 4 déc. La source de vérité reste supabase/migrations/.
+// Généré depuis la base le 2 déc. 2026, mis à jour le 7 déc. La source de vérité reste supabase/migrations/.
 // À coller dans dbdiagram.io › Create Diagram.
 // Règles non exprimables en DBML : voir la note « Regles » en bas du fichier.
 
@@ -206,21 +206,24 @@ Table criteres {
 Table entreprises {
   id uuid [pk, default: `gen_random_uuid()`]
   user_id uuid [not null, ref: > profils.id]
-  nom varchar(255) [not null]
+  nom varchar(255) [not null, note: 'Nom affiché, saisi par l’utilisateur']
+  raison_sociale varchar(255) [note: 'Raison sociale officielle (base Sirene). Doublons : comparés sur nom et raison_sociale']
   siret char(14) [note: '14 chiffres, vide si non retrouvée']
   adresse varchar(255)
   code_postal varchar(10)
   ville varchar(100)
   departement varchar(3)
-  secteur_code varchar(6) [note: 'Code NAF']
-  secteur_libelle varchar(255)
+  secteur_code varchar(6) [note: 'Code NAF 2025 (sous-classe, ex. 10.71H)']
+  secteur_libelle varchar(255) [note: 'Libellé officiel NAF 2025, modifiable']
   effectif varchar(2) [note: 'Tranche INSEE']
   type_cible type_cible
   site_web varchar(500)
   site_statut site_statut [not null, default: 'a_verifier']
   auto_completee boolean [not null, default: false]
   date_creation date
-  nb_etablissements smallint
+  nb_etablissements smallint [note: 'Établissements ouverts de l’entreprise']
+  est_siege boolean [note: 'L’établissement enregistré est-il le siège ?']
+  ville_siege varchar(100) [note: 'Commune du siège, si l’établissement n’est pas le siège']
   google_place_id varchar(255)
   archivee_le timestamptz
   created_at timestamptz [not null, default: `now()`]

@@ -101,6 +101,11 @@ Routes (en français) : `/connexion`, `/bienvenue` (parcours de démarrage), `/t
 - Graphiques : variables `chart-1` à `chart-5` (les couleurs des familles).
 - Drop sur une colonne du kanban : contour en pointillé de 2 px, `outline-violet/40`.
 
+### Fenêtres (modales)
+
+- Trois tailles, via `components/commun/ContenuDialogue.tsx` (jamais de largeur au cas par cas) : **S** (confirmation, 24 rem), **M** (petit formulaire, 32 rem), **L** (formulaire riche ou avec une recherche, comme l'entreprise : 50 vw sur ordinateur, au moins 42 rem). Sur téléphone : largeur de l'écran moins 2 rem.
+- Défilement vertical seulement, jamais horizontal. Pied de fenêtre `PiedDialogue` collé en bas : les boutons restent visibles.
+
 ### Boutons
 
 - **Texte seul, petits** (`size="sm"`, rayon 30 px, `cursor-pointer`), sans icône.
@@ -143,7 +148,10 @@ Pas de culpabilisation : une semaine manquée affiche un message neutre et encou
   - **type de cible** : seulement s'il est **dit explicitement** (« l'agence Pixel 81 »), sinon il vient des données officielles ou reste vide.
   
   **Champ absent = champ vide : l'IA n'invente rien.** Tout reste modifiable à la validation. Les 5 cas de test de `docs/tests-ia.md` vérifient ces règles.
-- L'app interroge ensuite l'API Recherche d'entreprises : plusieurs résultats → on en propose 3 avec leur ville ; aucun → entreprise enregistrée sans SIRET. Badge « Auto-complété » (violet) + « Source : INSEE (base Sirene) ».
+- L'app interroge ensuite l'API Recherche d'entreprises, **limitée à la ville de la phrase, sinon aux départements de prospection** (code commune via l'API Découpage administratif `geo.api.gouv.fr`) : 3 résultats avec ville, activité et date de création, « Voir plus » jusqu'à 10, et « Aucune ne correspond » (entreprise enregistrée sans SIRET). Badge « Auto-complété » (violet) + « Source : INSEE (base Sirene) ».
+- **Nom affiché et raison sociale** : le nom saisi reste le nom affiché ; la raison sociale officielle est enregistrée à part et s'affiche en petit sous le nom de la fiche. Si le nom saisi ne correspond ni à la raison sociale ni aux enseignes, alerte non bloquante sous le champ : « Nom officiel : [raison sociale]. Vérifiez que c'est la bonne entreprise. » La détection de doublons compare les deux noms (et le SIRET) : `src/lib/noms-entreprise.ts`.
+- Secteur : code **NAF 2025** (`activite_principale_naf25` de l'API) ; le libellé se remplit depuis la nomenclature de l'INSEE et reste modifiable. La carte Entreprise n'affiche que le libellé.
+- Entreprise à plusieurs établissements, sur la fiche : « Établissement de [ville] · l'entreprise en compte [n] · siège à [ville du siège] », ou « Siège · [n] établissements » ; rien s'il n'y en a qu'un.
 - Fiche pré-remplie à valider : **rien n'est enregistré avant le clic sur « Valider »**.
 - Sans date dans la phrase : prochaine action proposée selon le rythme de l'utilisateur.
 - Même principe pour ajouter un échange sur la fiche (rencontre, RDV sur place, appel, visio, email, note) : l'IA en tire type, date, contact et résumé, à valider.
@@ -250,12 +258,12 @@ Noms en français, sans accents. Toutes les tables ont `id uuid`, `user_id` (→
   - `type_cible` : valeur de l'enum (tpe_pme, porteur_projet, agence, esn), comparée à `entreprises.type_cible` ;
   - `site` : valeur de l'enum site_statut (pas_de_site, a_refaire, renseigne, a_verifier), comparée à `entreprises.site_statut` ; une entreprise « à vérifier » = site inconnu ;
   - `zone` : code du département (« 31 »), comparé à `entreprises.departement`. Pas de région ;
-  - `secteur` : code NAF complet ou début de code (« 62.01Z », « 62 »), comparé au début de `entreprises.secteur_code`. Pas de correspondance par libellé ;
+  - `secteur` : poste de la nomenclature **NAF 2025** (INSEE, `src/lib/naf.ts`) : section (« J »), division (« 62 ») ou code plus fin (« 62.10Y »), qui couvre tous les codes en dessous de lui dans `entreprises.secteur_code`. Les Paramètres proposent sections et divisions. Pas de correspondance par libellé ;
   - `effectif` : tranche Ariane `seul`, `1-9`, `10-49`, `50+`, calculée depuis le code de tranche INSEE de l'entreprise : NN (non employeuse) et 00 (0 salarié) → seul ; 01, 02, 03 → 1-9 ; 11, 12 → 10-49 ; 21 et au-delà → 50+ ; code absent → inconnu ;
   - `etablissements` : « 2+ » = `nb_etablissements` >= 2 ;
   - `anciennete` : « moins_3_ans » = `date_creation` il y a moins de 3 ans.
   - Donnée manquante côté entreprise = critère ignoré, signalé dans la raison. Les lignes d'un même critère (même offre, même type) comptent comme un seul critère : rempli si une valeur l'est, il rapporte l'importance de la meilleure valeur remplie, sur l'importance la plus haute du groupe.
-- `entreprises` : nom, siret, adresse, code_postal, ville, departement, secteur_code, secteur_libelle, effectif (code de tranche INSEE), type_cible, site_web, site_statut (renseigne, pas_de_site, a_refaire, a_verifier), auto_completee, date_creation, nb_etablissements (données publiques, pour les critères ancienneté et établissements), google_place_id, archivee_le.
+- `entreprises` : nom (**nom affiché**, saisi par l'utilisateur), raison_sociale (officielle, base Sirene ; la détection de doublons compare les deux noms), siret, adresse, code_postal, ville, departement, secteur_code (**NAF 2025**, sous-classe, ex. 10.71H), secteur_libelle (libellé officiel du code, modifiable), effectif (code de tranche INSEE), type_cible, site_web, site_statut (renseigne, pas_de_site, a_refaire, a_verifier), auto_completee, date_creation, nb_etablissements (établissements ouverts de l'entreprise), est_siege et ville_siege (l'établissement enregistré est-il le siège, sinon où est le siège), google_place_id, archivee_le.
 - `contacts` : prenom, nom, email, telephone, linkedin, pseudonymise_le. **Pas d'entreprise ni de fonction ici** : elles sont dans `postes`.
 - `postes` : contact_id, entreprise_id, fonction, statut (actif, a_quitte), debut, fin. **Un seul poste actif par contact** (index unique). Sert au parcours « Anciennement chez… ».
 - `opportunites` (les cartes) : entreprise_id **ou** contact_id (au moins un), titre, offre_id, montant, etape, score_adequation, raison_adequation, signaux (liste : besoin_exprime, outils_bricoles, budget_evoque, decideur_joignable), score (affiché, combiné), date_changement_etape (trigger), date_signature (si signe), motif_perte, relance_refus (six_mois, un_an — si pas_pour_cette_fois), date_recontact, celebree, archivee_le. Le contact principal d'une carte est `opportunites.contact_id`.
@@ -290,9 +298,9 @@ Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou 
 1. **Socle** : projet Vite + Tailwind + shadcn + thème + police, layout (barre latérale, en-tête), routes. Dépôt Git local, puis dépôt GitHub **privé** `ariane-crm` sur mon compte `eb-dev31` (avec la CLI `gh` si elle est installée et connectée, sinon guide-moi pour le créer sur github.com) et premier push. Premier déploiement Vercel tout de suite (même vide) pour valider la chaîne GitHub → Vercel.
 2. **Écrans avec données fictives** (`src/data/`), un par un : Opportunités, Fiche prospect, Tableau de bord, puis Parcours de démarrage et Paramètres.
 3. **Supabase** : projet en région Paris et migrations (tables + RLS) **faits le 28 nov.** ; types alignés sur le schéma, Auth (`/connexion` + routes protégées), Opportunités, Fiche prospect et Tableau de bord sur les vraies données, script de données de test (bouton en développement) **faits le 29 nov.** Reste : envoi des documents dans Storage.
-4. **Entreprises** : auto-complétion via l'API Recherche d'entreprises.
+4. **Entreprises** : auto-complétion via l'API Recherche d'entreprises, **faite le 7 déc.** (recherche limitée à la ville ou aux départements, raison sociale à part du nom affiché, NAF 2025, siège / établissements, fenêtres en 3 tailles).
 5. **IA** (Edge Functions) : ajout en une phrase, ajout d'un échange, préparation et réécriture de message.
-6. **Score par règles** et recalcul.
+6. **Score par règles** et recalcul : **fait le 4 déc.** (offre de la carte ou la plus proche, 4 signaux, score provisoire, recalcul automatique). Reste : recalcul déclenché par les Paramètres quand ils existeront (le recalcul automatique le couvre déjà).
 7. **Automatisation** : brancher Claude Cowork sur la table `actions` (ou plan B).
 8. **Finitions** : responsive, accessibilité (test clavier + lecteur d'écran), états vides, célébration.
 9. **Non prioritaire, en dernier** : badges de « Ma progression », amélioration des pages Prospects et Rendez-vous.
@@ -355,6 +363,12 @@ Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou 
 **Tranchés (4 déc., ajout en une phrase)** :
 - « Rappeler mi-décembre » = action de type **relance** (pas de type « rappel »).
 - Le JSON de F1 propose aussi l'offre (parmi les offres de l'utilisateur, vide sinon), le montant estimé (seulement s'il est chiffré) et le type de cible (seulement s'il est dit explicitement, sinon données officielles ou vide).
+
+**Tranchés (7 déc., entreprises)** :
+- Codes d'activité en **NAF 2025** (en vigueur au 1er janvier 2027, déjà renvoyée par l'API dans `activite_principale_naf25`), et non NAF rév. 2. Nomenclature complète (sections → sous-classes) dans `src/lib/naf/naf-2025.json`, générée depuis le fichier officiel de l'INSEE ; codes rév. 2 déjà en base convertis par migration (table de correspondance INSEE, cas sans ambiguïté).
+- Nom affiché ≠ raison sociale (colonne `raison_sociale`), alerte non bloquante, doublons sur les deux noms.
+- Recherche d'entreprise limitée à la ville, sinon aux départements de prospection ; 3 résultats, « Voir plus » jusqu'à 10, « Aucune ne correspond ».
+- Fenêtres en 3 tailles S / M / L.
 
 Si tu trouves un nouvel écart en codant, signale-le-moi au lieu de choisir seul.
 

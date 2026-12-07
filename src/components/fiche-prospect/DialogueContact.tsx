@@ -5,12 +5,11 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import ContenuDialogue, { PiedDialogue } from '@/components/commun/ContenuDialogue'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import type { ChampsContact } from '@/hooks/useFicheProspect'
@@ -34,9 +33,9 @@ interface DialogueContactProps {
 export default function DialogueContact(props: DialogueContactProps) {
   return (
     <Dialog open={props.contact !== undefined} onOpenChange={(o) => !o && props.onFermer()}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
+      <ContenuDialogue taille="m">
         {props.contact !== undefined && <Formulaire key={props.contact?.id ?? 'nouveau'} {...props} contact={props.contact} />}
-      </DialogContent>
+      </ContenuDialogue>
     </Dialog>
   )
 }
@@ -88,14 +87,14 @@ function Formulaire({
             définitivement. L’historique garde seulement la date et le type de chaque échange.
           </DialogDescription>
         </DialogHeader>
-        <DialogFooter>
+        <PiedDialogue>
           <Button variant="outline" className="h-10" onClick={() => setConfirmerSuppression(false)}>
             Annuler
           </Button>
           <Button variant="destructive" className="h-10 font-semibold" onClick={() => onSupprimer(contact.id)}>
             Supprimer définitivement
           </Button>
-        </DialogFooter>
+        </PiedDialogue>
       </>
     )
   }
@@ -180,7 +179,7 @@ function Formulaire({
         </div>
       )}
 
-      <DialogFooter className="gap-2 sm:justify-between">
+      <PiedDialogue className="gap-2 sm:justify-between">
         {contact ? (
           <Button
             type="button"
@@ -197,7 +196,7 @@ function Formulaire({
         <Button type="submit" className="h-10 font-semibold">
           Enregistrer
         </Button>
-      </DialogFooter>
+      </PiedDialogue>
     </form>
   )
 }

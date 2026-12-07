@@ -1,24 +1,30 @@
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
+import { CopyIcon, InfoIcon } from '@phosphor-icons/react'
 
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
-  DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import ContenuDialogue, { PiedDialogue } from '@/components/commun/ContenuDialogue'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { ChampsEntreprise } from '@/hooks/useFicheProspect'
 import type { Entreprise, SiteStatut, TypeCible } from '@/types/database'
 import { LIBELLES_SITE_STATUT as LIBELLES_SITE, LIBELLES_TYPE_CIBLE, TRANCHES_EFFECTIF } from '@/types/libelles'
 import { idErreur } from '@/lib/formulaire'
+import { enCasseTitre, type ResultatEntreprise } from '@/lib/recherche-entreprises'
+import { doublonsPossibles, nomCorrespond } from '@/lib/noms-entreprise'
+import { tables } from '@/data/memoire'
+import { useTable } from '@/hooks/useTable'
+import { useCriteres } from '@/hooks/useCriteres'
 import Champ from '@/components/commun/Champ'
+import RechercheEntreprise from './RechercheEntreprise'
 
 /** Valeurs de départ quand on rattache une entreprise à un porteur de projet */
-const ENTREPRISE_VIDE: ChampsEntreprise & Pick<Entreprise, 'auto_completee'> = {
+const ENTREPRISE_VIDE: ChampsEntreprise = {
   nom: '',
   type_cible: null,
   siret: null,
@@ -34,6 +40,9 @@ const ENTREPRISE_VIDE: ChampsEntreprise & Pick<Entreprise, 'auto_completee'> = {
   date_creation: null,
   nb_etablissements: null,
   auto_completee: false,
+  raison_sociale: null,
+  est_siege: null,
+  ville_siege: null,
 }
 
 interface DialogueEntrepriseProps {
@@ -47,14 +56,27 @@ interface DialogueEntrepriseProps {
 export default function DialogueEntreprise(props: DialogueEntrepriseProps) {
   return (
     <Dialog open={props.ouvert} onOpenChange={(o) => !o && props.onFermer()}>
-      <DialogContent className="max-h-[90svh] overflow-y-auto sm:max-w-lg">
+      <ContenuDialogue taille="l">
         {props.ouvert && <Formulaire {...props} />}
-      </DialogContent>
+      </ContenuDialogue>
     </Dialog>
   )
 }
 
 const vide = (v: string) => v.trim() || null
+
+/** Données publiques sans champ à l'écran, remplies par la recherche dans la base Sirene */
+type DonneesSansChamp = Pick<
+  ChampsEntreprise,
+  | 'code_postal'
+  | 'secteur_code'
+  | 'date_creation'
+  | 'nb_etablissements'
+  | 'auto_completee'
+  | 'raison_sociale'
+  | 'est_siege'
+  | 'ville_siege'
+>
 
 function Formulaire({ entreprise, onEnregistrer }: DialogueEntrepriseProps) {
   // Rattachement (pas encore d'entreprise) : formulaire vide
@@ -70,7 +92,83 @@ function Formulaire({ entreprise, onEnregistrer }: DialogueEntrepriseProps) {
   const [effectif, setEffectif] = useState(base.effectif ?? 'inconnu')
   const [siteStatut, setSiteStatut] = useState<SiteStatut>(base.site_statut)
   const [siteWeb, setSiteWeb] = useState(base.site_web ?? '')
+  const [officiel, setOfficiel] = useState<DonneesSansChamp>({
+    code_postal: base.code_postal,
+    secteur_code: base.secteur_code,
+    date_creation: base.date_creation,
+    nb_etablissements: base.nb_etablissements,
+    auto_completee: base.auto_completee,
+    raison_sociale: base.raison_sociale,
+    est_siege: base.est_siege,
+    ville_siege: base.ville_siege,
+  })
+  // Enseignes et nom complet du résultat choisi : comparés au nom saisi, sans être enregistrés
+  const [autresNomsOfficiels, setAutresNomsOfficiels] = useState<string[]>([])
   const [erreurs, setErreurs] = useState<{ nom?: string; site?: string }>({})
+
+  // Départements de prospection (critères de zone communs à toutes les offres) : ils limitent la recherche sans ville
+  const criteres = useCriteres()
+  const departements = useMemo(
+    () => [...new Set(criteres.filter((c) => c.critere === 'zone' && c.offre_id === null).map((c) => c.valeur.trim()))],
+    [criteres],
+  )
+
+  // Nom saisi qui ne ressemble ni à la raison sociale ni aux enseignes : alerte, sans bloquer
+  const alerteNom =
+    !!officiel.raison_sociale &&
+    !!nom.trim() &&
+    !nomCorrespond(nom, [officiel.raison_sociale, ...autresNomsOfficiels])
+
+  // Doublons possibles parmi les entreprises déjà enregistrées (nom affiché ou raison sociale, ou même SIRET)
+  const enregistrees = useTable(tables.entreprises)
+  const doublons = nom.trim()
+    ? doublonsPossibles(
+        { id: entreprise?.id, nom, raison_sociale: officiel.raison_sociale, siret: vide(siret.replace(/\s/g, '')) },
+        enregistrees,
+      )
+    : []
+  const aideNom = [alerteNom && 'entreprise-nom-officiel', doublons.length > 0 && 'entreprise-nom-doublons']
+    .filter(Boolean)
+    .join(' ')
+
+  /** Un résultat Sirene choisi remplit le formulaire ; le nom saisi par l'utilisateur est gardé s'il existe */
+  function choisir({ donnees: d, enseignes, nomComplet }: ResultatEntreprise) {
+    if (!nom.trim()) setNom(enCasseTitre(enseignes[0] ?? d.raison_sociale) ?? '')
+    setSiret(d.siret ?? '')
+    setAdresse(enCasseTitre(d.adresse) ?? '')
+    setVille(d.ville ?? '')
+    setDepartement(d.departement ?? '')
+    setEffectif(d.effectif ?? 'inconnu')
+    // Libellé officiel de l'activité, toujours modifiable
+    if (d.secteur_libelle) setSecteur(d.secteur_libelle)
+    setAutresNomsOfficiels([...enseignes, nomComplet])
+    setOfficiel({
+      code_postal: d.code_postal,
+      secteur_code: d.secteur_code,
+      date_creation: d.date_creation,
+      nb_etablissements: d.nb_etablissements,
+      auto_completee: true,
+      raison_sociale: d.raison_sociale || null,
+      est_siege: d.est_siege,
+      ville_siege: d.ville_siege,
+    })
+  }
+
+  /** « Aucune ne correspond » : on oublie les données officielles, les champs saisis restent */
+  function aucune() {
+    setSiret('')
+    setAutresNomsOfficiels([])
+    setOfficiel({
+      code_postal: null,
+      secteur_code: null,
+      date_creation: null,
+      nb_etablissements: null,
+      auto_completee: false,
+      raison_sociale: null,
+      est_siege: null,
+      ville_siege: null,
+    })
+  }
 
   function enregistrer(evenement: FormEvent) {
     evenement.preventDefault()
@@ -90,16 +188,20 @@ function Formulaire({ entreprise, onEnregistrer }: DialogueEntrepriseProps) {
       departement: vide(departement),
       adresse: vide(adresse),
       siret: vide(siret.replace(/\s/g, '')),
-      secteur_code: base.secteur_code,
-      // Données publiques (API Recherche d'entreprises) : gardées telles quelles
-      date_creation: base.date_creation,
-      nb_etablissements: base.nb_etablissements,
+      // Données publiques (API Recherche d'entreprises) : celles de la base Sirene, ou celles déjà enregistrées
+      secteur_code: officiel.secteur_code,
+      date_creation: officiel.date_creation,
+      nb_etablissements: officiel.nb_etablissements,
+      code_postal: officiel.code_postal,
+      auto_completee: officiel.auto_completee,
+      raison_sociale: officiel.raison_sociale,
+      est_siege: officiel.est_siege,
+      ville_siege: officiel.ville_siege,
       secteur_libelle: vide(secteur),
       effectif: effectif === 'inconnu' ? null : effectif,
       site_statut: siteStatut,
       // Le site n'est gardé que si l'entreprise en a un
       site_web: siteStatut === 'renseigne' ? vide(siteWeb) : null,
-      code_postal: base.code_postal,
     })
   }
 
@@ -108,12 +210,20 @@ function Formulaire({ entreprise, onEnregistrer }: DialogueEntrepriseProps) {
       <DialogHeader>
         <DialogTitle>{entreprise ? 'Modifier l’entreprise' : 'Rattacher une entreprise'}</DialogTitle>
         <DialogDescription>
-          {base.auto_completee
+          {officiel.auto_completee
             ? 'Ces informations viennent de la base Sirene : ne les corrigez que si elles sont fausses.'
             : 'Seul le nom est obligatoire.'}{' '}
           Le score est recalculé à l’enregistrement.
         </DialogDescription>
       </DialogHeader>
+
+      <RechercheEntreprise
+        nomInitial={base.nom}
+        villeInitiale={base.ville ?? ''}
+        departements={departements}
+        onChoisir={choisir}
+        onAucune={aucune}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Champ id="entreprise-nom" libelle="Nom" erreur={erreurs.nom} className="sm:col-span-2">
@@ -122,9 +232,28 @@ function Formulaire({ entreprise, onEnregistrer }: DialogueEntrepriseProps) {
             value={nom}
             onChange={(e) => setNom(e.target.value)}
             aria-invalid={!!erreurs.nom}
-            aria-describedby={erreurs.nom ? idErreur('entreprise-nom') : undefined}
+            aria-describedby={[erreurs.nom && idErreur('entreprise-nom'), aideNom].filter(Boolean).join(' ') || undefined}
             className="h-10"
           />
+          <p className="text-xs text-muted-foreground">Le nom que vous utilisez ; la raison sociale officielle est gardée à part.</p>
+          {alerteNom && (
+            <p id="entreprise-nom-officiel" className="flex items-start gap-2 text-sm">
+              <InfoIcon aria-hidden="true" className="mt-0.5 shrink-0 text-accent-text" />
+              <span>
+                Nom officiel : <span className="font-medium">{officiel.raison_sociale}</span>. Vérifiez que c’est la
+                bonne entreprise.
+              </span>
+            </p>
+          )}
+          {doublons.length > 0 && (
+            <p id="entreprise-nom-doublons" className="flex items-start gap-2 text-sm">
+              <CopyIcon aria-hidden="true" className="mt-0.5 shrink-0 text-accent-text" />
+              <span>
+                Peut-être déjà dans vos prospects : {doublons.map((d) => d.nom).join(', ')}
+                {doublons.some((d) => d.archivee_le) && ' (archivée)'}.
+              </span>
+            </p>
+          )}
         </Champ>
         <Champ id="entreprise-type" libelle="Type de cible">
           <Select value={typeCible} onValueChange={(v) => setTypeCible(v as TypeCible)}>
@@ -175,7 +304,20 @@ function Formulaire({ entreprise, onEnregistrer }: DialogueEntrepriseProps) {
           <Input id="entreprise-adresse" value={adresse} onChange={(e) => setAdresse(e.target.value)} className="h-10" />
         </Champ>
         <Champ id="entreprise-secteur" libelle="Secteur" className="sm:col-span-2">
-          <Input id="entreprise-secteur" value={secteur} onChange={(e) => setSecteur(e.target.value)} className="h-10" />
+          <Input
+            id="entreprise-secteur"
+            value={secteur}
+            onChange={(e) => setSecteur(e.target.value)}
+            placeholder="Ex. : Boulangerie"
+            aria-describedby={officiel.secteur_code ? 'entreprise-secteur-code' : undefined}
+            className="h-10"
+          />
+          {officiel.secteur_code && (
+            <p id="entreprise-secteur-code" className="text-xs text-muted-foreground">
+              Code NAF 2025 : {officiel.secteur_code}. Le libellé vient de la nomenclature de l’INSEE, vous pouvez le
+              modifier ; vos critères de secteur comparent le code.
+            </p>
+          )}
         </Champ>
         <Champ id="entreprise-siret" libelle="SIRET">
           <Input
@@ -215,11 +357,11 @@ function Formulaire({ entreprise, onEnregistrer }: DialogueEntrepriseProps) {
         )}
       </div>
 
-      <DialogFooter>
+      <PiedDialogue>
         <Button type="submit" className="h-10 font-semibold">
           Enregistrer
         </Button>
-      </DialogFooter>
+      </PiedDialogue>
     </form>
   )
 }

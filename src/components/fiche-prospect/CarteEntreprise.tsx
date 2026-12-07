@@ -33,6 +33,27 @@ function SiteWeb({ entreprise }: { entreprise: Entreprise }) {
   return <span className="text-muted-foreground">À vérifier</span>
 }
 
+/**
+ * Place de l'établissement enregistré dans l'entreprise, seulement quand elle en compte plusieurs :
+ * « Établissement de Montauban · l'entreprise en compte 5 · siège à Toulouse », ou « Siège · 5 établissements ».
+ */
+function texteEtablissements(e: Entreprise): string | null {
+  const n = e.nb_etablissements
+  if (n === null || n < 2) return null
+  if (e.est_siege) return `Siège · ${n} établissements`
+  if (e.est_siege === false) {
+    return [
+      e.ville ? `Établissement de ${e.ville}` : 'Établissement secondaire',
+      `l’entreprise en compte ${n}`,
+      e.ville_siege && `siège à ${e.ville_siege}`,
+    ]
+      .filter(Boolean)
+      .join(' · ')
+  }
+  // Siège ou non : inconnu (entreprise complétée avant que l'information soit enregistrée)
+  return `L’entreprise compte ${n} établissements`
+}
+
 /** Porteur de projet sans entreprise : on propose d'en rattacher une */
 function PasEncoreDEntreprise({ onRattacher }: { onRattacher: () => void }) {
   return (
@@ -57,9 +78,12 @@ interface CarteEntrepriseProps {
 /** Données de l'entreprise, auto-complétées depuis la base Sirene quand c'est le cas */
 export default function CarteEntreprise({ entreprise, onModifier }: CarteEntrepriseProps) {
   if (!entreprise) return <PasEncoreDEntreprise onRattacher={onModifier} />
-  const lignes: [string, ReactNode][] = [
-    ['Raison sociale', entreprise.nom],
+  const etablissements = texteEtablissements(entreprise)
+  // [libellé, valeur, la valeur peut-elle passer à la ligne ?]
+  const lignes: [string, ReactNode, boolean?][] = [
+    ['Raison sociale', entreprise.raison_sociale ?? 'Non renseignée'],
     ['SIRET', entreprise.siret ? siret(entreprise.siret) : 'Non trouvé'],
+    // Le libellé seul : il vient de la nomenclature NAF 2025 (modifiable) ; le code sert aux critères
     ['Secteur', entreprise.secteur_libelle ?? 'Non renseigné'],
     ['Effectif', libelleEffectif(entreprise.effectif) ?? 'Non renseigné'],
     [
@@ -67,6 +91,7 @@ export default function CarteEntreprise({ entreprise, onModifier }: CarteEntrepr
       [entreprise.adresse, entreprise.ville].filter(Boolean).join(', ') +
         (entreprise.departement ? ` (${entreprise.departement})` : '') || 'Non renseignée',
     ],
+    ...(etablissements ? [['Établissement', etablissements, true] as [string, ReactNode, boolean]] : []),
     ['Site web', <SiteWeb key="site" entreprise={entreprise} />],
   ]
 
@@ -89,10 +114,13 @@ export default function CarteEntreprise({ entreprise, onModifier }: CarteEntrepr
       }
     >
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-        {lignes.map(([libelle, valeur]) => (
+        {lignes.map(([libelle, valeur, aLaLigne]) => (
           <div key={libelle} className="contents">
             <dt className="text-muted-foreground">{libelle}</dt>
-            <dd className="min-w-0 truncate" title={typeof valeur === 'string' ? valeur : undefined}>
+            <dd
+              className={aLaLigne ? 'min-w-0 break-words' : 'min-w-0 truncate'}
+              title={typeof valeur === 'string' && !aLaLigne ? valeur : undefined}
+            >
               {valeur}
             </dd>
           </div>

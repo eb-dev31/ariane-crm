@@ -215,7 +215,8 @@ export function archiverProspect(prospect: { entrepriseId: string | null; opport
 
 /* ---------- Modifier l'entreprise, les contacts, l'opportunité ---------- */
 
-export type ChampsEntreprise = Omit<Entreprise, keyof LigneBase | 'auto_completee' | 'google_place_id' | 'archivee_le'>
+/** Champs modifiables de l'entreprise ; auto_completee = remplie depuis la base Sirene (API Recherche d'entreprises) */
+export type ChampsEntreprise = Omit<Entreprise, keyof LigneBase | 'google_place_id' | 'archivee_le'>
 
 /** Champs du formulaire contact : coordonnées (contacts) + fonction (postes) + contact principal de la carte */
 export interface ChampsContact {
@@ -310,7 +311,7 @@ export function modifierOpportunite(id: string, champs: Pick<Opportunite, 'titre
  * et relie la carte à l'entreprise (le score est recalculé par useRecalculScores). Renvoie l'identifiant de l'entreprise.
  */
 export function rattacherEntreprise(contactId: string, opportuniteId: string | null, champs: ChampsEntreprise): string {
-  const entreprise = tables.entreprises.ajouter({ ...champs, auto_completee: false, google_place_id: null, archivee_le: null })
+  const entreprise = tables.entreprises.ajouter({ ...champs, google_place_id: null, archivee_le: null })
   tables.postes.ajouter({
     contact_id: contactId,
     entreprise_id: entreprise.id,

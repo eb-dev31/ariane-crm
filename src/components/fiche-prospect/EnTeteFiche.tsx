@@ -29,6 +29,8 @@ import type { OpportuniteDetaillee } from '@/types/vues'
 interface EnTeteFicheProps {
   /** Nom de l'entreprise, ou du contact pour un porteur de projet sans entreprise */
   nom: string
+  /** Raison sociale officielle, affichée en petit sous le nom quand elle en diffère */
+  raisonSociale: string | null
   typeCible: TypeCible | null
   ville: string | null
   opportunite: OpportuniteDetaillee | null
@@ -66,6 +68,7 @@ function Situation({ opportunite, aujourdHui }: { opportunite: OpportuniteDetail
 
 export default function EnTeteFiche({
   nom,
+  raisonSociale,
   typeCible,
   ville,
   opportunite,
@@ -89,6 +92,12 @@ export default function EnTeteFiche({
         <div className="flex min-w-0 flex-col gap-2">
           <div>
             <h1 className="text-2xl font-bold tracking-tight break-words md:text-3xl">{nom}</h1>
+            {raisonSociale && raisonSociale.toLocaleLowerCase('fr') !== nom.toLocaleLowerCase('fr') && (
+              <p className="text-xs break-words text-muted-foreground">
+                <span className="sr-only">Raison sociale : </span>
+                {raisonSociale}
+              </p>
+            )}
             {opportunite && <p className="mt-0.5 text-base text-muted-foreground">{opportunite.titre}</p>}
           </div>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
