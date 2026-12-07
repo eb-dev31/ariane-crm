@@ -75,6 +75,7 @@ export function detailler(o: Opportunite, t: TablesLiees): OpportuniteDetaillee 
     contactPrincipal: contact ? versContactFiche(contact, t.postes) : null,
     prochaineAction: prochaineAction ? avecBrouillon(prochaineAction, t.messages) : null,
     mentionScore: mentionProvisoire(adequation),
+    criteresConnus: adequation.provisoire ? { connus: adequation.connus, total: adequation.total } : null,
   }
 }
 

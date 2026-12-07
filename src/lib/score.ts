@@ -4,8 +4,9 @@
  * Adéquation (automatique) : critères communs + critères de l'offre de la carte (sans offre :
  * l'offre active qui correspond le mieux).
  * - Les lignes d'un même critère (même offre, même type, ex. type_cible tpe_pme + agence)
- *   forment un seul critère à choix multiple : il est rempli si une des valeurs l'est, et
- *   rapporte l'importance de la meilleure valeur remplie, sur l'importance la plus haute du groupe.
+ *   forment un seul critère à choix multiple, qui vaut son importance (1 à 3). Il est rempli si une
+ *   des valeurs l'est : une valeur prioritaire (étoile) rapporte tous les points, une valeur
+ *   simplement cochée la moitié (« Tarn · zone acceptée » dans la raison).
  * - Donnée manquante côté entreprise : critère ignoré (ni gagné ni perdu), signalé dans la raison.
  * - Tous les types de client cochés : critère neutre, ignoré (il ne départage plus).
  * - Adéquation = points obtenus / points possibles des critères connus, ramenée sur 100.
@@ -23,6 +24,7 @@ import {
   trancheEffectif,
   type CaracteristiquesScore,
 } from './criteres'
+import { nomDepartement } from './departements'
 
 export { LIBELLES_CRITERE, type CaracteristiquesScore }
 
@@ -46,10 +48,13 @@ export interface LigneDetailScore {
   libelle: string
   /** Valeurs attendues, lisibles (« TPE/PME, Agence ») */
   valeur: string
-  /** Importance du critère (la plus haute de ses valeurs) */
+  /** Importance du critère (la plus haute de ses valeurs) : les points qu'il vaut */
   importance: number
   etat: EtatCritere
+  /** Points obtenus : l'importance pour une valeur prioritaire remplie, la moitié pour une valeur acceptée */
   points: number
+  /** Rempli par une valeur prioritaire (étoile) ? false : par une valeur seulement acceptée */
+  prioritaire: boolean
 }
 
 export interface DetailScore {
@@ -84,6 +89,8 @@ function evaluerGroupe(groupe: Critere[], entreprise: CaracteristiquesScore, auj
   const importance = Math.max(...groupe.map((c) => c.importance))
   const resultats = groupe.map((c) => ({ c, rempli: evaluerCritere(c.critere, c.valeur, entreprise, aujourdhui) }))
   const remplis = resultats.filter((r) => r.rempli === true)
+  // Valeur prioritaire : tous les points du critère ; valeur acceptée : la moitié
+  const meilleur = Math.max(0, ...remplis.map((r) => (r.c.prioritaire ? r.c.importance : r.c.importance / 2)))
   const etat: EtatCritere = estNeutre(groupe)
     ? 'neutre'
     : resultats.every((r) => r.rempli === null)
@@ -96,12 +103,13 @@ function evaluerGroupe(groupe: Critere[], entreprise: CaracteristiquesScore, auj
     critere: groupe[0].critere,
     libelle: LIBELLES_CRITERE[groupe[0].critere],
     valeur: [...groupe]
-      .sort((a, b) => b.importance - a.importance)
-      .map((c) => libelleValeur(c.critere, c.valeur))
+      .sort((a, b) => Number(b.prioritaire) - Number(a.prioritaire))
+      .map((c) => libelleValeur(c.critere, c.valeur) + (c.prioritaire ? ' ★' : ''))
       .join(', '),
     importance,
     etat,
-    points: etat === 'rempli' ? Math.max(...remplis.map((r) => r.c.importance)) : 0,
+    points: etat === 'rempli' ? meilleur : 0,
+    prioritaire: etat === 'rempli' && remplis.some((r) => r.c.prioritaire),
   }
 }
 
@@ -160,7 +168,7 @@ function motRempli(ligne: LigneDetailScore, e: CaracteristiquesScore): string {
     case 'site':
       return MOTS_SITE[e.site_statut] ?? 'site'
     case 'zone':
-      return `dép. ${e.departement}`
+      return e.departement ? nomDepartement(e.departement) : 'zone'
     case 'secteur':
       return 'secteur visé'
     case 'effectif': {
@@ -172,6 +180,25 @@ function motRempli(ligne: LigneDetailScore, e: CaracteristiquesScore): string {
     case 'anciennete':
       return 'entreprise récente'
   }
+}
+
+/** Ajouté après le mot d'un critère rempli par une valeur acceptée, non prioritaire (« Tarn · zone acceptée ») */
+const MOTS_ACCEPTE: Record<TypeCritere, string> = {
+  type_cible: 'type accepté',
+  site: 'besoin accepté',
+  zone: 'zone acceptée',
+  secteur: 'secteur accepté',
+  effectif: 'taille acceptée',
+  etablissements: 'établissements acceptés',
+  anciennete: 'ancienneté acceptée',
+}
+
+/** Mots d'un critère rempli : « Tarn », ou « Tarn · zone acceptée » si la valeur n'est pas prioritaire */
+function motsRempli(ligne: LigneDetailScore, e: CaracteristiquesScore): string[] {
+  if (ligne.prioritaire) return [motRempli(ligne, e)]
+  // « secteur visé · secteur accepté » serait redondant
+  if (ligne.critere === 'secteur') return [MOTS_ACCEPTE.secteur]
+  return [motRempli(ligne, e), MOTS_ACCEPTE[ligne.critere]]
 }
 
 const AUCUN_CRITERE = 'Aucun critère rempli'
@@ -188,7 +215,7 @@ const MOTS_INCONNU: Record<TypeCritere, string> = {
 
 /**
  * Score d'adéquation et sa raison en quelques mots, critères remplis d'abord puis données manquantes
- * (« TPE/PME · site à refaire · dép. 31 · effectif inconnu »).
+ * (« TPE/PME · site à refaire · Tarn · zone acceptée · effectif inconnu »).
  */
 export function calculerScore(
   entreprise: CaracteristiquesScore,
@@ -196,7 +223,7 @@ export function calculerScore(
   aujourdhui: Date = new Date(),
 ): { score_adequation: number; raison_adequation: string } {
   const { score, lignes } = detailScore(entreprise, criteres, aujourdhui)
-  const remplis = lignes.filter((l) => l.etat === 'rempli').map((l) => motRempli(l, entreprise))
+  const remplis = lignes.filter((l) => l.etat === 'rempli').flatMap((l) => motsRempli(l, entreprise))
   // Un critère neutre (tous les types cochés) n'est pas une donnée manquante : il n'apparaît pas
   const inconnus = lignes
     .filter((l) => l.etat === 'inconnu')

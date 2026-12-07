@@ -76,14 +76,14 @@ export const offres: Offre[] = [
 
 /* Critères : par offre (choix multiple = plusieurs lignes) ; offre_id vide = commun (zone) */
 export const criteres: Critere[] = [
-  { ...base('critere', 1), offre_id: OF.sitesWeb, critere: 'type_cible', valeur: 'tpe_pme', importance: 3 },
-  { ...base('critere', 2), offre_id: OF.sitesWeb, critere: 'type_cible', valeur: 'porteur_projet', importance: 3 },
-  { ...base('critere', 3), offre_id: OF.sitesWeb, critere: 'site', valeur: 'pas_de_site', importance: 3 },
-  { ...base('critere', 4), offre_id: OF.outilsMetier, critere: 'type_cible', valeur: 'tpe_pme', importance: 3 },
-  { ...base('critere', 5), offre_id: OF.sousTraitance, critere: 'type_cible', valeur: 'agence', importance: 3 },
-  { ...base('critere', 6), offre_id: null, critere: 'zone', valeur: '31', importance: 2 },
-  { ...base('critere', 7), offre_id: null, critere: 'zone', valeur: '81', importance: 2 },
-  { ...base('critere', 8), offre_id: null, critere: 'zone', valeur: '82', importance: 2 },
+  { ...base('critere', 1), offre_id: OF.sitesWeb, critere: 'type_cible', valeur: 'tpe_pme', importance: 3, prioritaire: true },
+  { ...base('critere', 2), offre_id: OF.sitesWeb, critere: 'type_cible', valeur: 'porteur_projet', importance: 3, prioritaire: true },
+  { ...base('critere', 3), offre_id: OF.sitesWeb, critere: 'site', valeur: 'pas_de_site', importance: 3, prioritaire: true },
+  { ...base('critere', 4), offre_id: OF.outilsMetier, critere: 'type_cible', valeur: 'tpe_pme', importance: 3, prioritaire: true },
+  { ...base('critere', 5), offre_id: OF.sousTraitance, critere: 'type_cible', valeur: 'agence', importance: 3, prioritaire: true },
+  { ...base('critere', 6), offre_id: null, critere: 'zone', valeur: '31', importance: 2, prioritaire: true },
+  { ...base('critere', 7), offre_id: null, critere: 'zone', valeur: '81', importance: 2, prioritaire: false },
+  { ...base('critere', 8), offre_id: null, critere: 'zone', valeur: '82', importance: 2, prioritaire: false },
 ]
 
 /* ---------- Entreprises ---------- */

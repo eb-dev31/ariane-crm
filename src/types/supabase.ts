@@ -228,6 +228,7 @@ export type Database = {
           id: string
           importance: number
           offre_id: string | null
+          prioritaire: boolean
           updated_at: string
           user_id: string
           valeur: string
@@ -239,6 +240,7 @@ export type Database = {
           id?: string
           importance: number
           offre_id?: string | null
+          prioritaire?: boolean
           updated_at?: string
           user_id: string
           valeur: string
@@ -249,6 +251,7 @@ export type Database = {
           id?: string
           importance?: number
           offre_id?: string | null
+          prioritaire?: boolean
           updated_at?: string
           user_id?: string
           valeur?: string

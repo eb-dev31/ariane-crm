@@ -37,4 +37,6 @@ export interface OpportuniteDetaillee extends Opportunite {
   prochaineAction: ActionAvecBrouillon | null
   /** « Score provisoire · 1 critère connu sur 4 » quand la moitié des critères ou moins sont connus, sinon null */
   mentionScore: string | null
+  /** Critères connus sur le total quand le score est provisoire, sinon null (carte du kanban : « 2/4 critères connus ») */
+  criteresConnus: { connus: number; total: number } | null
 }

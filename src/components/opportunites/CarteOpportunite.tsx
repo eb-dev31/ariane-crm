@@ -89,7 +89,8 @@ export default function CarteOpportunite({
       ref={ref}
       aria-label={opportunite.nom}
       className={cn(
-        'flex flex-col gap-3 rounded-carte bg-background p-3.5',
+        // Bordure légère de 1 px : la carte se distingue bien du fond de la colonne
+        'flex flex-col gap-3 rounded-carte border border-border bg-background p-3.5',
         // Carte en cours de glissement : blanche et ombrée pour bien la voir au-dessus des colonnes
         fantome && 'rotate-1 bg-card shadow-lg',
         className,
@@ -116,7 +117,7 @@ export default function CarteOpportunite({
         <Score
           score={opportunite.score}
           raison={raisonAffichee(opportunite.raison_adequation, opportunite.signaux)}
-          mention={opportunite.mentionScore}
+          criteresConnus={opportunite.criteresConnus}
         />
       )}
 

@@ -18,6 +18,7 @@
  */
 import type { Entreprise, SiteStatut, TypeCible, TypeCritere } from '@/types/database'
 import { LIBELLES_SITE_STATUT, LIBELLES_TYPE_CIBLE } from '@/types/libelles'
+import { DEPARTEMENTS, libelleDepartement } from './departements'
 import { POSTES_CRITERE_SECTEUR, codeCouvert, libellePosteNaf } from './naf'
 
 /** Ce que les critères regardent chez une entreprise (ou un porteur de projet sans entreprise) */
@@ -34,6 +35,22 @@ export const LIBELLES_CRITERE: Record<TypeCritere, string> = {
   site: 'Site web',
   etablissements: 'Établissements',
   anciennete: 'Ancienneté',
+}
+
+/** Critères propres à chaque offre, dans l'ordre d'affichage (parcours : les 2 premiers ; Paramètres : tous) */
+export const CRITERES_PAR_OFFRE: TypeCritere[] = ['type_cible', 'site', 'secteur', 'effectif', 'etablissements', 'anciennete']
+/** Critères communs à toutes les offres (criteres.offre_id vide) */
+export const CRITERES_COMMUNS: TypeCritere[] = ['zone']
+/** Critères d'affinage : seulement dans les Paramètres, pas dans le parcours de démarrage */
+export const CRITERES_AFFINAGE: TypeCritere[] = ['secteur', 'effectif', 'etablissements', 'anciennete']
+
+export type Importance = 1 | 2 | 3
+
+/** Importance d'un critère (criteres.importance) : les points qu'il rapporte au score d'adéquation */
+export const LIBELLES_IMPORTANCE: Record<Importance, string> = {
+  1: 'Un plus',
+  2: 'Important',
+  3: 'Très important',
 }
 
 // ===== EFFECTIF =====
@@ -91,12 +108,13 @@ export interface OptionCritere {
 }
 
 /**
- * Valeurs à choisir pour les critères à liste fermée. La zone se saisit (code département).
+ * Valeurs à choisir pour chaque critère (parcours et Paramètres). Zone : les départements.
  * Secteur : sections puis divisions NAF 2025 (regroupées par section dans POSTES_CRITERE_SECTEUR).
  */
 export const OPTIONS_CRITERE: Partial<Record<TypeCritere, OptionCritere[]>> = {
   type_cible: (Object.keys(LIBELLES_TYPE_CIBLE) as TypeCible[]).map((v) => ({ valeur: v, libelle: LIBELLES_TYPE_CIBLE[v] })),
-  site: (['pas_de_site', 'a_refaire', 'renseigne', 'a_verifier'] as SiteStatut[]).map((v) => ({
+  // Besoin repéré : « à vérifier » n'en est pas un (c'est l'absence d'information)
+  site: (['pas_de_site', 'a_refaire', 'renseigne'] as SiteStatut[]).map((v) => ({
     valeur: v,
     libelle: LIBELLES_SITE_STATUT[v],
   })),
@@ -107,11 +125,13 @@ export const OPTIONS_CRITERE: Partial<Record<TypeCritere, OptionCritere[]>> = {
   etablissements: [{ valeur: '2+', libelle: 'Plusieurs établissements' }],
   anciennete: [{ valeur: 'moins_3_ans', libelle: 'Créée il y a moins de 3 ans' }],
   secteur: POSTES_CRITERE_SECTEUR.flatMap((s) => [{ valeur: s.valeur, libelle: s.libelle }, ...s.divisions]),
+  zone: DEPARTEMENTS.map(([code]) => ({ valeur: code, libelle: libelleDepartement(code) })),
 }
 
 /** Valeur d'un critère, lisible par un humain (« TPE/PME », « Site à refaire », « Département 31 »…) */
 export function libelleValeur(critere: TypeCritere, valeur: string): string {
-  if (critere === 'zone') return `Département ${valeur}`
+  if (critere === 'zone') return libelleDepartement(valeur)
+  if (critere === 'site') return LIBELLES_SITE_STATUT[valeur as SiteStatut] ?? valeur
   if (critere === 'secteur') return libellePosteNaf(valeur)
   return OPTIONS_CRITERE[critere]?.find((o) => o.valeur === valeur)?.libelle ?? valeur
 }

@@ -82,8 +82,9 @@ export default function Kanban({ opportunites, onDemanderChangement }: KanbanPro
       onDragCancel={() => setEnCours(null)}
       accessibility={{ announcements: annonces }}
     >
-      {/* relative : les textes sr-only (position absolue) restent dans la zone de défilement au lieu d'élargir la page */}
-      <div className="relative -mx-4 overflow-x-auto px-4 pb-3 md:-mx-8 md:px-8">
+      {/* relative : les textes sr-only (position absolue) restent dans la zone de défilement au lieu d'élargir la page.
+          pt-2 / -mt-2 : place pour le contour pointillé d'une colonne survolée, sinon coupé en haut par le défilement */}
+      <div className="relative -mx-4 -mt-2 overflow-x-auto px-4 pt-2 pb-3 md:-mx-8 md:px-8">
         <div className="flex min-w-max items-start gap-4">
           {ORDRE_ETAPES.map((etape) => (
             <ColonneKanban key={etape} etape={etape} nombre={groupes[etape].length} total={totalMontant(groupes[etape])}>

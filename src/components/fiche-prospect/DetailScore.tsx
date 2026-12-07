@@ -28,6 +28,14 @@ const TEXTES: Record<EtatCritere, string> = {
 
 const SIGNAUX = Object.keys(LIBELLES_SIGNAL) as SignalPotentiel[]
 
+/** Points avec une virgule (une valeur acceptée rapporte la moitié : 1,5) */
+const formatPoints = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
+
+function texteEtat(ligne: { etat: EtatCritere; prioritaire: boolean }): string {
+  if (ligne.etat === 'rempli' && !ligne.prioritaire) return 'Rempli par une valeur acceptée (moitié des points)'
+  return TEXTES[ligne.etat]
+}
+
 interface DetailScoreProps {
   evaluation: EvaluationOpportunite
   /** Signaux cochés de la carte ; null : pas de carte, donc pas de potentiel à cocher */
@@ -88,7 +96,7 @@ export default function DetailScore({ evaluation, signaux, onSignaux }: DetailSc
                     {ligne.libelle} : {ligne.valeur}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {TEXTES[ligne.etat]} · importance {ligne.importance} sur 3
+                    {texteEtat(ligne)} · {formatPoints.format(ligne.importance)} point{ligne.importance > 1 ? 's' : ''} possible{ligne.importance > 1 ? 's' : ''}
                   </p>
                 </div>
                 {ligne.etat === 'inconnu' || ligne.etat === 'neutre' ? (
@@ -98,7 +106,7 @@ export default function DetailScore({ evaluation, signaux, onSignaux }: DetailSc
                   </span>
                 ) : (
                   <span className="shrink-0 font-semibold tabular-nums">
-                    +{ligne.points}
+                    +{formatPoints.format(ligne.points)}
                     <span className="sr-only"> point{ligne.points > 1 ? 's' : ''}</span>
                   </span>
                 )}

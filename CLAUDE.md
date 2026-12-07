@@ -47,6 +47,7 @@ src/
   components/opportunites/     composants du kanban (CarteOpportunite…)
   components/fiche-prospect/   composants de la fiche prospect
   components/tableau-de-bord/  composants du tableau de bord (LigneAction…)
+  components/parametres/       composants des Paramètres (BlocOffres, LigneCritere…)
   pages/              un fichier par écran
   layouts/            AppLayout (barre latérale + en-tête)
   lib/supabase.ts     client Supabase
@@ -62,7 +63,7 @@ maquettes/
 ```
 
 Règles d'organisation :
-- `src/components/` est rangé **par groupe, un dossier par groupe** (layout, commun, opportunites, fiche-prospect, tableau-de-bord). Un composant utilisé par un seul écran va dans le dossier de cet écran ; dès qu'il sert à deux écrans, il passe dans `commun/`.
+- `src/components/` est rangé **par groupe, un dossier par groupe** (layout, commun, opportunites, fiche-prospect, tableau-de-bord, parametres). Un composant utilisé par un seul écran va dans le dossier de cet écran ; dès qu'il sert à deux écrans, il passe dans `commun/`.
 - **Pas de SCSS** (incompatible avec Tailwind v4). Le style passe par les classes Tailwind et les variables du thème. Si un groupe a besoin de CSS sur mesure, crée un fichier `.css` dans son dossier (ex. `components/opportunites/opportunites.css`), importé dans `src/index.css`.
 
 Routes (en français) : `/connexion`, `/bienvenue` (parcours de démarrage), `/tableau-de-bord`, `/opportunites`, `/prospects`, `/prospects/:id` (entreprise), `/prospects/contact/:id` (porteur de projet sans entreprise), `/rendez-vous`, `/parametres`, `/aide`.
@@ -100,6 +101,10 @@ Routes (en français) : `/connexion`, `/bienvenue` (parcours de démarrage), `/t
 - **Tags de catégorie** : TPE/PME = `tag-bleu`, Porteur de projet = `tag-rose`, Agence = `tag-violet` (fond + texte `-text` assorti), ESN = famille orange (`bg-orange-pastel` + `text-orange-texte`, choisi le 4 déc.).
 - Graphiques : variables `chart-1` à `chart-5` (les couleurs des familles).
 - Drop sur une colonne du kanban : contour en pointillé de 2 px, `outline-violet/40`.
+- Onglets (`TabsList variant="line"`, historique de la fiche, Paramètres) : onglet actif en `text-violet-texte` souligné d'un trait `primary` de 3 px, curseur main (réglé dans `components/ui/tabs.tsx`).
+- Bouton icône rond inactif (ex. flèche « Monter » de la première offre) : `bg-violet-pastel`, icône et bordure de 1 px `violet-texte/45`, plutôt que gris.
+- Cartes du kanban : bordure de 1 px `border-border` sur le fond `bg-background`.
+- Couleur `destructive` (danger) : #d0202f depuis le 7 déc. (plus vive que #ae2941, toujours AA).
 
 ### Fenêtres (modales)
 
@@ -117,7 +122,7 @@ Routes (en français) : `/connexion`, `/bienvenue` (parcours de démarrage), `/t
 ### Icônes
 
 - **Uniquement Phosphor Icons** (`@phosphor-icons/react`), aucune autre bibliothèque visible dans l'interface. `components.json` a `iconLibrary: phosphor` : les composants shadcn installés avec la CLI utilisent déjà Phosphor.
-- Réglages par défaut via `IconContext.Provider` (dans `main.tsx`) : taille 20 px, **graisse `fill` partout**. Seule exception : le chevron « Replier le menu » en `bold`.
+- Réglages par défaut via `IconContext.Provider` (dans `main.tsx`) : taille 20 px, **graisse `fill` partout**. Exceptions : le chevron « Replier le menu » en `bold`, et l'étoile « prioritaire » des Paramètres : pleine en jaune `text-etoile` (#ffc000) avec un contour `text-etoile-contour` (#b07d00) quand elle est allumée, contour `regular` gris quand elle est éteinte (la forme, et pas seulement la couleur, dit si elle est active).
 - Icônes fixées : menu « ⋯ » = `DotsThreeOutline`, Opportunités = `Lightbulb`, Rendez-vous = `CalendarCheck`, Aujourd'hui = `CalendarDots`, En retard = `Warning`, jours d'affilée = `Fire` (orange), IA = `Sparkle`.
 - Icône décorative à côté d'un texte : `aria-hidden="true"`. Icône seule dans un bouton : `aria-label` sur le bouton.
 
@@ -168,6 +173,7 @@ Pas de culpabilisation : une semaine manquée affiche un message neutre et encou
   4. Ses premiers prospects (ouvre F1).
 - Étapes 2 à 4 : bouton « Plus tard ». Jamais un champ vide sans exemple ni choix.
 - Tout se retrouve et se modifie dans `/parametres`. Modifier les offres ou les critères recalcule le score de tous les prospects.
+- `/parametres` : offres (ajout, modification, ordre, retrait = archivage, jamais la dernière), client idéal par offre (type de client, besoin repéré, puis « Pour affiner » : secteur, effectif, établissements, ancienneté), zone commune (départements), rythme (jours, délai de relance), profil. Client idéal en onglets (une offre = un onglet, point sur l'onglet d'une offre sans critère). Une importance par critère : 1 « Un plus », 2 « Important », 3 « Très important ». Chaque valeur cochée peut recevoir une **étoile « prioritaire »** (même composant pour la zone). Chaque changement est enregistré tout de suite, profil compris (en quittant le champ).
 - Critères d'affinage, **uniquement dans `/parametres`** (pas dans le parcours) : effectif (tranches seul·e / 1 à 9 / 10 à 49 / 50 et plus, converties depuis les codes INSEE : voir `criteres` dans « Données »), nombre d'établissements, ancienneté de l'entreprise, secteur (facultatif).
 
 ### F3 — Opportunités (kanban) et score (Must)
@@ -254,7 +260,7 @@ Noms en français, sans accents. Toutes les tables ont `id uuid`, `user_id` (→
 
 - `profils` (créé automatiquement à l'inscription, `id` = `auth.users.id`) : prenom, nom, rythme (quotidien / hebdo), jours (liste), delai_relance (7), parcours_termine, est_demo, persona_demo. Pas d'objectif du mois. « Bonjour Elise » et « Elise B » se calculent depuis prenom / nom.
 - `offres` : nom, description (une phrase, envoyée à l'IA), ordre, archivee_le. 1 à 5 par utilisateur.
-- `criteres` : offre_id (**vide = critère commun à toutes les offres**, ex. la zone), critere (type_cible, secteur, zone, effectif, site, etablissements, anciennete), valeur, importance (1 à 3). **Choix multiple = plusieurs lignes** du même critère (ex. type_cible tpe_pme + agence ; zone 31 + 82). Convention des valeurs, codée **uniquement** dans `src/lib/criteres.ts` (score, parcours et Paramètres s'en servent) :
+- `criteres` : offre_id (**vide = critère commun à toutes les offres**, ex. la zone), critere (type_cible, secteur, zone, effectif, site, etablissements, anciennete), valeur, importance (1 à 3, la même pour toutes les valeurs d'un critère), prioritaire (étoile : tous les points ; sinon la moitié). **Choix multiple = plusieurs lignes** du même critère (ex. type_cible tpe_pme + agence ; zone 31 + 82). Convention des valeurs, codée **uniquement** dans `src/lib/criteres.ts` (score, parcours et Paramètres s'en servent) :
   - `type_cible` : valeur de l'enum (tpe_pme, porteur_projet, agence, esn), comparée à `entreprises.type_cible` ;
   - `site` : valeur de l'enum site_statut (pas_de_site, a_refaire, renseigne, a_verifier), comparée à `entreprises.site_statut` ; une entreprise « à vérifier » = site inconnu ;
   - `zone` : code du département (« 31 »), comparé à `entreprises.departement`. Pas de région ;
@@ -262,7 +268,7 @@ Noms en français, sans accents. Toutes les tables ont `id uuid`, `user_id` (→
   - `effectif` : tranche Ariane `seul`, `1-9`, `10-49`, `50+`, calculée depuis le code de tranche INSEE de l'entreprise : NN (non employeuse) et 00 (0 salarié) → seul ; 01, 02, 03 → 1-9 ; 11, 12 → 10-49 ; 21 et au-delà → 50+ ; code absent → inconnu ;
   - `etablissements` : « 2+ » = `nb_etablissements` >= 2 ;
   - `anciennete` : « moins_3_ans » = `date_creation` il y a moins de 3 ans.
-  - Donnée manquante côté entreprise = critère ignoré, signalé dans la raison. Les lignes d'un même critère (même offre, même type) comptent comme un seul critère : rempli si une valeur l'est, il rapporte l'importance de la meilleure valeur remplie, sur l'importance la plus haute du groupe.
+  - Donnée manquante côté entreprise = critère ignoré, signalé dans la raison. Les lignes d'un même critère (même offre, même type) comptent comme un seul critère, qui vaut son importance : rempli par une valeur **prioritaire** (`criteres.prioritaire`, étoile), il rapporte tous ses points ; par une valeur seulement **acceptée**, la moitié, et la raison le précise (« Tarn · zone acceptée »).
 - `entreprises` : nom (**nom affiché**, saisi par l'utilisateur), raison_sociale (officielle, base Sirene ; la détection de doublons compare les deux noms), siret, adresse, code_postal, ville, departement, secteur_code (**NAF 2025**, sous-classe, ex. 10.71H), secteur_libelle (libellé officiel du code, modifiable), effectif (code de tranche INSEE), type_cible, site_web, site_statut (renseigne, pas_de_site, a_refaire, a_verifier), auto_completee, date_creation, nb_etablissements (établissements ouverts de l'entreprise), est_siege et ville_siege (l'établissement enregistré est-il le siège, sinon où est le siège), google_place_id, archivee_le.
 - `contacts` : prenom, nom, email, telephone, linkedin, pseudonymise_le. **Pas d'entreprise ni de fonction ici** : elles sont dans `postes`.
 - `postes` : contact_id, entreprise_id, fonction, statut (actif, a_quitte), debut, fin. **Un seul poste actif par contact** (index unique). Sert au parcours « Anciennement chez… ».
@@ -304,6 +310,7 @@ Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou 
 7. **Automatisation** : brancher Claude Cowork sur la table `actions` (ou plan B).
 8. **Finitions** : responsive, accessibilité (test clavier + lecteur d'écran), états vides, célébration.
 9. **Non prioritaire, en dernier** : badges de « Ma progression », amélioration des pages Prospects et Rendez-vous.
+10. **À faire plus tard** : une page « Design system » (couleurs, typographie, boutons, composants), accessible par un lien depuis les Paramètres.
 
 ## Mise en ligne (Vercel)
 
@@ -369,6 +376,7 @@ Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou 
 - Nom affiché ≠ raison sociale (colonne `raison_sociale`), alerte non bloquante, doublons sur les deux noms.
 - Recherche d'entreprise limitée à la ville, sinon aux départements de prospection ; 3 résultats, « Voir plus » jusqu'à 10, « Aucune ne correspond ».
 - Fenêtres en 3 tailles S / M / L.
+- Paramètres : étoile « prioritaire » par valeur (valeur cochée = moitié des points du critère, avec étoile = tous), libellés d'importance « Un plus / Important / Très important », client idéal en onglets, profil enregistré en quittant le champ. Critères existants passés en prioritaire par la migration (scores inchangés).
 
 Si tu trouves un nouvel écart en codant, signale-le-moi au lieu de choisir seul.
 

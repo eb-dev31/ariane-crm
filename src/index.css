@@ -34,8 +34,11 @@
   --muted-foreground: oklch(0.476 0.044 289.0); /* #5b5974 */
   --accent: oklch(0.950 0.027 289.0); /* #edecff */
   --accent-foreground: oklch(0.237 0.047 289.0); /* #1e1a33 */
-  --destructive: oklch(0.500 0.168 16.1); /* #ae2941 */
+  --destructive: oklch(0.553 0.207 24.1); /* #d0202f, AA : 5,3:1 sur blanc, 5,0:1 sur le fond, 4,6:1 sur destructive/10 */
   --destructive-foreground: oklch(1.000 0.000 0); /* #ffffff */
+  /* Étoile « prioritaire » : jaune (1,6:1 sur blanc, trop clair seul) + contour doré (3,6:1) pour la lisibilité */
+  --etoile: oklch(0.842 0.173 84.6); /* #ffc000 */
+  --etoile-contour: oklch(0.625 0.129 79.9); /* #b07d00 */
   --border: oklch(0.940 0.016 289.0); /* #eaeaf6 */
   --input: oklch(0.628 0.039 289.0); /* #87859f */
   --ring: oklch(0.521 0.228 289.0); /* #6d3fe0 */
@@ -141,6 +144,8 @@
   --accent-foreground: oklch(0.955 0.016 289.0); /* #efeffb */
   --destructive: oklch(0.702 0.189 22.2); /* #ff6467 */
   --destructive-foreground: oklch(0.237 0.047 289.0); /* #1e1a33 */
+  --etoile: oklch(0.842 0.173 84.6); /* #ffc000 */
+  --etoile-contour: oklch(0.842 0.173 84.6); /* #ffc000 : assez contrasté sur fond sombre */
   --border: oklch(0.286 0.049 289.0); /* #2a2641 */
   --input: oklch(0.522 0.052 289.0); /* #686586 */
   --ring: oklch(0.709 0.159 289.0); /* #9f8efd */
@@ -245,6 +250,8 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-etoile: var(--etoile);
+  --color-etoile-contour: var(--etoile-contour);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
