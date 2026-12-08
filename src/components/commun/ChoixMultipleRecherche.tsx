@@ -23,8 +23,11 @@ interface ChoixMultipleRechercheProps {
   options: OptionChoix[]
   valeurs: ValeurCritere[]
   onChange: (valeurs: ValeurCritere[]) => void
-  /** Étoile d'une valeur choisie : prioritaire (tous les points) ou seulement acceptée (la moitié) */
-  onPrioritaire: (valeur: string, prioritaire: boolean) => void
+  /**
+   * Étoile d'une valeur choisie : prioritaire (bonus de 10 points) ou non.
+   * Sans elle (parcours de démarrage), pas d'étoile.
+   */
+  onPrioritaire?: (valeur: string, prioritaire: boolean) => void
   /** Libellé d'une valeur choisie, pour son étiquette (par défaut, le libellé de l'option) */
   libelleEtiquette?: (valeur: string) => string
 }
@@ -97,7 +100,11 @@ export default function ChoixMultipleRecherche({
                 key={valeur}
                 className="inline-flex max-w-full min-w-0 items-center gap-1 rounded-full bg-background py-1 pr-1 pl-2 text-sm"
               >
-                <BoutonPrioritaire libelle={libelle} prioritaire={prioritaire} onChange={(p) => onPrioritaire(valeur, p)} />
+                {onPrioritaire ? (
+                  <BoutonPrioritaire libelle={libelle} prioritaire={prioritaire} onChange={(p) => onPrioritaire(valeur, p)} />
+                ) : (
+                  <span aria-hidden="true" className="w-1" />
+                )}
                 <span className="truncate" title={libelle}>
                   {libelle}
                 </span>

@@ -3,6 +3,7 @@ import { CheckCircleIcon, CircleDashedIcon, MinusCircleIcon, QuestionIcon } from
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import {
+  BONUS_PRIORITAIRE,
   LIBELLES_SIGNAL,
   POINTS_PAR_SIGNAL,
   mentionProvisoire,
@@ -28,11 +29,10 @@ const TEXTES: Record<EtatCritere, string> = {
 
 const SIGNAUX = Object.keys(LIBELLES_SIGNAL) as SignalPotentiel[]
 
-/** Points avec une virgule (une valeur acceptée rapporte la moitié : 1,5) */
 const formatPoints = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
 
 function texteEtat(ligne: { etat: EtatCritere; prioritaire: boolean }): string {
-  if (ligne.etat === 'rempli' && !ligne.prioritaire) return 'Rempli par une valeur acceptée (moitié des points)'
+  if (ligne.etat === 'rempli' && ligne.prioritaire) return `Rempli par une valeur prioritaire (bonus de ${BONUS_PRIORITAIRE} points)`
   return TEXTES[ligne.etat]
 }
 

@@ -31,6 +31,8 @@ const DESCRIPTION_MAX = 300
 interface DialogueOffreProps {
   /** undefined : fermée ; null : nouvelle offre ; Offre : modification */
   offre: Offre | null | undefined
+  /** Nouvelle offre : exemple choisi avant d'ouvrir la fenêtre (champs pré-remplis, modifiables) */
+  exemple?: Pick<Offre, 'nom' | 'description'> | null
   onFermer: () => void
   onEnregistrer: (champs: Pick<Offre, 'nom' | 'description'>) => void
 }
@@ -39,15 +41,16 @@ export default function DialogueOffre(props: DialogueOffreProps) {
   return (
     <Dialog open={props.offre !== undefined} onOpenChange={(o) => !o && props.onFermer()}>
       <ContenuDialogue taille="m">
-        {props.offre !== undefined && <Formulaire key={props.offre?.id ?? 'nouvelle'} {...props} offre={props.offre} />}
+        {props.offre !== undefined && <Formulaire key={props.offre?.id ?? `nouvelle-${props.exemple?.nom ?? ''}`} {...props} offre={props.offre} />}
       </ContenuDialogue>
     </Dialog>
   )
 }
 
-function Formulaire({ offre, onEnregistrer }: DialogueOffreProps & { offre: Offre | null }) {
-  const [nom, setNom] = useState(offre?.nom ?? '')
-  const [description, setDescription] = useState(offre?.description ?? '')
+function Formulaire({ offre, exemple, onEnregistrer }: DialogueOffreProps & { offre: Offre | null }) {
+  const depart = offre ?? exemple
+  const [nom, setNom] = useState(depart?.nom ?? '')
+  const [description, setDescription] = useState(depart?.description ?? '')
   const [erreurs, setErreurs] = useState<{ nom?: string; description?: string }>({})
 
   function enregistrer(e: FormEvent) {

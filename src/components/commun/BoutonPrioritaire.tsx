@@ -10,8 +10,8 @@ interface BoutonPrioritaireProps {
 }
 
 /**
- * Étoile « prioritaire » d'une valeur cochée : allumée (pleine, jaune avec un contour doré), la valeur rapporte
- * tous les points du critère ; éteinte (contour gris), la moitié. La forme change, pas seulement la couleur,
+ * Étoile « prioritaire » d'une valeur cochée : allumée (pleine, jaune avec un contour doré), la valeur ajoute un bonus
+ * de 10 points à l'adéquation ; éteinte (contour gris), pas de bonus. La forme change, pas seulement la couleur,
  * et l'état est donné aux lecteurs d'écran par aria-pressed.
  */
 export default function BoutonPrioritaire({ libelle, prioritaire, onChange }: BoutonPrioritaireProps) {
@@ -24,7 +24,7 @@ export default function BoutonPrioritaire({ libelle, prioritaire, onChange }: Bo
       className="relative shrink-0 after:absolute after:-inset-2"
       aria-pressed={prioritaire}
       aria-label={`Prioritaire : ${libelle}`}
-      title={prioritaire ? 'Prioritaire : tous les points' : 'Acceptée : la moitié des points. Cliquez pour la rendre prioritaire.'}
+      title={prioritaire ? 'Prioritaire : bonus de 10 points' : 'Cliquez pour la rendre prioritaire (bonus de 10 points).'}
       onClick={() => onChange(!prioritaire)}
     >
       {prioritaire ? (

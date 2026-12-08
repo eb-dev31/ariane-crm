@@ -9,7 +9,7 @@ import BlocClientIdeal from '@/components/parametres/BlocClientIdeal'
 import BlocOffres from '@/components/parametres/BlocOffres'
 import BlocProfil from '@/components/parametres/BlocProfil'
 import BlocRythme from '@/components/parametres/BlocRythme'
-import LigneCritere from '@/components/parametres/LigneCritere'
+import LigneCritere from '@/components/commun/LigneCritere'
 
 /**
  * Paramètres : offres, client idéal par offre, zone (commune à toutes les offres), rythme et profil.

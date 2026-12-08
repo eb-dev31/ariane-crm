@@ -52,7 +52,7 @@ export function lignesCritere(criteres: Critere[], offreId: string | null, crite
   return criteres.filter((c) => c.offre_id === offreId && c.critere === critere)
 }
 
-/** Une valeur cochée, prioritaire (étoile : tous les points) ou seulement acceptée (la moitié) */
+/** Une valeur cochée, prioritaire ou non (étoile : bonus de 10 points sur l'adéquation) */
 export interface ValeurCritere {
   valeur: string
   prioritaire: boolean

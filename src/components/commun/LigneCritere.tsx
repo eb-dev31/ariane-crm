@@ -53,13 +53,18 @@ interface LigneCritereProps {
   criteres: Critere[]
   /** Annonce le changement aux lecteurs d'écran */
   annoncer: (message: string) => void
+  /**
+   * Étoile « prioritaire » sur chaque valeur cochée (Paramètres) : bonus de 10 points.
+   * Le parcours de démarrage ne la montre pas, pour rester simple.
+   */
+  avecEtoile?: boolean
 }
 
 /**
  * Un critère du client idéal, enregistré à chaque changement : les valeurs visées (choix multiple),
- * chacune prioritaire (étoile, tous les points) ou seulement acceptée (la moitié), et l'importance du critère.
+ * chacune pouvant être prioritaire (étoile, bonus de 10 points), et l'importance du critère.
  */
-export default function LigneCritere({ offreId, critere, criteres, annoncer }: LigneCritereProps) {
+export default function LigneCritere({ offreId, critere, criteres, annoncer, avecEtoile = true }: LigneCritereProps) {
   const lignes = lignesCritere(criteres, offreId, critere)
   const valeurs: ValeurCritere[] = lignes.map((l) => ({ valeur: l.valeur, prioritaire: l.prioritaire }))
   const cochee = (valeur: string) => valeurs.find((v) => v.valeur === valeur)
@@ -85,7 +90,7 @@ export default function LigneCritere({ offreId, critere, criteres, annoncer }: L
     enregistrer(
       valeurs.map((v) => (v.valeur === valeur ? { ...v, prioritaire } : v)),
       importance,
-      prioritaire ? `${libelle} prioritaire : tous les points.` : `${libelle} acceptée : la moitié des points.`,
+      prioritaire ? `${libelle} prioritaire : bonus de 10 points.` : `${libelle} n’est plus prioritaire.`,
     )
   }
 
@@ -103,7 +108,7 @@ export default function LigneCritere({ offreId, critere, criteres, annoncer }: L
                 options={recherche.options}
                 valeurs={valeurs}
                 onChange={(v) => enregistrer(v)}
-                onPrioritaire={etoiler}
+                onPrioritaire={avecEtoile ? etoiler : undefined}
                 libelleEtiquette={(v) => libelleValeur(critere, v)}
               />
             ) : (
@@ -121,7 +126,7 @@ export default function LigneCritere({ offreId, critere, criteres, annoncer }: L
                       <Label htmlFor={idOption} className="font-normal">
                         {o.libelle}
                       </Label>
-                      {valeur && (
+                      {valeur && avecEtoile && (
                         <BoutonPrioritaire
                           libelle={o.libelle}
                           prioritaire={valeur.prioritaire}
