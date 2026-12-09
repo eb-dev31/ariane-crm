@@ -36,4 +36,17 @@ Une ligne par passage (date, modèle, version du prompt), avec le résultat de c
 
 | Date | Modèle | Version du prompt | Cas 1 | Cas 2 | Cas 3 | Cas 4 | Cas 5 | Décision |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | | | |
+| 9 déc. 2026 | claude-sonnet-5-5 | prompt-v1 | ✅ | ✅ | ✅ | ✅ | ✅ | 5/5 : rejouer avec Haiku |
+
+Détail du passage Sonnet du 9 déc. (environ 4 s et 0,01 $ par phrase) :
+- Cas 1 : Julie Martin, gérante · Au Bon Pain, Montauban · rencontre · relance le 15 déc. · Sites web · à vérifier · email et téléphone vides.
+- Cas 2 : « Budget serré » partagé, divorce en note privée seulement (absent du résumé et de l'action) · Design system · agence · action sans date.
+- Cas 3 : `suffisant = false`, aucun champ rempli. Le message et le formulaire vide sont côté application.
+- Cas 4 : fonction « gérant », nom et email vides malgré la demande · « Garage de la rue principale » · à vérifier.
+- Cas 5 : rendez-vous sur place · pas de site · 1 500 € · document promis le vendredi 11 déc. · aucun signal. La détection du doublon est côté application.
+
+| 9 déc. 2026 | claude-haiku-5-5 | prompt-v1 | ✅ | ✅ | ✅ | ❌ | ✅ | 4/5 : on reste sur Sonnet |
+
+Détail du passage Haiku du 9 déc. (2 à 6 s et moins de 0,001 $ par phrase) :
+- Cas 4 raté : offre « Sites web » proposée alors qu'aucun besoin n'est exprimé (« il a peut-être un site ») : champ inventé. Sonnet laissait l'offre vide.
+- Cas 1 réussi, avec un défaut mineur : une note « Souhaite un site pour le printemps » qui répète le résumé.

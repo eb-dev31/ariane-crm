@@ -9,6 +9,7 @@ Cibles de prospection : TPE/PME, porteurs de projet, agences web (sous-traitance
 **Documents de référence** (à lire avant de coder une fonctionnalité) :
 - `docs/prd.md` : le PRD complet (fonctionnalités, règles, parcours, critères d'acceptation, hors périmètre), copie du PRD Notion relevée le 4 déc. (Notion reste la référence : ne pas modifier Notion, aligner la copie).
 - `docs/tests-ia.md` : les 5 cas de test de l'agent « saisie en une phrase » (F1) et la règle de passage Sonnet → Haiku, à jouer avant de valider l'étape IA (copie de la page Notion du cours, qui reste la référence).
+- `docs/decisions-techniques.md` : les choix techniques et leur justification, pour la soutenance. À compléter à chaque décision importante.
 - `supabase/migrations/` : le schéma de la base, **source de vérité pour les données** (voir « Données »).
 - `maquettes/` : wireframes en gris des 3 écrans principaux.
 - `globals.css` : le thème (design system), à copier dans `src/index.css`.
@@ -32,7 +33,7 @@ Personas : **Laure** (principale — product designer, prospecte en panique, oub
 | Base de données, connexion, back-end | Supabase, **région Paris (eu-west-3)** : Postgres, Auth (email + mot de passe), RLS, Storage (documents), Edge Functions (appels à l'IA) |
 | Schéma de base | Fichiers SQL versionnés dans `supabase/migrations/` (Supabase CLI), jamais de modification « à la main » non tracée |
 | Données entreprises | API Recherche d'entreprises de l'État (recherche par nom + ville ou SIRET, sans clé) |
-| IA | **API Claude (Anthropic)**, appelée **uniquement depuis une Edge Function**. Modèle intermédiaire au départ (Sonnet, `claude-sonnet-5-5`) ; passage à Haiku (`claude-haiku-5-5`) si les 5 cas de test de `docs/tests-ia.md` passent. Conditions : pas d'entraînement sur les données envoyées, suppression sous 30 jours |
+| IA | **API Claude (Anthropic)**, appelée **uniquement depuis une Edge Function**. Modèle : **Sonnet (`claude-sonnet-5-5`), retenu le 9 déc.** après les tests de `docs/tests-ia.md` (Haiku `claude-haiku-5-5` : 4 cas sur 5, voir « Tranchés (9 déc.) »). Conditions : pas d'entraînement sur les données envoyées, suppression sous 30 jours |
 | Automatisation | Claude Cowork, qui écrit dans la table `actions` (hors de l'app : l'app affiche seulement ce qui s'y trouve) |
 | Code source | GitHub |
 | Mise en ligne | Vercel, déploiement automatique depuis GitHub, HTTPS |
@@ -381,6 +382,12 @@ Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou 
 **Tranchés (8 déc., étoile et parcours)** :
 - La règle « valeur sans étoile = moitié des points » est annulée. Une valeur cochée rapporte tous les points du critère ; une valeur étoilée ajoute un bonus de 10 points à l'adéquation (au plus 100). Ajouter une étoile ne fait jamais baisser un score. La raison affiche l'étoile (« ★ Haute-Garonne »).
 - Parcours de démarrage : sans étoile ; un seul bouton par étape (« Passer cette étape » tant que rien n'est rempli, puis « Continuer » / « Terminer »), à la place de « Plus tard » + « Continuer » qui faisaient la même chose.
+
+**Tranchés (9 déc., modèle de l'IA)** — Sonnet plutôt que Haiku pour la saisie en une phrase :
+- Les 5 cas de `docs/tests-ia.md` ont été joués avec le même prompt (`prompt-v1`) sur les deux modèles. **Sonnet : 5 sur 5. Haiku : 4 sur 5** : au cas 4 (« piégé »), Haiku propose l'offre « Sites web » alors qu'aucun besoin n'est exprimé, donc un champ inventé.
+- Règle de décision : Haiku seulement s'il réussit les 5 cas. La règle « l'IA n'invente rien » prime sur l'économie.
+- Ce que coûte ce choix : environ 0,01 $ par phrase avec Sonnet contre moins de 0,001 $ avec Haiku, soit quelques dizaines de centimes par mois à l'usage prévu. Même temps de réponse (2 à 6 s).
+- Le modèle se change sans toucher au code : secret `MODELE_IA` de l'Edge Function. Retenter Haiku = nouveau prompt, puis rejouer les 5 cas sur les deux modèles (page `/tests-ia`, en développement).
 
 Si tu trouves un nouvel écart en codant, signale-le-moi au lieu de choisir seul.
 

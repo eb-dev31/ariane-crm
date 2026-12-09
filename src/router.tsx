@@ -13,6 +13,7 @@ import Parametres from '@/pages/Parametres'
 import Prospects from '@/pages/Prospects'
 import RendezVous from '@/pages/RendezVous'
 import TableauDeBord from '@/pages/TableauDeBord'
+import TestsIA from '@/pages/TestsIA'
 
 const infos = (i: InfosRoute) => i
 
@@ -44,6 +45,10 @@ export const router = createBrowserRouter([
           { path: '/rendez-vous', element: <RendezVous />, handle: infos({ titre: 'Rendez-vous' }) },
           { path: '/parametres', element: <Parametres />, handle: infos({ titre: 'Paramètres' }) },
           { path: '/aide', element: <Aide />, handle: infos({ titre: 'Aide' }) },
+          // Développement seulement : les 5 cas de test de l'agent « saisie en une phrase » (docs/tests-ia.md)
+          ...(import.meta.env.DEV
+            ? [{ path: '/tests-ia', element: <TestsIA />, handle: infos({ titre: 'Tests de l’IA' }) }]
+            : []),
         ],
       },
     ],
