@@ -2,23 +2,28 @@
  * Edge Function « ajout-une-phrase » (F1, agent A).
  * Reçoit une phrase, renvoie une fiche proposée (contact, entreprise, échange, action, carte, notes).
  * N'enregistre rien dans les tables métier : l'utilisateur valide dans l'application.
- * Seule écriture : une ligne dans agent_logs (service_role), à chaque passage.
+ * Seule écriture : une ligne dans agent_logs (service_role), à chaque passage. Par défaut, entree et sortie
+ * n'y gardent que la structure (champs remplis, nombre de notes et de notes privées, statut) : à ce stade,
+ * la phrase n'est pas validée (elle n'est enregistrée, dans l'échange, qu'au clic sur « Valider »).
  *
  * Secrets : ANTHROPIC_API_KEY (à ajouter dans Supabase), SUPABASE_URL, SUPABASE_ANON_KEY et
- * SUPABASE_SERVICE_ROLE_KEY (fournis automatiquement). MODELE_IA facultatif (Sonnet par défaut).
+ * SUPABASE_SERVICE_ROLE_KEY (fournis automatiquement). Facultatifs : MODELE_IA (Sonnet par défaut),
+ * LOGS_DETAILLES (« true » : phrase et fiche complètes dans le journal, pour les tests ; à désactiver ensuite).
  */
 import Anthropic from 'npm:@anthropic-ai/sdk@1'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 import { formatReponse, PROMPT_SYSTEME, VERSION_PROMPT, type Proposition } from './prompt.ts'
 
-const NOM_AGENT = 'saisie_une_phrase'
+const NOM_AGENT = 'saisie_phrase'
 /** Modèles autorisés et leur prix ($ par million de jetons, entrée / sortie) */
 const MODELES: Record<string, [number, number]> = {
   'claude-sonnet-5-5': [2, 10],
   'claude-haiku-5-5': [0.1, 0.5],
 }
 const MODELE_DEFAUT = Deno.env.get('MODELE_IA') ?? 'claude-sonnet-5-5'
+/** Journal détaillé (phrase et fiche complètes) seulement si le secret LOGS_DETAILLES vaut true : pour les tests */
+const LOGS_DETAILLES = Deno.env.get('LOGS_DETAILLES') === 'true'
 const LONGUEUR_MAX = 2000
 
 const CORS = {
@@ -66,6 +71,28 @@ function verifier(p: Proposition, phrase: string, idsOffres: string[], jour: str
   // Une action datée dans le passé n'a pas de sens : l'application proposera une date selon le rythme
   if (p.action && p.action.date && (!estDate(p.action.date) || p.action.date < jour)) p.action.date = null
   return p
+}
+
+/** Chemins des champs remplis (« contact.prenom », « action.date »…), sans leur contenu */
+function champsRemplis(valeur: unknown, chemin = ''): string[] {
+  if (valeur === null || valeur === undefined || valeur === '') return []
+  if (Array.isArray(valeur)) return []
+  if (typeof valeur === 'object')
+    return Object.entries(valeur as Record<string, unknown>).flatMap(([cle, v]) =>
+      champsRemplis(v, chemin ? `${chemin}.${cle}` : cle),
+    )
+  return chemin ? [chemin] : []
+}
+
+/** Ce que le journal garde de la fiche proposée par défaut : sa structure, jamais son contenu */
+function structure(p: Proposition | null) {
+  if (!p) return null
+  return {
+    suffisant: p.suffisant,
+    champs_remplis: champsRemplis({ ...p, suffisant: undefined, notes: undefined }),
+    nb_notes: p.notes.length,
+    nb_notes_privees: p.notes.filter((n) => n.privee).length,
+  }
 }
 
 Deno.serve(async (req) => {
@@ -164,8 +191,16 @@ Deno.serve(async (req) => {
     version: `${VERSION_PROMPT} · ${modele}`,
     declencheur: 'manuel',
     user_id: utilisateur.user.id,
-    entree: { phrase, offres: listeOffres.map((o) => o.nom), date: jour.iso },
-    sortie: proposition,
+    // Par défaut, la structure seulement : la phrase n'est pas validée à ce stade (contenu complet si LOGS_DETAILLES)
+    entree: {
+      detaille: LOGS_DETAILLES,
+      longueur_phrase: phrase.length,
+      nb_offres: listeOffres.length,
+      date: jour.iso,
+      modele,
+      ...(LOGS_DETAILLES ? { phrase, offres: listeOffres.map((o) => o.nom) } : {}),
+    },
+    sortie: LOGS_DETAILLES ? proposition : structure(proposition),
     duree_ms: duree,
     cout_usd: (tokensEntree * prixEntree + tokensSortie * prixSortie) / 1e6,
     tokens_entree: tokensEntree,
