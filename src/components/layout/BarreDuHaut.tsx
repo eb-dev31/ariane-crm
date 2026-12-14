@@ -1,9 +1,11 @@
 
 import { Link } from 'react-router'
-import { BellIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
+import { BellIcon, SparkleIcon } from '@phosphor-icons/react'
 
 import Logo from '@/components/commun/Logo'
 import MenuProfil from '@/components/layout/MenuProfil'
+import RechercheGlobale from '@/components/layout/RechercheGlobale'
+import { useAjoutProspect } from '@/hooks/useAjoutProspect'
 import { useAujourdhui } from '@/hooks/useAujourdhui'
 import {
   Breadcrumb,
@@ -14,7 +16,6 @@ import {
   BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import type { InfosRoute } from '@/layouts/navigation'
 import { dateCourte, jourISO } from '@/lib/dates'
 
@@ -46,27 +47,6 @@ function FilDAriane({ infos }: { infos: InfosRoute }) {
   )
 }
 
-function Recherche() {
-  return (
-    <search className="relative hidden w-full max-w-sm lg:block">
-      <label htmlFor="recherche-globale" className="sr-only">
-        Rechercher un prospect ou une entreprise
-      </label>
-      <MagnifyingGlassIcon
-        aria-hidden="true"
-        size={18}
-        className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted-foreground"
-      />
-      <Input
-        id="recherche-globale"
-        type="search"
-        placeholder="Rechercher un prospect, une entreprise…"
-        className="h-11 rounded-full border-transparent bg-card pl-10 shadow-xs"
-      />
-    </search>
-  )
-}
-
 function BoutonNotifications({ nonLues }: { nonLues: number }) {
   const libelle = nonLues > 0 ? `Notifications (${nonLues} non lues)` : 'Notifications'
   return (
@@ -79,8 +59,21 @@ function BoutonNotifications({ nonLues }: { nonLues: number }) {
   )
 }
 
-export default function BarreDuHaut({ infos, nom, notificationsNonLues }: BarreDuHautProps) {
+/**
+ * Ajout d'un prospect en une phrase depuis n'importe quelle page (raccourci : touche N).
+ * Exception à la règle « boutons en texte seul » : l'icône IA, comme « Préparer un message ».
+ */
+function BoutonAjouterProspect() {
+  const ajouter = useAjoutProspect()
+  return (
+    <Button size="sm" onClick={ajouter} aria-keyshortcuts="N" title="Raccourci : touche N" className="shrink-0 gap-1.5">
+      <SparkleIcon aria-hidden="true" size={16} />
+      <span className="max-sm:sr-only">Ajouter un prospect</span>
+    </Button>
+  )
+}
 
+export default function BarreDuHaut({ infos, nom, notificationsNonLues }: BarreDuHautProps) {
   const aujourdHui = useAujourdhui()
   return (
     <header className="sticky top-0 z-10 flex h-20 shrink-0 items-center gap-6 bg-background/85 px-4 backdrop-blur-md md:px-8">
@@ -90,9 +83,11 @@ export default function BarreDuHaut({ infos, nom, notificationsNonLues }: BarreD
       </div>
 
       <FilDAriane infos={infos} />
-      <Recherche />
+      {/* La recherche prend toute la largeur libre jusqu'au bouton d'ajout */}
+      <RechercheGlobale />
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
+        <BoutonAjouterProspect />
         <p className="mr-2 hidden text-sm whitespace-nowrap text-muted-foreground sm:block">
           <time dateTime={jourISO(aujourdHui)}>{dateCourte(aujourdHui)}</time>
         </p>

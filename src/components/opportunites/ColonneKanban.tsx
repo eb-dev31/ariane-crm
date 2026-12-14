@@ -2,8 +2,8 @@ import type { ReactNode } from 'react'
 import { useDroppable } from '@dnd-kit/core'
 import { PlusIcon } from '@phosphor-icons/react'
 
-import { ID_AJOUT_UNE_PHRASE } from '@/components/commun/AjoutEnUnePhrase'
 import { Button } from '@/components/ui/button'
+import { useAjoutProspect } from '@/hooks/useAjoutProspect'
 import { COULEURS_ETAPE } from '@/lib/couleurs'
 import { euros } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -15,13 +15,6 @@ interface ColonneKanbanProps {
   nombre: number
   total: number
   children: ReactNode
-}
-
-/** Place le curseur dans le champ « Ajouter un prospect en une phrase » en haut de page */
-function allerAuChampAjout() {
-  const champ = document.getElementById(ID_AJOUT_UNE_PHRASE)
-  champ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  champ?.focus({ preventScroll: true })
 }
 
 /**
@@ -48,6 +41,8 @@ export function EnTeteColonne({ etape, nombre, total }: Omit<ColonneKanbanProps,
 /** Colonne du kanban : zone où l'on peut déposer une carte */
 export default function ColonneKanban({ etape, nombre, total, children }: ColonneKanbanProps) {
   const { setNodeRef, isOver } = useDroppable({ id: etape })
+  // Ouvre la fenêtre « Ajouter un prospect » (saisie en une phrase), la même que celle de la barre du haut
+  const ajouter = useAjoutProspect()
 
   return (
     <section
@@ -65,7 +60,7 @@ export default function ColonneKanban({ etape, nombre, total, children }: Colonn
       ) : (
         <p className="py-4 text-center text-xs text-muted-foreground">Aucune opportunité</p>
       )}
-      <Button size="sm" variant="pointille" onClick={allerAuChampAjout} className="mt-3 w-full">
+      <Button size="sm" variant="pointille" onClick={ajouter} className="mt-3 w-full">
         <PlusIcon aria-hidden="true" size={12} />
         Ajouter une opportunité
       </Button>

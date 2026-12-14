@@ -1,6 +1,5 @@
 import { useState } from 'react'
 
-import AjoutEnUnePhrase from '@/components/commun/AjoutEnUnePhrase'
 import EnTetePage from '@/components/commun/EnTetePage'
 import DialogueChangementEtape, { type DemandeChangement } from '@/components/opportunites/DialogueChangementEtape'
 import FiltresOpportunites from '@/components/opportunites/FiltresOpportunites'
@@ -99,8 +98,6 @@ export default function Opportunites() {
   return (
     <>
       <EnTetePage titre="Opportunités" description="Chaque échange vous rapproche de votre prochain contrat." />
-
-      <AjoutEnUnePhrase exemple="Studio Alto, agence web à Albi, cherche un renfort pour des refontes, rappeler jeudi" />
 
       <div className="mt-6 mb-5 flex flex-wrap items-center justify-between gap-4">
         <FiltresOpportunites filtres={filtres} onChange={setFiltres} />

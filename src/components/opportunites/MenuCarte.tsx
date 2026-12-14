@@ -37,9 +37,10 @@ export default function MenuCarte({ opportunite, onDeplacer, aPlat = false }: Me
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant="ghost"
+          variant="outline"
           size="icon"
-          className="-mt-1.5 -mr-2 size-10 shrink-0 text-muted-foreground"
+          // Contour : on voit tout de suite que c'est un bouton
+          className="-mt-1 -mr-1 size-10 shrink-0 rounded-full border-violet-texte/45 bg-card text-violet-texte hover:bg-violet-pastel hover:text-violet-texte"
           aria-label={`Plus d’actions pour ${opportunite.nom}`}
         >
           <DotsThreeOutlineIcon aria-hidden="true" />

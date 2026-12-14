@@ -5,7 +5,7 @@ import { WarningIcon } from '@phosphor-icons/react'
 import BadgeCible from '@/components/commun/BadgeCible'
 import { useAujourdhui } from '@/hooks/useAujourdhui'
 import Score from '@/components/commun/Score'
-import { raisonAffichee } from '@/lib/score'
+import { raisonAffichee, raisonSansTypeCible } from '@/lib/score'
 import { jourCourt, jourISO } from '@/lib/dates'
 import { euros } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -116,7 +116,8 @@ export default function CarteOpportunite({
       {avecScore && (
         <Score
           score={opportunite.score}
-          raison={raisonAffichee(opportunite.raison_adequation, opportunite.signaux)}
+          // Sans le type de cible : l'étiquette au-dessus le dit déjà
+          raison={raisonAffichee(raisonSansTypeCible(opportunite.raison_adequation), opportunite.signaux)}
           criteresConnus={opportunite.criteresConnus}
         />
       )}
