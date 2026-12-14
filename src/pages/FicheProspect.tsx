@@ -34,6 +34,7 @@ import {
   modifierSignaux,
   rattacherEntreprise,
   supprimerContact,
+  supprimerNoteASavoir,
   useFicheProspect,
   type CibleFiche,
 } from '@/hooks/useFicheProspect'
@@ -211,8 +212,12 @@ export default function FicheProspect({ genre }: { genre: CibleFiche['genre'] })
               ajouterNoteASavoir({ entreprise_id: entrepriseId, contact_id: contactSeul?.id ?? null, texte, privee })
               setAnnonce('Information ajoutée dans « À savoir ».')
             }}
+            onSupprimer={(idNote) => {
+              supprimerNoteASavoir(idNote)
+              setAnnonce('Note supprimée.')
+            }}
           />
-          <RubriqueDocuments documents={fiche.documents} />
+          <RubriqueDocuments documents={fiche.documents} opportuniteId={opportunite?.id ?? null} onAnnonce={setAnnonce} />
         </BlocEntreprise>
       </div>
 

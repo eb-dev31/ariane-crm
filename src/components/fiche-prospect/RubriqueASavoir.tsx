@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
-import { LockSimpleIcon, PlusCircleIcon } from '@phosphor-icons/react'
+import { LockSimpleIcon, PlusIcon } from '@phosphor-icons/react'
 
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -9,12 +9,14 @@ import { nomContact } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import type { NoteASavoir } from '@/types/database'
 import type { ContactFiche } from '@/types/vues'
+import DialogueConfirmation from '@/components/commun/DialogueConfirmation'
 import Rubrique from './Rubrique'
 
 interface RubriqueASavoirProps {
   notes: NoteASavoir[]
   contacts: ContactFiche[]
   onAjouter: (texte: string, privee: boolean) => void
+  onSupprimer: (id: string) => void
 }
 
 /** Notes regroupées : « Sur l'entreprise », puis « Sur Julie », « Sur Marc »… (groupes vides omis) */
@@ -34,7 +36,8 @@ function grouper(notes: NoteASavoir[], contacts: ContactFiche[]) {
  * Ce qu'il faut retenir sur l'entreprise ou ses contacts (préférences, contraintes, budget…), dans le bloc Entreprise.
  * Hauteur limitée : au-delà, « Voir plus » (pas de défilement dans un bloc). Une note privée n'est jamais envoyée à l'IA.
  */
-export default function RubriqueASavoir({ notes, contacts, onAjouter }: RubriqueASavoirProps) {
+export default function RubriqueASavoir({ notes, contacts, onAjouter, onSupprimer }: RubriqueASavoirProps) {
+  const [aSupprimer, setASupprimer] = useState<NoteASavoir | null>(null)
   const [toutVoir, setToutVoir] = useState(false)
   const [deborde, setDeborde] = useState(false)
   const [saisie, setSaisie] = useState(false)
@@ -74,14 +77,14 @@ export default function RubriqueASavoir({ notes, contacts, onAjouter }: Rubrique
       titre="À savoir"
       aDroite={
         <Button
-          variant="ghost"
-          size="icon"
-          className="-mr-2 size-10 rounded-full"
+          size="sm"
+          variant="pointille"
           aria-label="Ajouter une information à savoir"
           aria-expanded={saisie}
           onClick={() => (saisie ? fermer() : setSaisie(true))}
         >
-          <PlusCircleIcon aria-hidden="true" />
+          <PlusIcon aria-hidden="true" size={12} />
+          Ajouter
         </Button>
       }
     >
@@ -125,20 +128,29 @@ export default function RubriqueASavoir({ notes, contacts, onAjouter }: Rubrique
         </p>
       ) : (
         <div className="relative">
-          <div ref={contenu} className={cn('flex flex-col gap-4', !toutVoir && 'max-h-72 overflow-hidden')}>
+          {/* Le clavier arrive sur une note cachée : on déplie tout plutôt que de la laisser hors de vue */}
+          <div
+            ref={contenu}
+            onFocus={() => deborde && setToutVoir(true)}
+            className={cn('flex flex-col gap-4', !toutVoir && 'max-h-72 overflow-hidden')}
+          >
             {groupes.map((groupe) => (
               <div key={groupe.cle}>
                 <h4 className="text-xs font-semibold text-muted-foreground">{groupe.titre}</h4>
                 <ul className="mt-1 divide-y divide-border">
                   {groupe.notes.map((note) => (
-                    <li key={note.id} className="py-2 text-sm">
-                      {note.texte}
-                      {note.privee && (
-                        <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-violet-pastel px-2 py-0.5 align-middle text-xs font-medium text-violet-texte">
-                          <LockSimpleIcon aria-hidden="true" size={12} />
-                          Privée
-                        </span>
-                      )}
+                    <li key={note.id} className="flex items-start gap-1 py-1 text-sm">
+                      <p className="min-w-0 flex-1 py-1.5">
+                        {note.texte}
+                        {note.privee && (
+                          <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-violet-pastel px-2 py-0.5 align-middle text-xs font-medium text-violet-texte">
+                            <LockSimpleIcon aria-hidden="true" size={12} />
+                            Privée
+                          </span>
+                        )}
+                      </p>
+                      {/* Corbeille retirée le 14 déc. (trop lourde) : la suppression reste prête (setASupprimer + confirmation),
+                          son point d'entrée sera revu plus tard. */}
                     </li>
                   ))}
                 </ul>
@@ -157,6 +169,17 @@ export default function RubriqueASavoir({ notes, contacts, onAjouter }: Rubrique
           {toutVoir ? 'Voir moins' : 'Voir plus'}
         </Button>
       )}
+      <DialogueConfirmation
+        ouvert={aSupprimer !== null}
+        titre="Supprimer cette note ?"
+        description={aSupprimer ? `« ${aSupprimer.texte} » sera définitivement supprimée.` : ''}
+        action="Supprimer"
+        onAnnuler={() => setASupprimer(null)}
+        onConfirmer={() => {
+          if (aSupprimer) onSupprimer(aSupprimer.id)
+          setASupprimer(null)
+        }}
+      />
     </Rubrique>
   )
 }

@@ -329,3 +329,8 @@ export function rattacherEntreprise(contactId: string, opportuniteId: string | n
   if (opportuniteId) tables.opportunites.modifier(opportuniteId, { entreprise_id: entreprise.id })
   return entreprise.id
 }
+
+/** Supprime une note « À savoir » (après confirmation) */
+export function supprimerNoteASavoir(id: string) {
+  tables.notesASavoir.supprimer((n) => n.id !== id)
+}
