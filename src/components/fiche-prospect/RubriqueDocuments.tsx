@@ -16,7 +16,12 @@ export default function RubriqueDocuments({ documents }: { documents: Document[]
             const Icone = doc.type === 'lien' ? LinkSimpleIcon : FileTextIcon
             return (
               <li key={doc.id} className="flex min-h-14 items-center gap-3 rounded-carte bg-background py-2 pr-1 pl-3">
-                <Icone aria-hidden="true" className="shrink-0 text-muted-foreground" />
+                {/* Lien en graisse « regular » : en « fill », l'icône est trop massive */}
+                <Icone
+                  aria-hidden="true"
+                  weight={doc.type === 'lien' ? 'regular' : undefined}
+                  className="shrink-0 text-muted-foreground"
+                />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium" title={doc.nom}>
                     {doc.nom}

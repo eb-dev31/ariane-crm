@@ -139,7 +139,7 @@ export default function RechercheGlobale() {
         onBlur={() => setTimeout(() => setOuverte(false), 150)}
         onKeyDown={clavier}
         placeholder="Rechercher un prospect, une entreprise…"
-        className="h-11 rounded-full border-transparent bg-card pl-10 shadow-xs"
+        className="h-10 rounded-full border-transparent bg-card pl-10 shadow-xs"
       />
       <div
         className={cn(

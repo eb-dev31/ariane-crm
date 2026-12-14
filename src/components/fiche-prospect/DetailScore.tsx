@@ -125,7 +125,7 @@ export default function DetailScore({ evaluation, signaux, onSignaux }: DetailSc
   )
 }
 
-/** « ✓ Type de client ………… +3 / 3 » : le « +3 » prend la couleur quand le critère est rempli, « / 3 » reste gris */
+/** « ✓ Type de client ………… 3 / 3 points » : le premier chiffre prend la couleur quand le critère est rempli, le reste reste gris */
 function LigneCritere({ ligne }: { ligne: LigneDetailScore }) {
   const Icone = ICONES[ligne.etat]
   const rempli = ligne.etat === 'rempli'
@@ -146,12 +146,11 @@ function LigneCritere({ ligne }: { ligne: LigneDetailScore }) {
       <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
         {compte ? (
           <>
-            <span className={cn(rempli && 'font-semibold text-violet-texte')}>+{formatPoints.format(ligne.points)}</span> /{' '}
-            {formatPoints.format(ligne.importance)}
-            <span className="sr-only"> points</span>
+            <span className={cn(rempli && 'font-semibold text-violet-texte')}>{formatPoints.format(ligne.points)}</span> /{' '}
+            {formatPoints.format(ligne.importance)} points
           </>
         ) : (
-          <span aria-hidden="true">– / {formatPoints.format(ligne.importance)}</span>
+          <span aria-hidden="true">– / {formatPoints.format(ligne.importance)} points</span>
         )}
       </span>
     </li>

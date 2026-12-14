@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react'
 import {
-  CalendarBlankIcon,
+  CalendarIcon,
   CheckCircleIcon,
-  EnvelopeSimpleIcon,
+  EnvelopeIcon,
   HandshakeIcon,
-  NotePencilIcon,
+  NoteIcon,
   PhoneIcon,
   VideoCameraIcon,
   type Icon,
@@ -22,12 +22,12 @@ import { LIBELLES_TYPE_ACTION, LIBELLES_TYPE_ECHANGE } from '@/types/libelles'
 import Bloc from '@/components/commun/Bloc'
 
 const ICONES: Record<TypeEchange, Icon> = {
-  email: EnvelopeSimpleIcon,
+  email: EnvelopeIcon,
   appel: PhoneIcon,
   visio: VideoCameraIcon,
-  rdv_sur_place: CalendarBlankIcon,
+  rdv_sur_place: CalendarIcon,
   rencontre: HandshakeIcon,
-  note: NotePencilIcon,
+  note: NoteIcon,
 }
 
 /** Onglets de l'historique et types d'échanges qu'ils montrent */
@@ -166,7 +166,7 @@ export default function Historique({ opportuniteId, contacts, elements, aVenir, 
               const Icone = ICONES[e.type]
               return (
                 <li key={e.id} className="flex items-start gap-3 text-sm">
-                  <Icone aria-hidden="true" className="mt-0.5 shrink-0" />
+                  <Icone aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-violet-texte" />
                   <div className="min-w-0">
                     <p>
                       <span className="font-semibold">{titreEchange(e)}</span>
@@ -218,9 +218,10 @@ export default function Historique({ opportuniteId, contacts, elements, aVenir, 
                 {!dernier && <span aria-hidden="true" className="absolute top-10 bottom-1 left-[19px] w-px bg-border" />}
                 <span
                   aria-hidden="true"
-                  className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary"
+                  // Icônes de l'historique : 16 px, violettes, dans une pastille violet pâle
+                  className="flex size-10 shrink-0 items-center justify-center rounded-full bg-violet-pastel text-violet-texte"
                 >
-                  <Icone />
+                  <Icone size={16} />
                 </span>
                 <div className="min-w-0 flex-1 pt-2">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">

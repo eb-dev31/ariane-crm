@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import {
   ArrowSquareOutIcon,
-  EnvelopeSimpleIcon,
+  EnvelopeIcon,
   LinkedinLogoIcon,
-  PencilSimpleIcon,
+  PencilIcon,
   PhoneIcon,
   UserPlusIcon,
 } from '@phosphor-icons/react'
@@ -17,7 +17,8 @@ import Rubrique from './Rubrique'
 function Ligne({ icone, children, action }: { icone: ReactNode; children: ReactNode; action: ReactNode }) {
   return (
     <li className="flex min-h-10 items-center gap-2.5">
-      <span aria-hidden="true" className="text-muted-foreground">
+      {/* Icônes de coordonnées : petites (16 px) et violettes */}
+      <span aria-hidden="true" className="text-violet-texte [&_svg]:size-4">
         {icone}
       </span>
       <span className="min-w-0 flex-1 truncate text-sm">{children}</span>
@@ -46,7 +47,8 @@ function CarteUnContact({
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-card text-sm font-semibold"
+          // Même dégradé que le « A » du logo Ariane
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-violet via-rose to-orange text-sm font-semibold text-primary-foreground"
         >
           {initiales(nom)}
         </span>
@@ -65,14 +67,14 @@ function CarteUnContact({
           aria-label={`Modifier ${nom}`}
           onClick={() => onModifier(contact)}
         >
-          <PencilSimpleIcon aria-hidden="true" />
+          <PencilIcon aria-hidden="true" />
         </Button>
       </div>
       {(contact.email || contact.telephone || contact.linkedin) && (
         <ul className="mt-2 flex flex-col">
           {contact.email && (
             <Ligne
-              icone={<EnvelopeSimpleIcon />}
+              icone={<EnvelopeIcon />}
               action={<BoutonCopier texte={contact.email} libelle={`Copier l’email de ${nom}`} />}
             >
               {contact.email}

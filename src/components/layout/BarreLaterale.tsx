@@ -2,6 +2,8 @@ import { NavLink, useMatch } from 'react-router'
 import { CaretDoubleLeftIcon, CaretDoubleRightIcon, FireIcon, QuestionIcon } from '@phosphor-icons/react'
 
 import Logo from '@/components/commun/Logo'
+import { useAujourdhui } from '@/hooks/useAujourdhui'
+import { dateCourte, jourISO } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import {
@@ -76,6 +78,16 @@ function BoutonReplier() {
   )
 }
 
+/** Date du jour, sous le logo (masquée quand la barre est repliée) */
+function DateDuJour() {
+  const aujourdHui = useAujourdhui()
+  return (
+    <p className="px-1 text-sm text-sidebar-muted-foreground first-letter:uppercase group-data-[collapsible=icon]:hidden">
+      <time dateTime={jourISO(aujourdHui)}>{dateCourte(aujourdHui)}</time>
+    </p>
+  )
+}
+
 /** Pastille « X jours actifs d'affilée » (masquée s'il n'y a pas de série en cours : pas de culpabilisation) */
 function PastilleSerie({ jours }: { jours: number }) {
   const { state } = useSidebar()
@@ -108,6 +120,7 @@ export default function BarreLaterale({ joursActifs }: { joursActifs: number }) 
           <Logo surFondSombre />
           <BoutonReplier />
         </div>
+        <DateDuJour />
         <PastilleSerie jours={joursActifs} />
       </SidebarHeader>
 

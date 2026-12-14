@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { ArrowSquareOutIcon, InfoIcon, PencilSimpleIcon, SparkleIcon } from '@phosphor-icons/react'
+import { ArrowSquareOutIcon, InfoIcon, PencilIcon, SparkleIcon } from '@phosphor-icons/react'
 
 import { Button } from '@/components/ui/button'
 import { siret } from '@/lib/format'
@@ -89,7 +89,7 @@ export default function BlocEntreprise({ entreprise, onModifier, children }: Blo
               aria-label="Modifier l’entreprise"
               onClick={onModifier}
             >
-              <PencilSimpleIcon aria-hidden="true" />
+              <PencilIcon aria-hidden="true" />
             </Button>
           </div>
         )

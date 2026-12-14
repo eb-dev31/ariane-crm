@@ -116,7 +116,10 @@ export default function DialogueAjoutPhrase({ phrase, onFermer, onEnregistree }:
         {phrase !== null && etat.genre === 'analyse' && (
           <div className="grid gap-5">
             <DialogHeader>
-              <DialogTitle>Ajouter un prospect</DialogTitle>
+              <DialogTitle className="flex items-center gap-2">
+                <SparkleIcon aria-hidden="true" className="text-ia" />
+                Ajouter un prospect
+              </DialogTitle>
               <DialogDescription>« {phrase} »</DialogDescription>
             </DialogHeader>
             <p role="status" className="flex items-center gap-3 text-sm">
@@ -563,7 +566,10 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
   return (
     <form onSubmit={valider} noValidate className="grid gap-6">
       <DialogHeader>
-        <DialogTitle>Vérifier la fiche proposée</DialogTitle>
+        <DialogTitle className="flex items-center gap-2">
+          <SparkleIcon aria-hidden="true" className="text-ia" />
+          Vérifier la fiche proposée
+        </DialogTitle>
         <DialogDescription>« {phrase} »</DialogDescription>
       </DialogHeader>
 

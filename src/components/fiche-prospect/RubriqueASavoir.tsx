@@ -134,7 +134,7 @@ export default function RubriqueASavoir({ notes, contacts, onAjouter }: Rubrique
                     <li key={note.id} className="py-2 text-sm">
                       {note.texte}
                       {note.privee && (
-                        <span className="ml-2 inline-flex items-center gap-1 align-middle text-xs text-muted-foreground">
+                        <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-violet-pastel px-2 py-0.5 align-middle text-xs font-medium text-violet-texte">
                           <LockSimpleIcon aria-hidden="true" size={12} />
                           Privée
                         </span>

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
+import { SparkleIcon } from '@phosphor-icons/react'
 
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -48,7 +49,10 @@ export default function FenetreAjoutProspect({ ouverte, onFermer }: FenetreAjout
         <ContenuDialogue taille="m">
           <form onSubmit={envoyer} noValidate className="grid gap-5">
             <DialogHeader>
-              <DialogTitle>Ajouter un prospect</DialogTitle>
+              <DialogTitle className="flex items-center gap-2">
+                <SparkleIcon aria-hidden="true" className="text-ia" />
+                Ajouter un prospect
+              </DialogTitle>
               <DialogDescription>
                 Décrivez-le en une phrase : l’IA prépare la fiche, vous la vérifiez avant de l’enregistrer.
               </DialogDescription>

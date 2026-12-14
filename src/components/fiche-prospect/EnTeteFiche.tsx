@@ -5,7 +5,7 @@ import {
   DotsThreeOutlineIcon,
   KanbanIcon,
   MapPinIcon,
-  PencilSimpleIcon,
+  PencilIcon,
   SparkleIcon,
 } from '@phosphor-icons/react'
 
@@ -125,7 +125,7 @@ export default function EnTeteFiche({
                   aria-label="Modifier le titre, le montant et l’offre"
                   onClick={onModifierMontant}
                 >
-                  <PencilSimpleIcon aria-hidden="true" />
+                  <PencilIcon aria-hidden="true" />
                 </Button>
               </dd>
             </dl>
@@ -180,7 +180,7 @@ export default function EnTeteFiche({
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem className="min-h-10" onSelect={onModifierMontant}>
-                    <PencilSimpleIcon aria-hidden="true" />
+                    <PencilIcon aria-hidden="true" />
                     Modifier le titre, le montant et l’offre…
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
