@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ArrowCircleDownIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
 
 import { Button } from '@/components/ui/button'
@@ -33,6 +33,8 @@ interface RechercheEntrepriseProps {
   onChoisir: (resultat: ResultatEntreprise) => void
   /** « Aucune ne correspond » : l'entreprise sera enregistrée sans les données officielles */
   onAucune: () => void
+  /** Lance la recherche dès l'ouverture (ajout en une phrase : le nom et la ville viennent de la phrase) */
+  rechercheAuto?: boolean
 }
 
 const moisAnnee = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' })
@@ -61,11 +63,22 @@ export default function RechercheEntreprise({
   departements,
   onChoisir,
   onAucune,
+  rechercheAuto = false,
 }: RechercheEntrepriseProps) {
   const [texte, setTexte] = useState(nomInitial)
   const [ville, setVille] = useState(villeInitiale)
   const [etat, setEtat] = useState<Etat>({ genre: 'attente' })
   const [annonce, setAnnonce] = useState('')
+  const dejaLancee = useRef(false)
+
+  useEffect(() => {
+    if (rechercheAuto && !dejaLancee.current && nomInitial.trim()) {
+      dejaLancee.current = true
+      void rechercher()
+    }
+    // Une seule fois, à l'ouverture
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   async function rechercher() {
     if (!texte.trim()) {
@@ -97,7 +110,7 @@ export default function RechercheEntreprise({
   }
 
   return (
-    <section aria-labelledby="recherche-entreprise-titre" className="min-w-0 rounded-carte bg-background p-4">
+    <section aria-labelledby="recherche-entreprise-titre" className="min-w-0 rounded-carte bg-surface-neutre p-4">
       <h3 id="recherche-entreprise-titre" className="font-heading text-sm font-semibold">
         Retrouver l’entreprise
       </h3>

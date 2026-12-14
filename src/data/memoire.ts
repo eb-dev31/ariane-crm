@@ -12,6 +12,7 @@ import type {
   Entreprise,
   LigneBase,
   Message,
+  NePlusContacter,
   NoteASavoir,
   Offre,
   Opportunite,
@@ -73,4 +74,6 @@ export const tables = {
   messages: tableSupabase<Message>('messages'),
   notesASavoir: tableSupabase<NoteASavoir>('notes_a_savoir'),
   documents: tableSupabase<Document>('documents'),
+  /** Personnes qui ont demandé à ne plus être contactées (droit d'opposition) */
+  nePlusContacter: tableSupabase<NePlusContacter>('ne_plus_contacter'),
 }

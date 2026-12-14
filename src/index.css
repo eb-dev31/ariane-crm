@@ -62,6 +62,8 @@
   --gris: oklch(0.628 0.039 289.0); /* #87859f */
   --gris-pastel: oklch(0.949 0.008 289.0); /* #eeedf3 */
   --gris-texte: oklch(0.476 0.044 289.0); /* #5b5974 */
+  /* Gris neutre (sans teinte violette) : encarts et blocs secondaires d'un formulaire ; texte muted-foreground dessus : 6,2:1 */
+  --surface-neutre: oklch(0.965 0 0); /* #f3f3f3 */
 
   /* Tags de catégorie et couleurs des étapes du kanban (renvoient aux familles) */
   --tag-bleu: var(--bleu-pastel);
@@ -169,6 +171,7 @@
   --gris: oklch(0.580 0.040 289.0); /* #797791 */
   --gris-pastel: oklch(0.265 0.022 289.0); /* #25242f */
   --gris-texte: oklch(0.777 0.037 289.0); /* #b5b3cd */
+  --surface-neutre: oklch(0.260 0 0); /* #2a2a2a */
 
   /* Tags de catégorie et couleurs des étapes du kanban (renvoient aux familles) */
   --tag-bleu: var(--bleu-pastel);
@@ -297,6 +300,7 @@
   --color-gris: var(--gris);
   --color-gris-pastel: var(--gris-pastel);
   --color-gris-texte: var(--gris-texte);
+  --color-surface-neutre: var(--surface-neutre);
   --color-tag-bleu: var(--tag-bleu);
   --color-tag-bleu-text: var(--tag-bleu-text);
   --color-tag-rose: var(--tag-rose);

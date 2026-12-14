@@ -201,6 +201,28 @@ async function trouverCommune(
   }
 }
 
+/** Une commune et son département, pour déduire le département d'une ville saisie */
+export interface CommuneTrouvee {
+  code: string
+  nom: string
+  departement: string
+}
+
+/**
+ * Communes qui portent exactement ce nom (« Saint-Paul » : une dizaine), les plus peuplées d'abord.
+ * Sert à déduire le département quand l'entreprise n'est pas trouvée dans la base Sirene.
+ * Lève une erreur si l'API ne répond pas.
+ */
+export async function communesDuNom(ville: string): Promise<CommuneTrouvee[]> {
+  const parametres = new URLSearchParams({ nom: ville, fields: 'code,nom,departement', boost: 'population', limit: '50' })
+  const reponse = await fetch(`${URL_COMMUNES}?${parametres}`, { signal: AbortSignal.timeout(5_000) })
+  if (!reponse.ok) throw new Error(`API Découpage administratif : ${reponse.status}`)
+  const communes = (await reponse.json()) as CommuneApi[]
+  return communes
+    .filter((c) => c.departement?.code && cleCommune(c.nom) === cleCommune(ville))
+    .map((c) => ({ code: c.code, nom: c.nom, departement: c.departement!.code }))
+}
+
 /* ---------- Recherche ---------- */
 
 interface Recherche {

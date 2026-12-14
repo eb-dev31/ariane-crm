@@ -45,6 +45,7 @@ export type StatutMessage = Enums<'statut_message'>
 export type TypeDocument = Enums<'type_document'>
 /** Signaux de potentiel, cochés par l'utilisateur sur la fiche après un échange */
 export type SignalPotentiel = Enums<'signal_potentiel'>
+export type CanalContact = Enums<'canal_contact'>
 
 /* ---------- Tables ---------- */
 

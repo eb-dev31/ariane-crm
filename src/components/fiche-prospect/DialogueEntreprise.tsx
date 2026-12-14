@@ -21,7 +21,7 @@ import { tables } from '@/data/memoire'
 import { useTable } from '@/hooks/useTable'
 import { useCriteres } from '@/hooks/useCriteres'
 import Champ from '@/components/commun/Champ'
-import RechercheEntreprise from './RechercheEntreprise'
+import RechercheEntreprise from '@/components/commun/RechercheEntreprise'
 
 /** Valeurs de départ quand on rattache une entreprise à un porteur de projet */
 const ENTREPRISE_VIDE: ChampsEntreprise = {
