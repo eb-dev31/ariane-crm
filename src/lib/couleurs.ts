@@ -1,3 +1,4 @@
+import type { NiveauScore } from '@/lib/score'
 import type { Etape, TypeAction } from '@/types/database'
 
 /**
@@ -6,20 +7,22 @@ import type { Etape, TypeAction } from '@/types/database'
  * - pastille : couleur vive (point, barre)
  * - etiquette : fond pastel + texte lisible
  * - bordure : bordure gauche colorée d'une carte
+ * - texte : texte seul, lisible sur blanc et sur le pastel
  */
 export interface Couleur {
   pastille: string
   etiquette: string
   bordure: string
+  texte: string
 }
 
 // Violet : celui du menu (le violet vif est réservé aux boutons)
-const VIOLET: Couleur = { pastille: 'bg-sidebar', etiquette: 'bg-violet-pastel text-violet-texte', bordure: 'border-l-sidebar' }
-const ROSE: Couleur = { pastille: 'bg-rose', etiquette: 'bg-rose-pastel text-rose-texte', bordure: 'border-l-rose' }
-const ORANGE: Couleur = { pastille: 'bg-orange', etiquette: 'bg-orange-pastel text-orange-texte', bordure: 'border-l-orange' }
-const BLEU: Couleur = { pastille: 'bg-bleu', etiquette: 'bg-bleu-pastel text-bleu-texte', bordure: 'border-l-bleu' }
-const VERT: Couleur = { pastille: 'bg-vert', etiquette: 'bg-vert-pastel text-vert-texte', bordure: 'border-l-vert' }
-const GRIS: Couleur = { pastille: 'bg-gris', etiquette: 'bg-gris-pastel text-gris-texte', bordure: 'border-l-gris' }
+const VIOLET: Couleur = { pastille: 'bg-sidebar', etiquette: 'bg-violet-pastel text-violet-texte', bordure: 'border-l-sidebar', texte: 'text-violet-texte' }
+const ROSE: Couleur = { pastille: 'bg-rose', etiquette: 'bg-rose-pastel text-rose-texte', bordure: 'border-l-rose', texte: 'text-rose-texte' }
+const ORANGE: Couleur = { pastille: 'bg-orange', etiquette: 'bg-orange-pastel text-orange-texte', bordure: 'border-l-orange', texte: 'text-orange-texte' }
+const BLEU: Couleur = { pastille: 'bg-bleu', etiquette: 'bg-bleu-pastel text-bleu-texte', bordure: 'border-l-bleu', texte: 'text-bleu-texte' }
+const VERT: Couleur = { pastille: 'bg-vert', etiquette: 'bg-vert-pastel text-vert-texte', bordure: 'border-l-vert', texte: 'text-vert-texte' }
+const GRIS: Couleur = { pastille: 'bg-gris', etiquette: 'bg-gris-pastel text-gris-texte', bordure: 'border-l-gris', texte: 'text-gris-texte' }
 
 /** Une couleur par étape du kanban (mêmes teintes que les variables --stage-*) */
 export const COULEURS_ETAPE: Record<Etape, Couleur> = {
@@ -43,4 +46,15 @@ export const COULEURS_TYPE_ACTION: Record<TypeAction, Couleur> = {
   document_promis: ROSE, // En discussion
   proposition: VIOLET, // Proposition envoyée
   autre: GRIS, // aucune étape associée
+}
+
+/**
+ * Pastille du score dans l'en-tête de la fiche, toujours avec son chiffre et son libellé :
+ * vert (très bonne correspondance), jaune (moyenne), orange (faible). Le jaune reprend les tons de `warning`
+ * (#8a5a00 sur #fff4db, AA), faute de famille jaune.
+ */
+export const COULEURS_NIVEAU_SCORE: Record<NiveauScore, string> = {
+  haut: 'bg-vert-pastel text-vert-texte',
+  moyen: 'bg-warning-bg text-warning',
+  faible: 'bg-orange-pastel text-orange-texte',
 }

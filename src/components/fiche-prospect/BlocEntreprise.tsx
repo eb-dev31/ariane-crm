@@ -54,30 +54,65 @@ function texteEtablissements(e: Entreprise): string | null {
   return `L’entreprise compte ${n} établissements`
 }
 
-/** Porteur de projet sans entreprise : on propose d'en rattacher une */
-function PasEncoreDEntreprise({ onRattacher }: { onRattacher: () => void }) {
-  return (
-    <Bloc id="bloc-entreprise" titre="Entreprise">
-      <p className="text-sm text-muted-foreground">Pas encore d’entreprise.</p>
-      <div className="mt-auto pt-4">
-        <Button size="sm" variant="outline" onClick={onRattacher}>
-          Rattacher une entreprise
-        </Button>
-      </div>
-    </Bloc>
-  )
-}
-
-interface CarteEntrepriseProps {
+interface BlocEntrepriseProps {
   /** null : porteur de projet sans entreprise */
   entreprise: Entreprise | null
   /** Modifier l'entreprise, ou en rattacher une s'il n'y en a pas */
   onModifier: () => void
+  /** Rubriques sous les données de l'entreprise : Contacts, À savoir, Documents */
+  children: ReactNode
 }
 
-/** Données de l'entreprise, auto-complétées depuis la base Sirene quand c'est le cas */
-export default function CarteEntreprise({ entreprise, onModifier }: CarteEntrepriseProps) {
-  if (!entreprise) return <PasEncoreDEntreprise onRattacher={onModifier} />
+/**
+ * Colonne de droite de la fiche, sur toute la hauteur : les données de l'entreprise (auto-complétées depuis
+ * la base Sirene quand c'est le cas), puis les rubriques Contacts, À savoir et Documents.
+ */
+export default function BlocEntreprise({ entreprise, onModifier, children }: BlocEntrepriseProps) {
+  return (
+    <Bloc
+      id="bloc-entreprise"
+      titre="Entreprise"
+      className="h-full"
+      aDroite={
+        entreprise && (
+          <div className="-mr-2 flex items-center gap-1">
+            {entreprise.auto_completee && (
+              <span className="inline-flex items-center gap-1 rounded-md bg-ia/10 px-2 py-0.5 text-xs font-medium text-ia">
+                <SparkleIcon aria-hidden="true" size={14} />
+                Auto-complété
+              </span>
+            )}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-10 rounded-full"
+              aria-label="Modifier l’entreprise"
+              onClick={onModifier}
+            >
+              <PencilSimpleIcon aria-hidden="true" />
+            </Button>
+          </div>
+        )
+      }
+    >
+      {entreprise ? (
+        <DonneesEntreprise entreprise={entreprise} />
+      ) : (
+        // Porteur de projet sans entreprise : on propose d'en rattacher une
+        <div>
+          <p className="text-sm text-muted-foreground">Pas encore d’entreprise.</p>
+          <Button size="sm" variant="outline" className="mt-3" onClick={onModifier}>
+            Rattacher une entreprise
+          </Button>
+        </div>
+      )}
+      <div className="mt-4 flex flex-col gap-4">{children}</div>
+    </Bloc>
+  )
+}
+
+/** Raison sociale, SIRET, secteur, effectif, adresse, établissements, site */
+function DonneesEntreprise({ entreprise }: { entreprise: Entreprise }) {
   const etablissements = texteEtablissements(entreprise)
   // [libellé, valeur, la valeur peut-elle passer à la ligne ?]
   const lignes: [string, ReactNode, boolean?][] = [
@@ -96,23 +131,7 @@ export default function CarteEntreprise({ entreprise, onModifier }: CarteEntrepr
   ]
 
   return (
-    <Bloc
-      id="bloc-entreprise"
-      titre="Entreprise"
-      aDroite={
-        <div className="-mr-2 flex items-center gap-1">
-          {entreprise.auto_completee && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-ia/10 px-2 py-0.5 text-xs font-medium text-ia">
-              <SparkleIcon aria-hidden="true" size={14} />
-              Auto-complété
-            </span>
-          )}
-          <Button variant="ghost" size="icon" className="size-10" aria-label="Modifier l’entreprise" onClick={onModifier}>
-            <PencilSimpleIcon aria-hidden="true" />
-          </Button>
-        </div>
-      }
-    >
+    <>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
         {lignes.map(([libelle, valeur, aLaLigne]) => (
           <div key={libelle} className="contents">
@@ -127,11 +146,11 @@ export default function CarteEntreprise({ entreprise, onModifier }: CarteEntrepr
         ))}
       </dl>
       {entreprise.auto_completee && (
-        <p className="mt-auto flex items-center gap-1.5 pt-4 text-xs text-muted-foreground">
+        <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
           <InfoIcon aria-hidden="true" size={16} />
           Source : INSEE (base Sirene)
         </p>
       )}
-    </Bloc>
+    </>
   )
 }

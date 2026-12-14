@@ -142,6 +142,15 @@ export function detailScore(
 export const SEUIL_SCORE_HAUT = 50
 export const SEUIL_SCORE_MOYEN = 30
 
+export type NiveauScore = 'haut' | 'moyen' | 'faible'
+
+/** Tranche du score affiché (50 et plus / 30 à 49 / moins de 30) */
+export function niveauScore(score: number): NiveauScore {
+  if (score >= SEUIL_SCORE_HAUT) return 'haut'
+  if (score >= SEUIL_SCORE_MOYEN) return 'moyen'
+  return 'faible'
+}
+
 /** Libellé qui accompagne le score (mêmes seuils que le filtre du kanban) */
 export function libelleScore(score: number): string {
   if (score >= SEUIL_SCORE_HAUT) return 'Très bonne correspondance'
@@ -308,6 +317,21 @@ export function evaluerOpportunite(
 export function raisonAffichee(raisonAdequation: string | null, signaux: SignalPotentiel[]): string | null {
   const mots = (Object.keys(LIBELLES_SIGNAL) as SignalPotentiel[]).filter((s) => signaux.includes(s)).map((s) => MOTS_SIGNAL[s])
   return [raisonAdequation, ...mots].filter(Boolean).join(' · ') || null
+}
+
+/**
+ * Raison sans le type de cible (« Sites web · ★ TPE/PME · site à refaire » → « Sites web · site à refaire ») :
+ * sur la carte du kanban, l'étiquette de cible le dit déjà.
+ */
+export function raisonSansTypeCible(raison: string | null): string | null {
+  if (!raison) return null
+  const types = new Set(Object.values(MOTS_TYPE_CIBLE))
+  return (
+    raison
+      .split(' · ')
+      .filter((mot) => !types.has(mot.replace(/^★ /, '')))
+      .join(' · ') || null
+  )
 }
 
 /** « Score provisoire · 1 critère connu sur 4 », ou null quand plus de la moitié des critères sont connus */

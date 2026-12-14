@@ -3,10 +3,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-route
 
 import EnTetePage from '@/components/commun/EnTetePage'
 import DialogueChangementEtape, { type DemandeChangement } from '@/components/opportunites/DialogueChangementEtape'
-import BlocASavoir from '@/components/fiche-prospect/BlocASavoir'
-import BlocDocuments from '@/components/fiche-prospect/BlocDocuments'
-import CarteContact from '@/components/fiche-prospect/CarteContact'
-import CarteEntreprise from '@/components/fiche-prospect/CarteEntreprise'
+import BlocEntreprise from '@/components/fiche-prospect/BlocEntreprise'
 import CarteProchaineAction from '@/components/fiche-prospect/CarteProchaineAction'
 import DetailScore from '@/components/fiche-prospect/DetailScore'
 import DialogueContact from '@/components/fiche-prospect/DialogueContact'
@@ -16,6 +13,9 @@ import DialogueSuppression from '@/components/fiche-prospect/DialogueSuppression
 import EnTeteFiche from '@/components/fiche-prospect/EnTeteFiche'
 import Historique from '@/components/fiche-prospect/Historique'
 import PanneauMessage from '@/components/fiche-prospect/PanneauMessage'
+import RubriqueASavoir from '@/components/fiche-prospect/RubriqueASavoir'
+import RubriqueContacts from '@/components/fiche-prospect/RubriqueContacts'
+import RubriqueDocuments from '@/components/fiche-prospect/RubriqueDocuments'
 import { Button } from '@/components/ui/button'
 import { tables } from '@/data/memoire'
 import { marquerActionFaite } from '@/hooks/useActions'
@@ -145,29 +145,39 @@ export default function FicheProspect({ genre }: { genre: CibleFiche['genre'] })
         onSupprimer={() => setSuppression(true)}
       />
 
-      {/* 3 cartes de même hauteur */}
-      <div className="mt-6 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-        <CarteProchaineAction
-          opportunite={opportunite}
-          contacts={contacts}
-          aujourdHui={aujourdHui}
-          onMarquerFaite={(idAction) => {
-            marquerActionFaite(idAction)
-            setAnnonce('Action marquée comme faite. Elle a rejoint l’historique.')
-          }}
-        />
-        <CarteContact
-          contacts={contacts}
-          // Sans entreprise, pas de second contact : il faudrait un poste, donc une entreprise
-          onAjouter={entreprise ? () => setContactEdite(null) : undefined}
-          onModifier={setContactEdite}
-        />
-        <CarteEntreprise entreprise={entreprise} onModifier={() => setEntrepriseEditee(true)} />
-      </div>
-
-      {/* Historique (2/3) + colonne de droite (1/3) */}
-      <div className="mt-6 grid items-start gap-6 xl:grid-cols-3">
-        <div className="min-w-0 xl:col-span-2">
+      {/* Colonnes 1 et 2 : prochaine action et score côte à côte, puis l'historique ; colonne 3 : l'entreprise */}
+      <div className="mt-6 grid gap-6 xl:grid-cols-3">
+        <div className="flex min-w-0 flex-col gap-6 xl:col-span-2">
+          <div className="grid gap-6 md:grid-cols-2">
+            <CarteProchaineAction
+              actions={fiche.actionsAFaire}
+              etape={opportunite?.etape ?? null}
+              contacts={contacts}
+              aujourdHui={aujourdHui}
+              onMarquerFaite={(idAction) => {
+                marquerActionFaite(idAction)
+                setAnnonce('Action marquée comme faite. Elle a rejoint l’historique.')
+              }}
+            />
+            <DetailScore
+              evaluation={evaluerOpportunite(
+                {
+                  caracteristiques: fiche.caracteristiques,
+                  offreId: opportunite?.offre_id ?? null,
+                  signaux: opportunite?.signaux ?? [],
+                },
+                criteres,
+                offres,
+                aujourdHui,
+              )}
+              signaux={opportunite ? opportunite.signaux : null}
+              onSignaux={(signaux) => {
+                if (!opportunite) return
+                modifierSignaux(opportunite.id, signaux)
+                setAnnonce('Signaux mis à jour, score recalculé.')
+              }}
+            />
+          </div>
           <Historique
             opportuniteId={opportunite?.id ?? null}
             contacts={contacts}
@@ -186,8 +196,15 @@ export default function FicheProspect({ genre }: { genre: CibleFiche['genre'] })
             }}
           />
         </div>
-        <div className="flex flex-col gap-6">
-          <BlocASavoir
+        <BlocEntreprise entreprise={entreprise} onModifier={() => setEntrepriseEditee(true)}>
+          <RubriqueContacts
+            contacts={contacts}
+            principalId={opportunite?.contact_id ?? null}
+            // Sans entreprise, pas de second contact : il faudrait un poste, donc une entreprise
+            onAjouter={entreprise ? () => setContactEdite(null) : undefined}
+            onModifier={setContactEdite}
+          />
+          <RubriqueASavoir
             notes={fiche.notes}
             contacts={contacts}
             onAjouter={(texte, privee) => {
@@ -195,26 +212,8 @@ export default function FicheProspect({ genre }: { genre: CibleFiche['genre'] })
               setAnnonce('Information ajoutée dans « À savoir ».')
             }}
           />
-          <DetailScore
-            evaluation={evaluerOpportunite(
-              {
-                caracteristiques: fiche.caracteristiques,
-                offreId: opportunite?.offre_id ?? null,
-                signaux: opportunite?.signaux ?? [],
-              },
-              criteres,
-              offres,
-              aujourdHui,
-            )}
-            signaux={opportunite ? opportunite.signaux : null}
-            onSignaux={(signaux) => {
-              if (!opportunite) return
-              modifierSignaux(opportunite.id, signaux)
-              setAnnonce('Signaux mis à jour, score recalculé.')
-            }}
-          />
-          <BlocDocuments documents={fiche.documents} />
-        </div>
+          <RubriqueDocuments documents={fiche.documents} />
+        </BlocEntreprise>
       </div>
 
       <p aria-live="polite" className="sr-only">

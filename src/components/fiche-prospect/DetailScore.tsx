@@ -5,11 +5,14 @@ import { Label } from '@/components/ui/label'
 import {
   BONUS_PRIORITAIRE,
   LIBELLES_SIGNAL,
+  PART_ADEQUATION,
   POINTS_PAR_SIGNAL,
   mentionProvisoire,
   type EtatCritere,
   type EvaluationOpportunite,
+  type LigneDetailScore,
 } from '@/lib/score'
+import { cn } from '@/lib/utils'
 import type { SignalPotentiel } from '@/types/database'
 import Bloc from '@/components/commun/Bloc'
 
@@ -20,21 +23,21 @@ const ICONES: Record<EtatCritere, typeof CheckCircleIcon> = {
   neutre: CircleDashedIcon,
 }
 
-const TEXTES: Record<EtatCritere, string> = {
-  rempli: 'Rempli',
-  non_rempli: 'Non rempli',
-  inconnu: 'Donnée inconnue, critère ignoré',
-  neutre: 'Tous les types cochés, critère ignoré',
+/** Ce que dit chaque icône, pour les lecteurs d'écran (l'état n'est jamais porté par la couleur seule) */
+const ETATS: Record<EtatCritere, string> = {
+  rempli: 'rempli',
+  non_rempli: 'non rempli',
+  inconnu: 'ne compte pas, donnée inconnue',
+  neutre: 'ne compte pas, tous les types cochés',
 }
 
 const SIGNAUX = Object.keys(LIBELLES_SIGNAL) as SignalPotentiel[]
 
-const formatPoints = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
+/** Points maximum de chaque partie du score affiché : profil (60 % de l'adéquation) et échanges (4 signaux) */
+const MAX_PROFIL = Math.round(PART_ADEQUATION * 100)
+const MAX_ECHANGES = SIGNAUX.length * POINTS_PAR_SIGNAL
 
-function texteEtat(ligne: { etat: EtatCritere; prioritaire: boolean }): string {
-  if (ligne.etat === 'rempli' && ligne.prioritaire) return `Rempli par une valeur prioritaire (bonus de ${BONUS_PRIORITAIRE} points)`
-  return TEXTES[ligne.etat]
-}
+const formatPoints = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 })
 
 interface DetailScoreProps {
   evaluation: EvaluationOpportunite
@@ -44,17 +47,19 @@ interface DetailScoreProps {
 }
 
 /**
- * Détail du score : l'offre utilisée, l'adéquation critère par critère (rempli, non rempli ou ignoré
- * faute de donnée) et les 4 signaux de potentiel à cocher après un échange.
+ * Détail du score : barre en deux parties proportionnelles (profil sur 60, échanges sur 40),
+ * puis l'adéquation critère par critère (« +3 / 3 ») et les 4 signaux de potentiel à cocher après un échange.
  */
 export default function DetailScore({ evaluation, signaux, onSignaux }: DetailScoreProps) {
   const { adequation, offre, offreDevinee, potentiel } = evaluation
   const provisoire = mentionProvisoire(adequation)
+  const profil = Math.round(PART_ADEQUATION * evaluation.score_adequation)
 
   return (
     <Bloc
       id="bloc-detail-score"
       titre="Détail du score"
+      className="h-full"
       aDroite={
         <span className="font-semibold">
           {evaluation.score}
@@ -62,71 +67,44 @@ export default function DetailScore({ evaluation, signaux, onSignaux }: DetailSc
         </span>
       }
     >
-      <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-secondary">
-        <div className="h-full rounded-full bg-linear-to-r from-violet to-rose" style={{ width: `${evaluation.score}%` }} />
-      </div>
+      <BarreDeuxParties profil={profil} echanges={signaux ? potentiel : null} />
       {provisoire && <p className="mt-2 text-xs font-medium text-muted-foreground">{provisoire}</p>}
-      <p className="mt-2 text-xs text-muted-foreground">
-        60 % de l’adéquation ({evaluation.score_adequation}/100)
-        {signaux ? ` + ${potentiel} points de potentiel` : ''}
-      </p>
 
-      <h3 className="mt-4 font-heading text-sm font-semibold">Adéquation</h3>
-      {offre && (
-        <p className="text-xs text-muted-foreground">
-          {offreDevinee ? 'Offre la plus proche' : 'Offre'} : {offre.nom}
-        </p>
-      )}
+      <h3 className="mt-4 font-heading text-sm font-semibold">
+        Adéquation
+        {offre && (
+          <span className="font-sans text-xs font-normal text-muted-foreground">
+            {' '}
+            · {offreDevinee ? 'offre la plus proche : ' : ''}
+            {offre.nom}
+          </span>
+        )}
+      </h3>
       {adequation.lignes.length === 0 ? (
-        <p className="mt-2 text-sm text-muted-foreground">
+        <p className="mt-1 text-sm text-muted-foreground">
           Définissez votre client idéal dans les paramètres pour calculer le score.
         </p>
       ) : (
-        <ul className="mt-3 flex flex-col gap-3">
-          {adequation.lignes.map((ligne) => {
-            const Icone = ICONES[ligne.etat]
-            return (
-              <li key={ligne.id} className="flex items-start gap-2.5 text-sm">
-                <Icone
-                  aria-hidden="true"
-                  className={ligne.etat === 'rempli' ? 'mt-0.5 shrink-0 text-ia' : 'mt-0.5 shrink-0 text-muted-foreground'}
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="font-medium">
-                    {ligne.libelle} : {ligne.valeur}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {texteEtat(ligne)} · {formatPoints.format(ligne.importance)} point{ligne.importance > 1 ? 's' : ''} possible{ligne.importance > 1 ? 's' : ''}
-                  </p>
-                </div>
-                {ligne.etat === 'inconnu' || ligne.etat === 'neutre' ? (
-                  <span className="shrink-0 text-muted-foreground">
-                    <span aria-hidden="true">–</span>
-                    <span className="sr-only">aucun point</span>
-                  </span>
-                ) : (
-                  <span className="shrink-0 font-semibold tabular-nums">
-                    +{formatPoints.format(ligne.points)}
-                    <span className="sr-only"> point{ligne.points > 1 ? 's' : ''}</span>
-                  </span>
-                )}
-              </li>
-            )
-          })}
+        <ul className="mt-1.5 flex flex-col gap-1">
+          {adequation.lignes.map((ligne) => (
+            <LigneCritere key={ligne.id} ligne={ligne} />
+          ))}
         </ul>
       )}
 
       {signaux && (
-        <fieldset className="mt-5">
-          <legend className="font-heading text-sm font-semibold">Potentiel</legend>
-          <p className="text-xs text-muted-foreground">
-            À cocher après un échange · +{POINTS_PAR_SIGNAL} points par signal
-          </p>
-          <div className="mt-1 flex flex-col">
+        <fieldset className="mt-4">
+          <legend className="font-heading text-sm font-semibold">
+            Potentiel{' '}
+            <span className="font-sans text-xs font-normal text-muted-foreground">
+              · +{POINTS_PAR_SIGNAL} points par signal
+            </span>
+          </legend>
+          <div className="mt-1 grid grid-cols-2 gap-x-4">
             {SIGNAUX.map((signal) => {
               const id = `signal-${signal}`
               return (
-                <div key={signal} className="flex min-h-10 items-center gap-3">
+                <div key={signal} className="flex min-h-8 items-center gap-2.5">
                   <Checkbox
                     id={id}
                     checked={signaux.includes(signal)}
@@ -134,7 +112,7 @@ export default function DetailScore({ evaluation, signaux, onSignaux }: DetailSc
                       onSignaux?.(coche === true ? [...signaux, signal] : signaux.filter((s) => s !== signal))
                     }
                   />
-                  <Label htmlFor={id} className="font-normal">
+                  <Label htmlFor={id} className="cursor-pointer text-sm leading-tight font-normal">
                     {LIBELLES_SIGNAL[signal]}
                   </Label>
                 </div>
@@ -144,5 +122,70 @@ export default function DetailScore({ evaluation, signaux, onSignaux }: DetailSc
         </fieldset>
       )}
     </Bloc>
+  )
+}
+
+/** « ✓ Type de client ………… +3 / 3 » : le « +3 » prend la couleur quand le critère est rempli, « / 3 » reste gris */
+function LigneCritere({ ligne }: { ligne: LigneDetailScore }) {
+  const Icone = ICONES[ligne.etat]
+  const rempli = ligne.etat === 'rempli'
+  const compte = ligne.etat === 'rempli' || ligne.etat === 'non_rempli'
+  return (
+    <li className="flex items-center gap-2.5 text-sm" title={ligne.valeur}>
+      <Icone aria-hidden="true" size={18} className={cn('shrink-0', rempli ? 'text-violet-texte' : 'text-muted-foreground')} />
+      <span className="min-w-0 flex-1 truncate">
+        {ligne.libelle}
+        {ligne.prioritaire && (
+          <span className="text-muted-foreground">
+            {' '}
+            ★<span className="sr-only"> valeur prioritaire, bonus de {BONUS_PRIORITAIRE} points</span>
+          </span>
+        )}
+        <span className="sr-only"> : {ETATS[ligne.etat]}</span>
+      </span>
+      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+        {compte ? (
+          <>
+            <span className={cn(rempli && 'font-semibold text-violet-texte')}>+{formatPoints.format(ligne.points)}</span> /{' '}
+            {formatPoints.format(ligne.importance)}
+            <span className="sr-only"> points</span>
+          </>
+        ) : (
+          <span aria-hidden="true">– / {formatPoints.format(ligne.importance)}</span>
+        )}
+      </span>
+    </li>
+  )
+}
+
+/**
+ * Barre en deux parties proportionnelles : 60 % de la largeur pour le profil (sur 60), 40 % pour les échanges
+ * (sur 40), chacune remplie selon ses points. Dessous : « Profil 42 / 60 · Échanges 10 / 40 ».
+ * echanges null : pas de carte, donc pas de signaux à cocher.
+ */
+function BarreDeuxParties({ profil, echanges }: { profil: number; echanges: number | null }) {
+  return (
+    <>
+      <div aria-hidden="true" className="flex h-1.5 gap-1">
+        <div className="h-full overflow-hidden rounded-full bg-secondary" style={{ width: `${MAX_PROFIL}%` }}>
+          <div className="h-full rounded-full bg-violet" style={{ width: `${(profil / MAX_PROFIL) * 100}%` }} />
+        </div>
+        <div className="h-full overflow-hidden rounded-full bg-secondary" style={{ width: `${MAX_ECHANGES}%` }}>
+          <div className="h-full rounded-full bg-rose" style={{ width: `${((echanges ?? 0) / MAX_ECHANGES) * 100}%` }} />
+        </div>
+      </div>
+      <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true" className="size-2 rounded-full bg-violet" />
+          Profil <span className="font-semibold text-foreground tabular-nums">{profil} / {MAX_PROFIL}</span>
+        </span>
+        {echanges !== null && (
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-2 rounded-full bg-rose" />
+            Échanges <span className="font-semibold text-foreground tabular-nums">{echanges} / {MAX_ECHANGES}</span>
+          </span>
+        )}
+      </p>
+    </>
   )
 }

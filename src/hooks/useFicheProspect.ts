@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 
 import { tables } from '@/data/memoire'
 import { nomContact } from '@/lib/format'
-import { contactsDeLEntreprise, versContactFiche } from '@/lib/relations'
+import { avecBrouillon, contactsDeLEntreprise, versContactFiche } from '@/lib/relations'
 import { CARACTERISTIQUES_PORTEUR, type CaracteristiquesScore } from '@/lib/score'
 import type {
   Action,
@@ -16,7 +16,7 @@ import type {
   TypeCible,
   TypeEchange,
 } from '@/types/database'
-import type { ContactFiche, OpportuniteDetaillee } from '@/types/vues'
+import type { ActionAvecBrouillon, ContactFiche, OpportuniteDetaillee } from '@/types/vues'
 import { useAujourdhui } from './useAujourdhui'
 import { detailler, useTablesLiees } from './useOpportunites'
 import { useTable } from './useTable'
@@ -37,6 +37,8 @@ export interface FicheProspect {
   /** Caractéristiques regardées par le score */
   caracteristiques: CaracteristiquesScore
   opportunite: OpportuniteDetaillee | null
+  /** Actions encore à faire de la carte, la plus proche d'abord (la première est la prochaine action) */
+  actionsAFaire: ActionAvecBrouillon[]
   /** Contacts ayant un poste actif dans l'entreprise (ou le contact seul), le contact principal de la carte en premier */
   contacts: ContactFiche[]
   /** Le plus récent en haut (échanges passés et actions faites) */
@@ -126,6 +128,10 @@ export function useFicheProspect(cible: CibleFiche): ResultatFiche {
         typeCible: entreprise ? entreprise.type_cible : 'porteur_projet',
         caracteristiques: entreprise ?? CARACTERISTIQUES_PORTEUR,
         opportunite,
+        actionsAFaire: liees.actions
+          .filter((a) => !!idOpp && a.opportunite_id === idOpp && a.statut === 'a_faire')
+          .sort((a, b) => a.date_prevue.localeCompare(b.date_prevue) || (a.heure ?? '').localeCompare(b.heure ?? ''))
+          .map((a) => avecBrouillon(a, liees.messages)),
         contacts,
         historique,
         aVenir: sesEchanges.filter(estAVenir).sort((a, b) => temps(a.date) - temps(b.date)),
