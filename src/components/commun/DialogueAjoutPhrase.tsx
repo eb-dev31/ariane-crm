@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { CopyIcon, InfoIcon, PlusIcon, SparkleIcon, TrashIcon, WarningIcon } from '@phosphor-icons/react'
 
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -569,11 +570,18 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
         <DialogDescription>« {phrase} »</DialogDescription>
       </DialogHeader>
 
-      <p role="status" className="flex items-start gap-2 rounded-carte bg-surface-neutre p-3 text-sm">
+      <p
+        role={message ? 'alert' : 'status'}
+        className={cn(
+          'flex items-start gap-2 rounded-carte p-3 text-sm',
+          message ? 'bg-destructive/10 text-destructive' : 'bg-surface-neutre',
+        )}
+      >
         {message ? (
           <>
-            <InfoIcon aria-hidden="true" className="mt-0.5 shrink-0 text-accent-text" />
-            {message}
+            {/* IA en échec ou phrase trop vague : alerte (fond rouge pâle, AA 4,6:1), pas un simple encart neutre */}
+            <WarningIcon aria-hidden="true" className="mt-0.5 shrink-0" />
+            <span className="font-medium">{message}</span>
           </>
         ) : (
           <>
