@@ -33,14 +33,14 @@ function Etat({ datePrevue, aujourdHui }: { datePrevue: string; aujourdHui: Date
     )
   }
   return (
-    <span className="rounded-full bg-card px-2.5 py-0.5 text-xs font-medium">
+    <span className="rounded-full bg-violet-pastel px-2.5 py-0.5 text-xs font-semibold text-violet-texte">
       {datePrevue === jour ? 'Aujourd’hui' : 'Prévue'}
     </span>
   )
 }
 
 /**
- * Prochaine action de la carte, mise en avant sur fond violet vif (texte et bouton blancs, contraste 5,6:1).
+ * Prochaine action de la carte, mise en avant sur fond violet vif (texte et bouton blancs, étiquettes pastel).
  * Plusieurs actions à faire : présentées une par une (flèches précédent / suivant, ou flèches du clavier), avec un compteur « 1 / 3 ».
  */
 export default function CarteProchaineAction({ actions, etape, contacts, aujourdHui, onMarquerFaite }: CarteProchaineActionProps) {
@@ -98,16 +98,14 @@ export default function CarteProchaineAction({ actions, etape, contacts, aujourd
         )
       }
       // Exception à la règle « violet vif réservé aux boutons » : c'est l'action à faire, elle doit sauter aux yeux
+      // (le violet nuit se confondait avec le menu)
       className={cn('h-full', action && 'bg-primary text-primary-foreground')}
     >
       {action ? (
         <div className="flex flex-1 flex-col" onKeyDown={clavier}>
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={cn(
-                'rounded-full bg-card px-2.5 py-0.5 text-xs font-semibold',
-                COULEURS_TYPE_ACTION[action.type].texte,
-              )}
+              className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', COULEURS_TYPE_ACTION[action.type].etiquette)}
             >
               {LIBELLES_TYPE_ACTION[action.type]}
             </span>

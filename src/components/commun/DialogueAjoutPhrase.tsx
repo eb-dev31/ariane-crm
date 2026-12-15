@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea'
 import ContenuDialogue, { PiedDialogue } from '@/components/commun/ContenuDialogue'
 import Champ from '@/components/commun/Champ'
+import AnimationIA from '@/components/commun/AnimationIA'
 import RechercheEntreprise from '@/components/commun/RechercheEntreprise'
 import { tables } from '@/data/memoire'
 import { enregistrerFiche, type FicheValidee } from '@/hooks/ajoutProspect'
@@ -112,19 +113,17 @@ export default function DialogueAjoutPhrase({ phrase, onFermer, onEnregistree }:
 
   return (
     <Dialog open={phrase !== null} onOpenChange={(o) => !o && fermer()}>
-      <ContenuDialogue taille="l">
+      {/* Petite fenêtre pendant que l'IA travaille, grande pour vérifier la fiche */}
+      <ContenuDialogue taille={etat.genre === 'analyse' ? 's' : 'l'}>
         {phrase !== null && etat.genre === 'analyse' && (
-          <div className="grid gap-5">
+          <div className="grid gap-4">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <SparkleIcon aria-hidden="true" className="text-ia" />
-                Ajouter un prospect
-              </DialogTitle>
-              <DialogDescription>« {phrase} »</DialogDescription>
+              <DialogTitle className="text-center">L’IA prépare la fiche</DialogTitle>
+              <DialogDescription className="line-clamp-3 text-center">« {phrase} »</DialogDescription>
             </DialogHeader>
-            <p role="status" className="flex items-center gap-3 text-sm">
-              <SparkleIcon aria-hidden="true" className="animate-pulse text-ia motion-reduce:animate-none" />
-              L’IA prépare la fiche… quelques secondes.
+            <AnimationIA />
+            <p role="status" className="sr-only">
+              L’IA prépare la fiche, quelques secondes.
             </p>
             <PiedDialogue>
               <Button type="button" size="sm" variant="outline" onClick={fermer}>
@@ -566,10 +565,7 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
   return (
     <form onSubmit={valider} noValidate className="grid gap-6">
       <DialogHeader>
-        <DialogTitle className="flex items-center gap-2">
-          <SparkleIcon aria-hidden="true" className="text-ia" />
-          Vérifier la fiche proposée
-        </DialogTitle>
+        <DialogTitle>Vérifier la fiche proposée</DialogTitle>
         <DialogDescription>« {phrase} »</DialogDescription>
       </DialogHeader>
 

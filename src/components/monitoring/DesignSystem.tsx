@@ -219,7 +219,7 @@ export default function DesignSystem() {
               key={t}
               className={cn('flex items-center gap-2 rounded-carte border-l-4 bg-background px-3 py-2', COULEURS_TYPE_ACTION[t].bordure)}
             >
-              <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold', COULEURS_TYPE_ACTION[t].etiquette)}>
+              <span className={cn('rounded-full px-2 py-0.5 text-xs font-semibold', COULEURS_TYPE_ACTION[t].etiquetteForte)}>
                 {LIBELLES_TYPE_ACTION[t]}
               </span>
               <span className="text-sm">Boulangerie Martin</span>

@@ -1,5 +1,18 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { ArrowCircleDownIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
+import { ArrowCircleDownIcon, WarningIcon } from '@phosphor-icons/react'
+import type { ReactNode } from 'react'
+
+/** Encart d'avertissement (jaune, icône Warning, titre en gras) : visible sans faire peur, non bloquant */
+function Avertissement({ titre, children }: { titre: string; children: ReactNode }) {
+  return (
+    <div role="status" className="mt-3 flex items-start gap-2.5 rounded-carte bg-warning-bg p-3 text-sm">
+      <WarningIcon aria-hidden="true" className="mt-0.5 shrink-0 text-warning" />
+      <p>
+        <span className="font-semibold text-warning">{titre}.</span> {children}
+      </p>
+    </div>
+  )
+}
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -164,25 +177,25 @@ export default function RechercheEntreprise({
         </p>
       )}
 
+      {/* Entreprise non retrouvée : avertissement visible (pas une erreur, ce n'est pas bloquant) */}
       {etat.genre === 'aucune' && (
-        <p className="mt-3 text-sm text-muted-foreground">
+        <Avertissement titre="Entreprise non retrouvée">
           Remplissez les champs vous-même : l’entreprise sera enregistrée sans SIRET. Vous pourrez la retrouver plus
           tard.
-        </p>
+        </Avertissement>
       )}
 
       {etat.genre === 'erreur' && (
-        <p className="mt-3 text-sm text-muted-foreground">
-          La recherche n’a pas abouti. Réessayez dans un instant, ou remplissez les champs vous-même.
-        </p>
+        <Avertissement titre="La recherche n’a pas abouti">
+          Réessayez dans un instant, ou remplissez les champs vous-même.
+        </Avertissement>
       )}
 
       {etat.genre === 'resultats' && etat.resultats.length === 0 && (
-        <p className="mt-3 flex items-start gap-2 text-sm text-muted-foreground">
-          <MagnifyingGlassIcon aria-hidden="true" className="mt-0.5 shrink-0" />
+        <Avertissement titre="Entreprise non retrouvée dans la base Sirene">
           Aucune entreprise active trouvée {textePortee(etat.portee)}. Vérifiez l’orthographe ou la ville, ou
           enregistrez-la sans SIRET.
-        </p>
+        </Avertissement>
       )}
 
       {etat.genre === 'resultats' && etat.resultats.length > 0 && (

@@ -61,7 +61,7 @@ export default function LigneAction({ element, contact, enRetard, aujourdHui, on
                   {heureCourte(action.heure)}
                 </span>
               )}
-              <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', couleur.etiquette)}>{type}</span>
+              <span className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', couleur.etiquetteForte)}>{type}</span>
               <span className="font-semibold">{opportunite.nom}</span>
               {contact && <span className="text-sm text-muted-foreground">· {nomContact(contact)}</span>}
               {enRetard && <span className="text-xs text-muted-foreground">· prévue le {jourCourt(action.date_prevue, aujourdHui)}</span>}

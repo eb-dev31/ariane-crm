@@ -6,23 +6,25 @@ import type { Etape, TypeAction } from '@/types/database'
  * Classes écrites en entier pour que Tailwind les détecte.
  * - pastille : couleur vive (point, barre)
  * - etiquette : fond pastel + texte lisible
+ * - etiquetteForte : fond vif + texte foncé (4,6 à 5,5:1, AA), pour un tag posé sur un fond gris ; violet nuit + texte blanc
  * - bordure : bordure gauche colorée d'une carte
  * - texte : texte seul, lisible sur blanc et sur le pastel
  */
 export interface Couleur {
   pastille: string
   etiquette: string
+  etiquetteForte: string
   bordure: string
   texte: string
 }
 
 // Violet : celui du menu (le violet vif est réservé aux boutons)
-const VIOLET: Couleur = { pastille: 'bg-sidebar', etiquette: 'bg-violet-pastel text-violet-texte', bordure: 'border-l-sidebar', texte: 'text-violet-texte' }
-const ROSE: Couleur = { pastille: 'bg-rose', etiquette: 'bg-rose-pastel text-rose-texte', bordure: 'border-l-rose', texte: 'text-rose-texte' }
-const ORANGE: Couleur = { pastille: 'bg-orange', etiquette: 'bg-orange-pastel text-orange-texte', bordure: 'border-l-orange', texte: 'text-orange-texte' }
-const BLEU: Couleur = { pastille: 'bg-bleu', etiquette: 'bg-bleu-pastel text-bleu-texte', bordure: 'border-l-bleu', texte: 'text-bleu-texte' }
-const VERT: Couleur = { pastille: 'bg-vert', etiquette: 'bg-vert-pastel text-vert-texte', bordure: 'border-l-vert', texte: 'text-vert-texte' }
-const GRIS: Couleur = { pastille: 'bg-gris', etiquette: 'bg-gris-pastel text-gris-texte', bordure: 'border-l-gris', texte: 'text-gris-texte' }
+const VIOLET: Couleur = { pastille: 'bg-sidebar', etiquette: 'bg-violet-pastel text-violet-texte', etiquetteForte: 'bg-sidebar text-sidebar-foreground', bordure: 'border-l-sidebar', texte: 'text-violet-texte' }
+const ROSE: Couleur = { pastille: 'bg-rose', etiquette: 'bg-rose-pastel text-rose-texte', etiquetteForte: 'bg-rose text-foreground', bordure: 'border-l-rose', texte: 'text-rose-texte' }
+const ORANGE: Couleur = { pastille: 'bg-orange', etiquette: 'bg-orange-pastel text-orange-texte', etiquetteForte: 'bg-orange text-foreground', bordure: 'border-l-orange', texte: 'text-orange-texte' }
+const BLEU: Couleur = { pastille: 'bg-bleu', etiquette: 'bg-bleu-pastel text-bleu-texte', etiquetteForte: 'bg-bleu text-foreground', bordure: 'border-l-bleu', texte: 'text-bleu-texte' }
+const VERT: Couleur = { pastille: 'bg-vert', etiquette: 'bg-vert-pastel text-vert-texte', etiquetteForte: 'bg-vert text-foreground', bordure: 'border-l-vert', texte: 'text-vert-texte' }
+const GRIS: Couleur = { pastille: 'bg-gris', etiquette: 'bg-gris-pastel text-gris-texte', etiquetteForte: 'bg-gris text-foreground', bordure: 'border-l-gris', texte: 'text-gris-texte' }
 
 /** Une couleur par étape du kanban (mêmes teintes que les variables --stage-*) */
 export const COULEURS_ETAPE: Record<Etape, Couleur> = {

@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
-import { ArrowCircleRightIcon, SparkleIcon } from '@phosphor-icons/react'
+import { SparkleIcon } from '@phosphor-icons/react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { tables } from '@/data/memoire'
 import DialogueAjoutPhrase from './DialogueAjoutPhrase'
+import DialogueProspectAjoute, { type ProspectAjoute } from './DialogueProspectAjoute'
 
 export const ID_AJOUT_UNE_PHRASE = 'ajout-une-phrase'
 
@@ -16,7 +17,7 @@ export default function AjoutEnUnePhrase({ exemple }: { exemple: string }) {
   const [phrase, setPhrase] = useState('')
   const [envoyee, setEnvoyee] = useState<string | null>(null)
   const [message, setMessage] = useState('')
-  const [ajout, setAjout] = useState<{ nom: string; chemin: string } | null>(null)
+  const [ajout, setAjout] = useState<ProspectAjoute | null>(null)
 
   function envoyer(evenement: FormEvent) {
     evenement.preventDefault()
@@ -60,17 +61,6 @@ export default function AjoutEnUnePhrase({ exemple }: { exemple: string }) {
         </div>
         <div aria-live="polite" className="px-3 text-sm text-muted-foreground">
           {message && <p className="pt-2">{message}</p>}
-          {ajout && (
-            <p className="flex flex-wrap items-center gap-x-3 pt-2">
-              <span>{ajout.nom} est ajouté à vos prospects.</span>
-              <Button asChild size="sm" variant="link" className="h-10 px-0!">
-                <Link to={ajout.chemin}>
-                  <ArrowCircleRightIcon aria-hidden="true" />
-                  <span>Ouvrir la fiche</span>
-                </Link>
-              </Button>
-            </p>
-          )}
         </div>
       </form>
 
@@ -80,7 +70,19 @@ export default function AjoutEnUnePhrase({ exemple }: { exemple: string }) {
         onEnregistree={(nom, chemin) => {
           setEnvoyee(null)
           setPhrase('')
-          setAjout({ nom, chemin })
+          // Une seule carte en cours après l'enregistrement : c'était le premier prospect
+          const premier = tables.opportunites.lire().filter((o) => !o.archivee_le).length <= 1
+          setAjout({ nom, chemin, premier })
+        }}
+      />
+
+      <DialogueProspectAjoute
+        ajout={ajout}
+        onFermer={() => setAjout(null)}
+        onAjouterAutre={() => {
+          setAjout(null)
+          // Après la fermeture de la fenêtre (qui rend le focus), le curseur revient dans le champ
+          setTimeout(() => document.getElementById(ID_AJOUT_UNE_PHRASE)?.focus(), 50)
         }}
       />
     </>

@@ -20,6 +20,8 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { ENTREE_ADMIN, NAVIGATION, type EntreeNavigation } from '@/layouts/navigation'
 import { useEstAdministrateur } from '@/hooks/useCoulisses'
+import { useProfil } from '@/hooks/useProfil'
+import BoutonDonneesDemo from './BoutonDonneesDemo'
 
 /**
  * Entrées de menu : 40 px de haut, icône 20 px dans une pastille de 32 px, carré de 40 px quand la barre est repliée.
@@ -114,6 +116,7 @@ function PastilleSerie({ jours }: { jours: number }) {
 
 export default function BarreLaterale({ joursActifs }: { joursActifs: number }) {
   const admin = useEstAdministrateur()
+  const profil = useProfil()
   return (
     <Sidebar collapsible="icon" variant="floating" className="z-20">
       <SidebarHeader className="gap-4 p-4 pt-5">
@@ -142,6 +145,8 @@ export default function BarreLaterale({ joursActifs }: { joursActifs: number }) 
 
       <SidebarFooter className="p-3 pb-5">
         <SidebarMenu>
+          {/* Compte démo, en développement seulement : remise à zéro avant la soutenance (F6) */}
+          {import.meta.env.DEV && profil.est_demo && <BoutonDonneesDemo classes={CLASSES_ENTREE} />}
           <EntreeMenu libelle="Aide" chemin="/aide" icone={QuestionIcon} />
         </SidebarMenu>
       </SidebarFooter>
