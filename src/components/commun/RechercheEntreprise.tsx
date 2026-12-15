@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { ArrowCircleDownIcon, WarningIcon } from '@phosphor-icons/react'
+import { ArrowCircleDownIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 
-/** Encart d'avertissement (jaune, icône Warning, titre en gras) : visible sans faire peur, non bloquant */
+import Alerte from '@/components/commun/Alerte'
+
+/** Avertissement non bloquant (alerte « information » : jaune-orangé, icône Info, titre en gras) */
 function Avertissement({ titre, children }: { titre: string; children: ReactNode }) {
   return (
-    <div role="status" className="mt-3 flex items-start gap-2.5 rounded-carte bg-warning-bg p-3 text-sm">
-      <WarningIcon aria-hidden="true" className="mt-0.5 shrink-0 text-warning" />
-      <p>
-        <span className="font-semibold text-warning">{titre}.</span> {children}
-      </p>
-    </div>
+    <Alerte genre="information" role="status" titre={`${titre}.`} className="mt-3">
+      {children}
+    </Alerte>
   )
 }
 

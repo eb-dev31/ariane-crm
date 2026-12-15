@@ -101,6 +101,7 @@ Routes (en français) : `/connexion`, `/bienvenue` (parcours de démarrage), `/t
 - Texte ou icône « accent » sur fond clair : `text-accent-text` (framboise).
 - **IA (`ia`)** : réservé aux fonctionnalités IA (auto-complétion, ajout en une phrase, préparation de message). Ex. : badge « Auto-complété », icône `Sparkle`.
 - **États** : `success` (signé, objectif atteint, hausse), `warning` (relance proche), `destructive` (en retard, avec l'icône `Warning`). Ne jamais utiliser ces couleurs pour décorer.
+- **Messages d'alerte** (15 déc.) : toujours un encart sur fond pâle, via `components/commun/Alerte.tsx` (jamais de couleur au cas par cas). Trois genres : **bloquant** = rouge (`bg-destructive/10`, icône `Warning` : phrase trop vague ou IA en échec, contact qui a demandé à ne plus être contacté, erreur de la base) ; **information** = jaune-orangé (`warning-bg`, icône `Info` : entreprise non retrouvée, doublon possible, nom officiel différent, département déduit de la ville, collègue qui ne veut plus être contacté) ; **validation** = vert (`success-bg`, icône `CheckCircle`). Exclus : erreurs sous un champ et « En retard » (texte rouge, sans fond).
 - **Tags de catégorie** : TPE/PME = `tag-bleu`, Porteur de projet = `tag-rose`, Agence = `tag-violet` (fond + texte `-text` assorti), ESN = famille orange (`bg-orange-pastel` + `text-orange-texte`, choisi le 4 déc.).
 - Graphiques : variables `chart-1` à `chart-5` (les couleurs des familles).
 - Drop sur une colonne du kanban : contour en pointillé de 2 px, `outline-violet/40`.

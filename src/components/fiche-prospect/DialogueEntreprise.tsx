@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { CopyIcon, InfoIcon } from '@phosphor-icons/react'
+import Alerte from '@/components/commun/Alerte'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -237,22 +237,15 @@ function Formulaire({ entreprise, onEnregistrer }: DialogueEntrepriseProps) {
           />
           <p className="text-xs text-muted-foreground">Le nom que vous utilisez ; la raison sociale officielle est gardée à part.</p>
           {alerteNom && (
-            <p id="entreprise-nom-officiel" className="flex items-start gap-2 text-sm">
-              <InfoIcon aria-hidden="true" className="mt-0.5 shrink-0 text-accent-text" />
-              <span>
-                Nom officiel : <span className="font-medium">{officiel.raison_sociale}</span>. Vérifiez que c’est la
-                bonne entreprise.
-              </span>
-            </p>
+            <Alerte id="entreprise-nom-officiel" genre="information" titre="Nom officiel :">
+              <span className="font-medium">{officiel.raison_sociale}</span>. Vérifiez que c’est la bonne entreprise.
+            </Alerte>
           )}
           {doublons.length > 0 && (
-            <p id="entreprise-nom-doublons" className="flex items-start gap-2 text-sm">
-              <CopyIcon aria-hidden="true" className="mt-0.5 shrink-0 text-accent-text" />
-              <span>
-                Peut-être déjà dans vos prospects : {doublons.map((d) => d.nom).join(', ')}
-                {doublons.some((d) => d.archivee_le) && ' (archivée)'}.
-              </span>
-            </p>
+            <Alerte id="entreprise-nom-doublons" genre="information" titre="Doublon possible :">
+              {doublons.map((d) => d.nom).join(', ')}
+              {doublons.some((d) => d.archivee_le) && ' (archivée)'}.
+            </Alerte>
           )}
         </Champ>
         <Champ id="entreprise-type" libelle="Type de cible">

@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { CheckCircleIcon, SparkleIcon, WarningIcon, XCircleIcon } from '@phosphor-icons/react'
 
+import Alerte from '@/components/commun/Alerte'
 import BadgeCible from '@/components/commun/BadgeCible'
 import Bloc from '@/components/commun/Bloc'
 import Champ from '@/components/commun/Champ'
@@ -271,8 +272,17 @@ export default function DesignSystem() {
               En retard de 2 jours
             </p>
             <p className="rounded-carte bg-surface-neutre p-3 text-sm">
-              Encart de formulaire (gris neutre) : message de l’IA, fiche rattachée, doublon.
+              Encart de formulaire (gris neutre) : message de l’IA, fiche rattachée.
             </p>
+            <Alerte genre="bloquant" titre="Alerte bloquante :">
+              une action est empêchée ou a échoué.
+            </Alerte>
+            <Alerte genre="information" titre="Pour information :">
+              à vérifier, sans bloquer (doublon possible…).
+            </Alerte>
+            <Alerte genre="validation" titre="Validation :">
+              l’action a réussi.
+            </Alerte>
           </div>
         </div>
       </Section>

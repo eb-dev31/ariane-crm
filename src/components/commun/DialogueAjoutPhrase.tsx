@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
-import { CopyIcon, InfoIcon, PlusIcon, SparkleIcon, TrashIcon, WarningIcon } from '@phosphor-icons/react'
+import { PlusIcon, SparkleIcon, TrashIcon } from '@phosphor-icons/react'
 
-import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import Alerte from '@/components/commun/Alerte'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -570,26 +570,17 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
         <DialogDescription>« {phrase} »</DialogDescription>
       </DialogHeader>
 
-      <p
-        role={message ? 'alert' : 'status'}
-        className={cn(
-          'flex items-start gap-2 rounded-carte p-3 text-sm',
-          message ? 'bg-destructive/10 text-destructive' : 'bg-surface-neutre',
-        )}
-      >
-        {message ? (
-          <>
-            {/* IA en échec ou phrase trop vague : alerte (fond rouge pâle, AA 4,6:1), pas un simple encart neutre */}
-            <WarningIcon aria-hidden="true" className="mt-0.5 shrink-0" />
-            <span className="font-medium">{message}</span>
-          </>
-        ) : (
-          <>
-            <SparkleIcon aria-hidden="true" className="mt-0.5 shrink-0 text-ia" />
-            Fiche proposée par l’IA à partir de votre phrase. Vérifiez-la : rien n’est enregistré avant « Valider ».
-          </>
-        )}
-      </p>
+      {/* IA en échec ou phrase trop vague : alerte bloquante (rouge) ; sinon encart neutre de l'IA */}
+      {message ? (
+        <Alerte genre="bloquant" role="alert">
+          {message}
+        </Alerte>
+      ) : (
+        <p role="status" className="flex items-start gap-2 rounded-carte bg-surface-neutre p-3 text-sm">
+          <SparkleIcon aria-hidden="true" className="mt-0.5 shrink-0 text-ia" />
+          Fiche proposée par l’IA à partir de votre phrase. Vérifiez-la : rien n’est enregistré avant « Valider ».
+        </p>
+      )}
 
       {erreurs.general && (
         <p role="alert" className="text-sm text-destructive">
@@ -627,24 +618,26 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
                   libelle: `${[d.contact.prenom, d.contact.nom].filter(Boolean).join(' ')}, chez ${d.entreprise!.nom}`,
                 })),
             ].map((d) => (
-              <div
+              <Alerte
                 key={d.id}
+                genre="information"
                 role="alert"
-                className="flex flex-wrap items-center gap-3 rounded-carte bg-surface-neutre p-3 text-sm"
+                titre="Doublon possible :"
+                actions={
+                  <>
+                    <Button asChild size="sm" variant="outline">
+                      <Link to={`/prospects/${d.id}`} target="_blank" rel="noopener">
+                        Voir la fiche
+                      </Link>
+                    </Button>
+                    <Button type="button" size="sm" onClick={() => rattacher(d.id)}>
+                      Ajouter à cette fiche
+                    </Button>
+                  </>
+                }
               >
-                <CopyIcon aria-hidden="true" className="shrink-0 text-accent-text" />
-                <span className="min-w-0 flex-1">
-                  Doublon possible : <span className="font-medium">{d.libelle}</span>
-                </span>
-                <Button asChild size="sm" variant="outline">
-                  <Link to={`/prospects/${d.id}`} target="_blank" rel="noopener">
-                    Voir la fiche
-                  </Link>
-                </Button>
-                <Button type="button" size="sm" onClick={() => rattacher(d.id)}>
-                  Ajouter à cette fiche
-                </Button>
-              </div>
+                <span className="font-medium">{d.libelle}</span>
+              </Alerte>
             ))}
 
             <RechercheEntreprise
@@ -754,17 +747,22 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
           Contact
         </h3>
         {refusBloquant && (
-          <div role="alert" className="grid gap-3 rounded-carte border border-destructive p-4 text-sm">
-            <p className="flex items-start gap-2 font-medium text-destructive">
-              <WarningIcon aria-hidden="true" className="mt-0.5 shrink-0" />
-              {refusBloquant.prenom} {refusBloquant.nom} a demandé à ne plus être contacté·e
-              {refusBloquant.contexte_refus && ` (${refusBloquant.contexte_refus})`}.
-            </p>
+          <Alerte
+            genre="bloquant"
+            role="alert"
+            titre={
+              <>
+                {refusBloquant.prenom} {refusBloquant.nom} a demandé à ne plus être contacté·e
+                {refusBloquant.contexte_refus && ` (${refusBloquant.contexte_refus})`}.
+              </>
+            }
+          >
+            <div className="mt-2 grid gap-3">
             <p>Vous ne pouvez l’ajouter que si cette personne vous a recontacté·e. Le déblocage est noté.</p>
             <div className="grid gap-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
               <Champ id="refus-canal" libelle="Canal">
                 <Select value={canal} onValueChange={(v) => setCanal(v as CanalContact)}>
-                  <SelectTrigger id="refus-canal" className="h-10! w-full">
+                  <SelectTrigger id="refus-canal" className="h-10! w-full bg-card">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -784,35 +782,31 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
                   placeholder="Ex. : me rappelle pour un nouveau projet"
                   aria-invalid={!!erreurs.refus}
                   aria-describedby={erreurs.refus ? idErreur('refus-contexte') : undefined}
-                  className="h-10"
+                  className="h-10 bg-card"
                 />
               </Champ>
             </div>
             <Button type="button" size="sm" variant="outline" className="justify-self-start" onClick={debloquer}>
               Débloquer
             </Button>
-          </div>
+            </div>
+          </Alerte>
         )}
         {refusDansEntreprise && (
-          <p className="flex items-start gap-2 text-sm">
-            <InfoIcon aria-hidden="true" className="mt-0.5 shrink-0 text-accent-text" />
-            Pour information : {refusDansEntreprise.prenom} {refusDansEntreprise.nom}, de cette entreprise, a demandé à
-            ne plus être contacté·e.
-          </p>
+          <Alerte genre="information" titre="Pour information :">
+            {refusDansEntreprise.prenom} {refusDansEntreprise.nom}, de cette entreprise, a demandé à ne plus être
+            contacté·e.
+          </Alerte>
         )}
         {doublonsContact
           .filter((d) => !d.entreprise)
           .map((d) => (
-            <p key={d.contact.id} className="flex items-start gap-2 text-sm">
-              <CopyIcon aria-hidden="true" className="mt-0.5 shrink-0 text-accent-text" />
-              <span>
-                Doublon possible : {[d.contact.prenom, d.contact.nom].filter(Boolean).join(' ')} est déjà dans vos
-                contacts.{' '}
-                <Link to={`/prospects/contact/${d.contact.id}`} target="_blank" rel="noopener" className="underline">
-                  Voir la fiche
-                </Link>
-              </span>
-            </p>
+            <Alerte key={d.contact.id} genre="information" titre="Doublon possible :">
+              {[d.contact.prenom, d.contact.nom].filter(Boolean).join(' ')} est déjà dans vos contacts.{' '}
+              <Link to={`/prospects/contact/${d.contact.id}`} target="_blank" rel="noopener" className="underline">
+                Voir la fiche
+              </Link>
+            </Alerte>
           ))}
         {existanteId && contactsEntreprise.length > 0 && !nouveauContact && (
           <div className="grid gap-3">
@@ -1229,9 +1223,9 @@ function ChampDepartement({
           </SelectContent>
         </Select>
         {deduit && (
-          <p id="ajout-departement-aide" className="text-xs text-muted-foreground">
+          <Alerte id="ajout-departement-aide" genre="information" className="p-2">
             Déduit de la ville, à vérifier.
-          </p>
+          </Alerte>
         )}
       </Champ>
       {homonymes.length > 1 && (
