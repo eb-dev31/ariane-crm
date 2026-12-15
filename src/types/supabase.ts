@@ -1052,7 +1052,23 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      coulisses_actions_par_semaine: {
+        Args: { nb_semaines?: number }
+        Returns: {
+          faites: number
+          semaine: string
+        }[]
+      }
+      coulisses_opportunites_par_etape: {
+        Args: never
+        Returns: {
+          etape: Database["public"]["Enums"]["etape"]
+          montant: number
+          nombre: number
+        }[]
+      }
+      est_administrateur: { Args: never; Returns: boolean }
+      reinitialiser_compte_demo: { Args: never; Returns: undefined }
     }
     Enums: {
       canal_contact: "telephone" | "email" | "rencontre" | "autre"

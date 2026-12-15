@@ -49,6 +49,7 @@ src/
   components/fiche-prospect/   composants de la fiche prospect
   components/tableau-de-bord/  composants du tableau de bord (LigneAction…)
   components/parametres/       composants des Paramètres (BlocOffres, LigneCritere…)
+  components/monitoring/       Monitoring (F8) : suivi en temps réel, Design System
   pages/              un fichier par écran
   layouts/            AppLayout (barre latérale + en-tête)
   lib/supabase.ts     client Supabase
@@ -67,11 +68,11 @@ Règles d'organisation :
 - `src/components/` est rangé **par groupe, un dossier par groupe** (layout, commun, opportunites, fiche-prospect, tableau-de-bord, parametres). Un composant utilisé par un seul écran va dans le dossier de cet écran ; dès qu'il sert à deux écrans, il passe dans `commun/`.
 - **Pas de SCSS** (incompatible avec Tailwind v4). Le style passe par les classes Tailwind et les variables du thème. Si un groupe a besoin de CSS sur mesure, crée un fichier `.css` dans son dossier (ex. `components/opportunites/opportunites.css`), importé dans `src/index.css`.
 
-Routes (en français) : `/connexion`, `/bienvenue` (parcours de démarrage), `/tableau-de-bord`, `/opportunites`, `/prospects`, `/prospects/:id` (entreprise), `/prospects/contact/:id` (porteur de projet sans entreprise), `/rendez-vous`, `/parametres`, `/aide`.
+Routes (en français) : `/connexion`, `/bienvenue` (parcours de démarrage), `/tableau-de-bord`, `/opportunites`, `/prospects`, `/prospects/:id` (entreprise), `/prospects/contact/:id` (porteur de projet sans entreprise), `/rendez-vous`, `/parametres`, `/monitoring` (administrateurs, F8 ; `?onglet=design-system`), `/aide`.
 
 ### Variables d'environnement
 
-- Dans `.env.local` (jamais commité, vérifier `.gitignore`) : `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (clé publique, protégée par la RLS).
+- Dans `.env.local` (jamais commité, vérifier `.gitignore`) : `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (clé publique, protégée par la RLS), `VITE_SECTION_EXAMEN` (true / false : section « Examen », F8 ; pas un secret, à ajouter aussi dans Vercel).
 - La clé `service_role` et la clé de l'API Claude (`ANTHROPIC_API_KEY`) ne vont **jamais** dans le front, dans une variable `VITE_` ni dans le code commité : uniquement dans les secrets des Edge Functions.
 
 ## Design system (charte « refonte », validée le 28 nov.)
@@ -211,10 +212,11 @@ Pas de culpabilisation : une semaine manquée affiche un message neutre et encou
 - Sans action prévue : proposer d'ajouter un prospect plutôt qu'une page vide.
 - Mise à jour à l'ouverture et à chaque action, pas de temps réel.
 
-### F6 — Compte démo (Must pour un compte unique, Should pour les 3 métiers)
-- Entrée démo sur `/connexion` : compte marqué `profils.est_demo`, rempli de données fictives à dates relatives (le tableau de bord est toujours rempli).
-- Version enrichie (Should) : prénom du visiteur (affiché seulement, jamais enregistré) + choix du métier (`persona_demo` : product_designer, webdesigner, developpeur).
-- La démo repart de zéro à chaque connexion. Aucune vraie donnée, isolée par la RLS.
+### F6 — Compte démo (Must : un compte unique ; organisation validée par les formateurs le 14 déc.)
+- **Un seul compte démo, en accès classique** (email + mot de passe sur `/connexion`, pas d'entrée démo à part), marqué `profils.est_demo`, rempli de données fictives réalistes (persona Camille Martin) à dates relatives : le tableau de bord est toujours rempli. Ses identifiants sont transmis aux formateurs et au jury. Il n'est pas administrateur : il ne voit pas Monitoring (démonstration des deux rôles).
+- **Pas de remise à zéro automatique** (passée en Could) : avant la soutenance, réinitialisation à la main par le bouton « Réinitialiser les données de démo » des Paramètres, visible seulement en développement et sur le compte démo. Il appelle `reinitialiser_compte_demo()` (refusée par la base à tout compte non démo ; migration `20261214160000_reinitialisation_compte_demo.sql`), puis recharge le jeu fictif de `src/data/demo.ts` avec des dates recalées sur aujourd'hui.
+- **Les nouveaux comptes démarrent vides**, comme un vrai utilisateur (parcours de démarrage).
+- Après le MVP : les 3 métiers (`persona_demo`) et le prénom du visiteur. Aucune vraie donnée dans la démo, isolée par la RLS.
 
 ### F7 — Suggestions de nouveaux prospects (Should, après F1 à F5)
 - Liste courte (5 à 10) d'entreprises récemment créées dans la zone et le secteur du client idéal, via l'**API Sirene de l'INSEE** (`dateCreationUniteLegale`, code NAF, commune ; clé à créer sur portail-api.insee.fr, stockée dans les secrets de l'Edge Function).
@@ -223,8 +225,15 @@ Pas de culpabilisation : une semaine manquée affiche un message neutre et encou
 - Sans confirmation de l'utilisateur, le site reste « à vérifier ».
 - Appels aux API externes depuis une Edge Function ; table `suggestions`.
 
+### F8 — Monitoring : Coulisses (Must) et Design System (Could)
+- Pour le jury seulement (n'existerait pas dans une version commercialisée). Entrée **« Monitoring »** dans la barre latérale (après Paramètres, pas sur la barre du bas du téléphone), visible seulement pour un compte de la table `administrateurs` (le compte d'Elise) ; interrupteur `VITE_SECTION_EXAMEN` (false = section retirée, route comprise). Page `/monitoring` en deux onglets : **Suivi en temps réel** (les Coulisses) et **Design System**.
+- **Suivi en temps réel** (livrable 8 du jury) : 3 visualisations mises à jour en temps réel par **Supabase Realtime** (opportunites, actions, agent_logs), sans recharger la page : opportunités par étape (nombre et montant), actions faites par semaine (8 semaines), journal des agents (derniers passages, statut, coût par passage, cumulé, par modèle, coût mensuel de l'outil). Pastille « En direct ».
+- Accès vérifié **côté serveur** : `est_administrateur()` dans la base ; un autre compte voit « Page introuvable », et les fonctions `coulisses_*` comme la RLS d'`agent_logs` lui refusent les données même par un appel direct à l'API. Migration `20261214155459_coulisses_temps_reel.sql`.
+- **Design System** : palette (6 familles en 3 tons) et paires texte / fond avec leur contraste **mesuré dans le navigateur** (AA ou non), typographie, boutons, étiquettes (cibles, étapes, tâches), champs et messages d'erreur, choix d'accessibilité. Construit avec les vrais composants et variables du thème, pas des captures (`components/monitoring/DesignSystem.tsx`).
+- Reste possible (PRD) : niveau plateforme (déploiements Vercel, tests Playwright, ou un lien).
+
 ### Hors périmètre V1 (ne pas coder, même si c'est tentant)
-Envoi automatique, changement d'étape automatique, LinkedIn, import CSV/Excel, photo de carte de visite, bouton micro intégré, recherche automatique du site du prospect (sauf la vérification Google au clic de F7), audit de site, scoring par IA, suggestions par actualité, **offres de missions des plateformes freelance (Free-work, Indeed… : V2)**, messages calés sur le ton de l'utilisateur, mini-quiz, notifications, temps réel, multi-utilisateurs / équipe / paiement, export CSV, app mobile hors connexion.
+Envoi automatique, changement d'étape automatique, LinkedIn, import CSV/Excel, photo de carte de visite, bouton micro intégré, recherche automatique du site du prospect (sauf la vérification Google au clic de F7), audit de site, scoring par IA, suggestions par actualité, **offres de missions des plateformes freelance (Free-work, Indeed… : V2)**, messages calés sur le ton de l'utilisateur, mini-quiz, notifications, temps réel sur les écrans de travail (réservé aux Coulisses, F8), multi-utilisateurs / équipe / paiement, export CSV, app mobile hors connexion.
 
 ## Écrans (maquettes de référence dans `maquettes/`)
 
@@ -247,7 +256,7 @@ Les maquettes sont des wireframes en gris : reprends leur **structure**, et appl
 3. **Fiche prospect** : fil d'Ariane, bandeau récap (14 déc.) : le nom (et la raison sociale en petit), sans carré d'initiales (pas de logo prévu au PRD), puis 3 colonnes : (1) titre du projet, tag de cible + ville, montant estimé, offre ; (2) après un filet gris de 1 px, dernière activité et score en pastille colorée selon la tranche (vert « Très bonne correspondance », jaune « moyenne », orange « faible », toujours avec chiffre et libellé) ; (3) centrés, sélecteur d'étape + menu « ⋯ » + bouton principal **« Préparer un message »** avec icône `Sparkle`, qui ouvre le panneau de F4 (il remplace « Préparer le RDV » de la maquette). Puis **3 colonnes** (14 déc.) : colonnes 1 et 2, en haut et côte à côte, **Prochaine action** (fond violet vif `primary`, texte et bouton blancs : seule exception à « violet vif réservé aux boutons » ; plusieurs actions à faire = slider avec flèches précédent / suivant, utilisables au clavier, et compteur « 1 / 3 » ; « Marquer comme fait ») et **Détail du score** (score, barre en deux parties proportionnelles 60 / 40 « Profil X / 60 · Échanges Y / 40 », puis Adéquation : un critère par ligne, icône d’état + titre + « 3 / 3 points » au bout, le premier chiffre en couleur quand le critère est rempli, le reste toujours gris ; puis Potentiel : 4 signaux à cocher, 2 par ligne) ; en dessous, sur les deux colonnes, l'historique (champ de saisie d'échange, onglets Tous / Emails / Appels / Rendez-vous / Notes, ligne verticale reliant les icônes, le plus récent en haut). Colonne 3, sur toute la hauteur : un seul bloc **Entreprise** (données Sirene, ou « Pas encore d'entreprise » + « Rattacher une entreprise ») avec les rubriques **Contacts**, **À savoir** (notes groupées « Sur l'entreprise » / « Sur [prénom] », hauteur limitée et « Voir plus », bouton pointillé « + Ajouter » ; suppression d'une note prête avec confirmation, mais sans bouton visible pour l'instant : la corbeille alourdissait, point d'entrée à revoir) et **Documents** (bouton pointillé « + Ajouter » pour un fichier de 10 Mo au plus ou un lien, ouvrir, supprimer avec confirmation ; seulement s'il y a une carte).
 
 **Navigation** (reprendre la maquette Stitch) :
-- **Barre latérale** repliable (icônes seules quand repliée, bouton pour replier/déplier) : en haut, logo + « Ariane » + « CRM freelance » ; date du jour (masquée quand la barre est repliée) ; pastille « 5 jours actifs d'affilée » ; entrées Tableau de bord, Opportunités, Prospects, Rendez-vous, Paramètres. Entrée active : pastille ronde de fond `sidebar-accent`. **En bas : « Aide »** (à la place du profil).
+- **Barre latérale** repliable (icônes seules quand repliée, bouton pour replier/déplier) : en haut, logo + « Ariane » + « CRM freelance » ; date du jour (masquée quand la barre est repliée) ; pastille « 5 jours actifs d'affilée » ; entrées Tableau de bord, Opportunités, Prospects, Rendez-vous, Paramètres, puis **Monitoring** pour un administrateur seulement (F8). Entrée active : pastille ronde de fond `sidebar-accent`. **En bas : « Aide »** (à la place du profil).
 - **Barre du haut** (14 déc.), tous les éléments à 40 px de haut : à gauche, fil d'Ariane (chemin de navigation, à ne pas confondre avec le nom de l'outil) + champ de recherche (« Rechercher un prospect, une entreprise… »), qui prend toute la largeur libre : recherche simple sur le nom de l'entreprise (nom affiché ou raison sociale) et le nom du contact, résultats en liste qui ouvrent la fiche ; **à droite : le bouton « Ajouter un prospect »** (icône `Sparkle`, ouvre la saisie en une phrase sur toutes les pages, raccourci clavier **N** hors champ texte), **puis le profil** (avatar à initiales, menu : Paramètres, Se déconnecter). Pas de notifications (hors périmètre V1). **La date du jour est dans la barre latérale**, sous le logo.
 - Sur téléphone : barre de navigation en bas d'écran avec les 5 entrées.
 
@@ -313,7 +322,7 @@ Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou 
 7. **Automatisation** : brancher Claude Cowork sur la table `actions` (ou plan B).
 8. **Finitions** : responsive, accessibilité (test clavier + lecteur d'écran), états vides, célébration.
 9. **Non prioritaire, en dernier** : badges de « Ma progression », amélioration des pages Prospects et Rendez-vous.
-10. **À faire plus tard** : une page « Design system » (couleurs, typographie, boutons, composants), accessible par un lien depuis les Paramètres.
+10. **Design system** : onglet de Monitoring (F8), **fait le 14 déc.**
 
 ## Mise en ligne (Vercel)
 
@@ -406,6 +415,10 @@ Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou 
 - Prochaine action de la fiche sur fond violet vif, texte et bouton blancs (le pastel n'était pas assez visible).
 - Score de l'en-tête de la fiche en couleur selon la tranche : vert / jaune / orange (`COULEURS_NIVEAU_SCORE` dans `src/lib/couleurs.ts`). Le jaune reprend les tons de `warning`, faute de famille jaune : exception à « états seulement ».
 - Fiche en 3 colonnes (voir « Écrans »). Contacts : pastille d'initiales au dégradé du logo (violet → rose → orange), icônes de coordonnées en 16 px violettes ; note « Privée » en étiquette violet pâle avec cadenas. Détail du score : « 3 / 3 points », sans « + ». Ajout d'un prospect depuis toutes les pages (barre du haut, touche N) : le champ du tableau de bord reste, celui de la page Opportunités est supprimé. Après validation depuis la barre du haut, la fiche créée s'ouvre.
+
+**Tranchés (14 déc., validés par les formateurs)** :
+- Section « Examen » : entrée **Monitoring** dans la barre latérale (administrateurs seulement), deux onglets Suivi en temps réel et Design System, au lieu d'une section dans les Paramètres. Accès vérifié par la base.
+- Compte démo : un seul compte en accès classique, identifiants donnés au jury, réinitialisé à la main avant la soutenance ; pas de remise à zéro automatique ni d'entrée démo sur `/connexion`. Nouveaux comptes vides.
 
 Si tu trouves un nouvel écart en codant, signale-le-moi au lieu de choisir seul.
 

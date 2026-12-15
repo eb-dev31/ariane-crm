@@ -40,6 +40,9 @@ Pour préparer la soutenance : chaque choix, l'alternative écartée et la raiso
 | **Archivage et pseudonymisation** plutôt que suppression (règles appliquées par la base) | Suppression simple | Garder l'historique utile (une carte signée n'est jamais supprimée) tout en respectant le droit à l'oubli. |
 | Codes d'activité en **NAF 2025** (7 déc.) | NAF rév. 2 | Nomenclature en vigueur au 1er janvier 2027, déjà fournie par l'API : pas de migration à prévoir juste après la mise en ligne. |
 | Nom affiché séparé de la **raison sociale** officielle (7 déc.) | Remplacer le nom saisi par le nom officiel | L'utilisateur connaît « Au Bon Pain », pas « SARL Martin et fils ». Les doublons sont détectés sur les deux noms. |
+| Coulisses : accès administrateur **vérifié par la base** (`est_administrateur()`, fonctions `coulisses_*` qui refusent les autres comptes, RLS d'`agent_logs`) (14 déc.) | Masquer le lien ou vérifier le rôle dans le code React | Le code du navigateur se contourne ; la base, non. Un autre compte voit « Page introuvable » et n'obtient aucune donnée, même en appelant l'API directement. |
+| Coulisses en temps réel avec **Supabase Realtime** : chaque changement recharge le graphique concerné (14 déc.) | Rafraîchir toutes les X secondes | Déjà inclus dans Supabase, respecte la RLS, aucune requête inutile. Réservé aux Coulisses : les écrans de travail n'en ont pas besoin. |
+| Statistiques des Coulisses **calculées dans la base** (fonctions SQL) | Charger toutes les lignes et compter dans le navigateur | Moins de données transférées, et la règle d'accès est au même endroit que le calcul. |
 
 ## 4. Interface
 

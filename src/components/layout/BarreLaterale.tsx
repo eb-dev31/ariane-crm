@@ -18,7 +18,8 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { NAVIGATION, type EntreeNavigation } from '@/layouts/navigation'
+import { ENTREE_ADMIN, NAVIGATION, type EntreeNavigation } from '@/layouts/navigation'
+import { useEstAdministrateur } from '@/hooks/useCoulisses'
 
 /**
  * Entrées de menu : 40 px de haut, icône 20 px dans une pastille de 32 px, carré de 40 px quand la barre est repliée.
@@ -112,6 +113,7 @@ function PastilleSerie({ jours }: { jours: number }) {
 }
 
 export default function BarreLaterale({ joursActifs }: { joursActifs: number }) {
+  const admin = useEstAdministrateur()
   return (
     <Sidebar collapsible="icon" variant="floating" className="z-20">
       <SidebarHeader className="gap-4 p-4 pt-5">
@@ -131,6 +133,8 @@ export default function BarreLaterale({ joursActifs }: { joursActifs: number }) 
               {NAVIGATION.map((entree) => (
                 <EntreeMenu key={entree.chemin} {...entree} />
               ))}
+              {/* Section « Examen » (F8) : seulement pour un administrateur, vérifié par la base */}
+              {admin && <EntreeMenu {...ENTREE_ADMIN} />}
             </SidebarMenu>
           </nav>
         </SidebarGroup>

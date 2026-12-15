@@ -37,6 +37,27 @@ const ORDRE_PORTEUR: Ordre = [
   ['actions', demo.porteurSansEntreprise.actions],
 ]
 
+/**
+ * Remise à zéro du compte démo (PRD F6), à lancer à la main avant la soutenance : efface ses fichiers et ses données
+ * (fonction reinitialiser_compte_demo, refusée par la base à tout compte non « démo »), puis recharge le jeu fictif
+ * avec des dates recalées sur aujourd'hui. Les autres comptes ne sont jamais touchés.
+ */
+export async function reinitialiserCompteDemo(): Promise<void> {
+  const { data } = await supabase.auth.getUser()
+  const userId = data.user?.id
+  if (!userId) throw new Error('Connectez-vous avec le compte démo.')
+
+  // Fichiers du dossier privé du compte (Storage), avant les lignes qui les décrivent
+  const { data: fichiers } = await supabase.storage.from('documents').list(userId, { limit: 1000 })
+  if (fichiers?.length) {
+    await supabase.storage.from('documents').remove(fichiers.map((f) => `${userId}/${f.name}`))
+  }
+
+  const { error } = await supabase.rpc('reinitialiser_compte_demo')
+  if (error) throw new Error(`Remise à zéro refusée : ${error.message}`)
+  await chargerDonneesTest('tout')
+}
+
 export async function chargerDonneesTest(quoi: 'tout' | 'porteur' = 'tout'): Promise<void> {
   const ordre = quoi === 'tout' ? ORDRE : ORDRE_PORTEUR
   const { data } = await supabase.auth.getUser()

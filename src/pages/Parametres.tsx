@@ -6,6 +6,7 @@ import { useProfil, useProfilCharge } from '@/hooks/useProfil'
 import Bloc from '@/components/commun/Bloc'
 import EnTetePage from '@/components/commun/EnTetePage'
 import BlocClientIdeal from '@/components/parametres/BlocClientIdeal'
+import BlocCompteDemo from '@/components/parametres/BlocCompteDemo'
 import BlocOffres from '@/components/parametres/BlocOffres'
 import BlocProfil from '@/components/parametres/BlocProfil'
 import BlocRythme from '@/components/parametres/BlocRythme'
@@ -52,6 +53,7 @@ export default function Parametres() {
             <>
               <BlocRythme profil={profil} annoncer={annoncer} />
               <BlocProfil profil={profil} annoncer={annoncer} />
+              {import.meta.env.DEV && profil.est_demo && <BlocCompteDemo />}
             </>
           )}
         </div>

@@ -1,5 +1,6 @@
 import {
   CalendarCheckIcon,
+  ChartLineUpIcon,
   GearSixIcon,
   LightbulbIcon,
   SquaresFourIcon,
@@ -21,6 +22,9 @@ export const NAVIGATION: EntreeNavigation[] = [
   { libelle: 'Rendez-vous', chemin: '/rendez-vous', icone: CalendarCheckIcon },
   { libelle: 'Paramètres', chemin: '/parametres', icone: GearSixIcon },
 ]
+
+/** Entrée « Monitoring » (suivi en temps réel et Design System, PRD F8) : barre latérale seulement, pour un administrateur */
+export const ENTREE_ADMIN: EntreeNavigation = { libelle: 'Monitoring', chemin: '/monitoring', icone: ChartLineUpIcon }
 
 /** Informations de page portées par chaque route (fil d'Ariane, titre de l'onglet) */
 export interface InfosRoute {
