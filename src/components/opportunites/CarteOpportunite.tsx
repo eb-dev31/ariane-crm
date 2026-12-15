@@ -1,8 +1,9 @@
-import type { HTMLAttributes, ReactNode, Ref } from 'react'
+import { useState, type HTMLAttributes, type ReactNode, type Ref } from 'react'
 import { Link } from 'react-router'
 import { WarningIcon } from '@phosphor-icons/react'
 
 import BadgeCible from '@/components/commun/BadgeCible'
+import { DialogueRelance, LigneRelance } from '@/components/commun/RelanceProgrammee'
 import { useAujourdhui } from '@/hooks/useAujourdhui'
 import Score from '@/components/commun/Score'
 import { raisonAffichee, raisonSansTypeCible } from '@/lib/score'
@@ -23,8 +24,8 @@ interface CarteOpportuniteProps extends HTMLAttributes<HTMLElement> {
   ref?: Ref<HTMLElement>
 }
 
-/** Ligne du bas : prochaine action (ou date de signature, ou date de recontact) */
-function LignePied({ opportunite }: { opportunite: OpportuniteDetaillee }) {
+/** Ligne du bas : prochaine action (ou date de signature, ou relance programmée) */
+function LignePied({ opportunite, onRelance }: { opportunite: OpportuniteDetaillee; onRelance: () => void }) {
   const { etape, prochaineAction } = opportunite
   const aujourdHui = useAujourdhui()
 
@@ -34,11 +35,8 @@ function LignePied({ opportunite }: { opportunite: OpportuniteDetaillee }) {
     )
   }
   if (etape === 'pas_pour_cette_fois') {
-    return opportunite.date_recontact ? (
-      <Pied libelle="À recontacter le" valeur={jourCourt(opportunite.date_recontact)} />
-    ) : (
-      <p className="text-xs text-muted-foreground">Pas de date de recontact</p>
-    )
+    // « + Programmer une relance », ou « À recontacter le … · Modifier · Retirer »
+    return <LigneRelance opportunite={opportunite} onOuvrir={onRelance} />
   }
   if (!prochaineAction) {
     return <p className="text-xs text-muted-foreground">Aucune action prévue</p>
@@ -83,6 +81,8 @@ export default function CarteOpportunite({
 }: CarteOpportuniteProps) {
   const { etape } = opportunite
   const avecScore = etape !== 'signe' && etape !== 'pas_pour_cette_fois'
+  const [relanceOuverte, setRelanceOuverte] = useState(false)
+  const ouvrirRelance = etape === 'pas_pour_cette_fois' ? () => setRelanceOuverte(true) : undefined
 
   return (
     <article
@@ -110,7 +110,14 @@ export default function CarteOpportunite({
           </p>
           <BadgeCible type={opportunite.typeCible} />
         </div>
-        {!fantome && <MenuCarte opportunite={opportunite} onDeplacer={onDeplacer} aPlat={menuAPlat} />}
+        {!fantome && (
+          <MenuCarte
+            opportunite={opportunite}
+            onDeplacer={onDeplacer}
+            onRelance={ouvrirRelance}
+            aPlat={menuAPlat}
+          />
+        )}
       </header>
 
       {avecScore && (
@@ -131,8 +138,12 @@ export default function CarteOpportunite({
       </p>
 
       <div className="border-t border-border pt-2.5">
-        <LignePied opportunite={opportunite} />
+        <LignePied opportunite={opportunite} onRelance={() => setRelanceOuverte(true)} />
       </div>
+
+      {!fantome && etape === 'pas_pour_cette_fois' && (
+        <DialogueRelance opportunite={opportunite} ouvert={relanceOuverte} onFermer={() => setRelanceOuverte(false)} />
+      )}
     </article>
   )
 }

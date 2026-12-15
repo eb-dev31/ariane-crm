@@ -10,11 +10,19 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import type { InfosPasPourCetteFois } from '@/hooks/useOpportunites'
-import type { Etape } from '@/types/database'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { dateRelanceRefus, type InfosPasPourCetteFois } from '@/hooks/useOpportunites'
+import { jourCourt } from '@/lib/dates'
+import type { DelaiRelanceRefus, Etape } from '@/types/database'
 import type { OpportuniteDetaillee } from '@/types/vues'
+
+const DELAIS: [DelaiRelanceRefus, string][] = [
+  ['six_mois', 'Dans 6 mois'],
+  ['un_an', 'Dans 1 an'],
+]
 
 export interface DemandeChangement {
   opportunite: OpportuniteDetaillee
@@ -47,7 +55,8 @@ function Contenu({
   onConfirmer: DialogueChangementEtapeProps['onConfirmer']
 }) {
   const [motif, setMotif] = useState('')
-  const [dateRecontact, setDateRecontact] = useState('')
+  const [programmer, setProgrammer] = useState(false)
+  const [delai, setDelai] = useState<DelaiRelanceRefus>('six_mois')
   const nom = demande.opportunite.nom
 
   if (demande.etape === 'signe') {
@@ -75,7 +84,8 @@ function Contenu({
       <AlertDialogHeader>
         <AlertDialogTitle>Passer {nom} en « Pas pour cette fois » ?</AlertDialogTitle>
         <AlertDialogDescription>
-          Plus aucune action ne sera proposée pour ce prospect. Vous pourrez revenir à une étape précédente si besoin.
+          Les actions en cours seront annulées (elles restent dans l’historique) et plus aucune ne sera proposée, sauf
+          la relance si vous la programmez. Vous pourrez revenir à une étape précédente si besoin.
         </AlertDialogDescription>
       </AlertDialogHeader>
       <div className="grid gap-4">
@@ -89,15 +99,39 @@ function Contenu({
             className="h-10"
           />
         </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="date-recontact">À recontacter le (facultatif)</Label>
-          <Input
-            id="date-recontact"
-            type="date"
-            value={dateRecontact}
-            onChange={(e) => setDateRecontact(e.target.value)}
-            className="h-10"
-          />
+        <div className="grid gap-2">
+          <Label htmlFor="programmer-relance" className="flex min-h-10 cursor-pointer items-center gap-2.5">
+            <Checkbox
+              id="programmer-relance"
+              checked={programmer}
+              onCheckedChange={(v) => setProgrammer(v === true)}
+            />
+            Programmer une relance
+          </Label>
+          {programmer && (
+            <>
+              <RadioGroup
+                value={delai}
+                onValueChange={(v) => setDelai(v as DelaiRelanceRefus)}
+                aria-label="Délai de la relance"
+                className="flex gap-6 pl-7"
+              >
+                {DELAIS.map(([valeur, libelle]) => (
+                  <Label
+                    key={valeur}
+                    htmlFor={`relance-${valeur}`}
+                    className="flex min-h-10 cursor-pointer items-center gap-2.5 font-normal"
+                  >
+                    <RadioGroupItem id={`relance-${valeur}`} value={valeur} />
+                    {libelle}
+                  </Label>
+                ))}
+              </RadioGroup>
+              <p className="pl-7 text-muted-foreground">
+                Une action de relance sera ajoutée pour le {jourCourt(dateRelanceRefus(delai))}.
+              </p>
+            </>
+          )}
         </div>
       </div>
       <AlertDialogFooter>
@@ -107,7 +141,7 @@ function Contenu({
           onClick={() =>
             onConfirmer(demande, {
               motif_perte: motif.trim() || null,
-              date_recontact: dateRecontact || null,
+              relance_refus: programmer ? delai : null,
             })
           }
         >

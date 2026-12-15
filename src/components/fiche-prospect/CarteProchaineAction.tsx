@@ -19,6 +19,7 @@ interface CarteProchaineActionProps {
   contacts: ContactFiche[]
   aujourdHui: Date
   onMarquerFaite: (id: string) => void
+  onAnnuler: (id: string) => void
 }
 
 /** Pastille d'état : En retard (icône + texte), Aujourd'hui ou Prévue */
@@ -43,7 +44,7 @@ function Etat({ datePrevue, aujourdHui }: { datePrevue: string; aujourdHui: Date
  * Prochaine action de la carte, mise en avant sur fond violet vif (texte et bouton blancs, étiquettes pastel).
  * Plusieurs actions à faire : présentées une par une (flèches précédent / suivant, ou flèches du clavier), avec un compteur « 1 / 3 ».
  */
-export default function CarteProchaineAction({ actions, etape, contacts, aujourdHui, onMarquerFaite }: CarteProchaineActionProps) {
+export default function CarteProchaineAction({ actions, etape, contacts, aujourdHui, onMarquerFaite, onAnnuler }: CarteProchaineActionProps) {
   const [position, setPosition] = useState(0)
   // Une action marquée faite disparaît de la liste : on reste dans les bornes
   const index = Math.min(position, Math.max(actions.length - 1, 0))
@@ -118,14 +119,22 @@ export default function CarteProchaineAction({ actions, etape, contacts, aujourd
           </p>
           {contact && <p className="mt-1 text-sm">Avec {nomContact(contact)}</p>}
           {action.contexte && <p className="mt-3 line-clamp-3 text-sm">{action.contexte}</p>}
-          <div className="mt-auto pt-4">
+          <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
             <Button
               variant="outline"
-              className="h-10 w-full gap-2 border-transparent bg-card text-primary hover:bg-card/90 hover:text-primary"
+              className="h-10 flex-1 gap-2 border-transparent bg-card text-primary hover:bg-card/90 hover:text-primary"
               onClick={() => onMarquerFaite(action.id)}
             >
               <CheckSquareIcon aria-hidden="true" />
               Marquer comme fait
+            </Button>
+            {/* Bouton secondaire à bordure blanche : l'action passe en annulée, un message permet de revenir en arrière */}
+            <Button
+              variant="outline"
+              className="h-10 border-primary-foreground bg-transparent text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground"
+              onClick={() => onAnnuler(action.id)}
+            >
+              Annuler cette action
             </Button>
           </div>
         </div>

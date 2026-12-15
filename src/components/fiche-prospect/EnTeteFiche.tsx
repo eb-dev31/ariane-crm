@@ -10,6 +10,7 @@ import {
 } from '@phosphor-icons/react'
 
 import BadgeCible from '@/components/commun/BadgeCible'
+import { LigneRelance } from '@/components/commun/RelanceProgrammee'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -42,21 +43,35 @@ interface EnTeteFicheProps {
   onPreparerMessage: () => void
   onModifierMontant: () => void
   onSupprimer: () => void
+  /** Carte « Pas pour cette fois » : programmer ou modifier la relance */
+  onRelance: () => void
+  onAnnonce: (message: string) => void
 }
 
-/** Ligne sous le nom : score + libellé, ou date de signature, ou motif et date de recontact */
-function Situation({ opportunite, aujourdHui }: { opportunite: OpportuniteDetaillee; aujourdHui: Date }) {
+/** Ligne sous le nom : score + libellé, ou date de signature, ou motif et relance programmée */
+function Situation({
+  opportunite,
+  aujourdHui,
+  onRelance,
+  onAnnonce,
+}: {
+  opportunite: OpportuniteDetaillee
+  aujourdHui: Date
+  onRelance: () => void
+  onAnnonce: (message: string) => void
+}) {
   if (opportunite.etape === 'signe') {
     return opportunite.date_signature ? (
       <p className="text-sm text-muted-foreground">Signé le {jourCourt(opportunite.date_signature, aujourdHui)}</p>
     ) : null
   }
   if (opportunite.etape === 'pas_pour_cette_fois') {
-    const morceaux = [
-      opportunite.motif_perte && `Motif : ${opportunite.motif_perte}`,
-      opportunite.date_recontact && `À recontacter le ${jourCourt(opportunite.date_recontact, aujourdHui)}`,
-    ].filter(Boolean)
-    return morceaux.length ? <p className="text-sm text-muted-foreground">{morceaux.join(' · ')}</p> : null
+    return (
+      <div>
+        {opportunite.motif_perte && <p className="text-sm text-muted-foreground">Motif : {opportunite.motif_perte}</p>}
+        <LigneRelance opportunite={opportunite} onOuvrir={onRelance} onAnnonce={onAnnonce} className="text-sm" />
+      </div>
+    )
   }
   return (
     <p
@@ -85,6 +100,8 @@ export default function EnTeteFiche({
   onPreparerMessage,
   onModifierMontant,
   onSupprimer,
+  onRelance,
+  onAnnonce,
 }: EnTeteFicheProps) {
   return (
     <header className="rounded-lg border border-transparent bg-card p-5 shadow-sm md:p-6">
@@ -147,7 +164,9 @@ export default function EnTeteFiche({
             <dt>Dernière activité :</dt>
             <dd className="text-foreground">{derniereActivite ? depuis(derniereActivite, aujourdHui) : 'aucune'}</dd>
           </dl>
-          {opportunite && <Situation opportunite={opportunite} aujourdHui={aujourdHui} />}
+          {opportunite && (
+            <Situation opportunite={opportunite} aujourdHui={aujourdHui} onRelance={onRelance} onAnnonce={onAnnonce} />
+          )}
         </div>
 
         {/* 3 : étape, menu et action principale, centrés */}

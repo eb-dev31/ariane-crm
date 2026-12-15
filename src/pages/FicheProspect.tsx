@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 
 import EnTetePage from '@/components/commun/EnTetePage'
+import { DialogueRelance } from '@/components/commun/RelanceProgrammee'
+import MessageAnnulation from '@/components/fiche-prospect/MessageAnnulation'
 import DialogueChangementEtape, { type DemandeChangement } from '@/components/opportunites/DialogueChangementEtape'
 import BlocEntreprise from '@/components/fiche-prospect/BlocEntreprise'
 import CarteProchaineAction from '@/components/fiche-prospect/CarteProchaineAction'
@@ -18,7 +20,7 @@ import RubriqueContacts from '@/components/fiche-prospect/RubriqueContacts'
 import RubriqueDocuments from '@/components/fiche-prospect/RubriqueDocuments'
 import { Button } from '@/components/ui/button'
 import { tables } from '@/data/memoire'
-import { marquerActionFaite } from '@/hooks/useActions'
+import { annulerAction, marquerActionFaite, retablirAction } from '@/hooks/useActions'
 import { useAujourdhui } from '@/hooks/useAujourdhui'
 import { useChargement } from '@/hooks/useChargement'
 import { useCriteres } from '@/hooks/useCriteres'
@@ -43,7 +45,7 @@ import { changerEtape } from '@/hooks/useOpportunites'
 import { useProfil } from '@/hooks/useProfil'
 import { demandeConfirmation } from '@/lib/opportunites'
 import { evaluerOpportunite } from '@/lib/score'
-import type { Etape } from '@/types/database'
+import type { Etape, StatutAction } from '@/types/database'
 import type { ContactFiche } from '@/types/vues'
 import { LIBELLES_ETAPE } from '@/types/libelles'
 
@@ -89,6 +91,10 @@ export default function FicheProspect({ genre }: { genre: CibleFiche['genre'] })
   const [entrepriseEditee, setEntrepriseEditee] = useState(false)
   const [montantEdite, setMontantEdite] = useState(false)
   const [annonce, setAnnonce] = useState('')
+  const [relanceOuverte, setRelanceOuverte] = useState(false)
+  // Action tout juste annulée : message « Action annulée · Annuler » pendant quelques secondes
+  const [annulation, setAnnulation] = useState<{ id: string; statut: StatutAction } | null>(null)
+  const fermerAnnulation = useCallback(() => setAnnulation(null), [])
 
   useInfosPage(resultat.statut === 'ok' ? resultat.fiche.nom : undefined, parent)
 
@@ -144,6 +150,8 @@ export default function FicheProspect({ genre }: { genre: CibleFiche['genre'] })
         onPreparerMessage={() => setPanneauOuvert(true)}
         onModifierMontant={() => setMontantEdite(true)}
         onSupprimer={() => setSuppression(true)}
+        onRelance={() => setRelanceOuverte(true)}
+        onAnnonce={setAnnonce}
       />
 
       {/* Colonnes 1 et 2 : prochaine action et score côte à côte, puis l'historique ; colonne 3 : l'entreprise */}
@@ -158,6 +166,10 @@ export default function FicheProspect({ genre }: { genre: CibleFiche['genre'] })
               onMarquerFaite={(idAction) => {
                 marquerActionFaite(idAction)
                 setAnnonce('Action marquée comme faite. Elle a rejoint l’historique.')
+              }}
+              onAnnuler={(idAction) => {
+                const avant = annulerAction(idAction)
+                if (avant) setAnnulation({ id: idAction, statut: avant })
               }}
             />
             <DetailScore
@@ -224,6 +236,28 @@ export default function FicheProspect({ genre }: { genre: CibleFiche['genre'] })
       <p aria-live="polite" className="sr-only">
         {annonce}
       </p>
+
+      {annulation && (
+        <MessageAnnulation
+          key={annulation.id}
+          message="Action annulée"
+          onFermer={fermerAnnulation}
+          onAnnuler={() => {
+            retablirAction(annulation.id, annulation.statut)
+            setAnnulation(null)
+            setAnnonce('Action rétablie.')
+          }}
+        />
+      )}
+
+      {opportunite?.etape === 'pas_pour_cette_fois' && (
+        <DialogueRelance
+          opportunite={opportunite}
+          ouvert={relanceOuverte}
+          onFermer={() => setRelanceOuverte(false)}
+          onAnnonce={setAnnonce}
+        />
+      )}
 
       {opportunite && (
         <PanneauMessage

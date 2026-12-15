@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { ArrowSquareOutIcon, DotsThreeOutlineIcon } from '@phosphor-icons/react'
+import { ArrowSquareOutIcon, CalendarPlusIcon, DotsThreeOutlineIcon } from '@phosphor-icons/react'
 
 import { Button } from '@/components/ui/button'
 import {
@@ -20,12 +20,14 @@ import type { OpportuniteDetaillee } from '@/types/vues'
 interface MenuCarteProps {
   opportunite: OpportuniteDetaillee
   onDeplacer: (etape: Etape) => void
+  /** Carte « Pas pour cette fois » : programmer (ou modifier) la relance */
+  onRelance?: () => void
   /** Sur téléphone : liste à plat « Changer d'étape » au lieu d'un sous-menu */
   aPlat?: boolean
 }
 
 /** Menu « ⋯ » d'une carte : ouvrir la fiche, déplacer vers une autre étape (alternative au glisser-déposer) */
-export default function MenuCarte({ opportunite, onDeplacer, aPlat = false }: MenuCarteProps) {
+export default function MenuCarte({ opportunite, onDeplacer, onRelance, aPlat = false }: MenuCarteProps) {
   const autresEtapes = ORDRE_ETAPES.filter((e) => e !== opportunite.etape)
   const elements = autresEtapes.map((etape) => (
     <DropdownMenuItem key={etape} onSelect={() => onDeplacer(etape)} className="min-h-10">
@@ -53,6 +55,12 @@ export default function MenuCarte({ opportunite, onDeplacer, aPlat = false }: Me
             Ouvrir la fiche
           </Link>
         </DropdownMenuItem>
+        {onRelance && (
+          <DropdownMenuItem onSelect={onRelance} className="min-h-10 gap-2.5">
+            <CalendarPlusIcon aria-hidden="true" />
+            {opportunite.date_recontact ? 'Modifier la relance…' : 'Programmer une relance…'}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuSeparator />
         {aPlat ? (
           <>

@@ -7,6 +7,7 @@ import {
   NoteIcon,
   PhoneIcon,
   VideoCameraIcon,
+  XCircleIcon,
   type Icon,
 } from '@phosphor-icons/react'
 
@@ -15,9 +16,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import type { ElementHistorique } from '@/hooks/useFicheProspect'
-import { dateEtHeure } from '@/lib/dates'
+import { dateEtHeure, jourCourt } from '@/lib/dates'
 import { nomContact } from '@/lib/format'
-import type { Contact, Echange, TypeEchange } from '@/types/database'
+import type { Action, Contact, Echange, TypeEchange } from '@/types/database'
 import { LIBELLES_TYPE_ACTION, LIBELLES_TYPE_ECHANGE } from '@/types/libelles'
 import Bloc from '@/components/commun/Bloc'
 
@@ -46,6 +47,12 @@ function titreEchange(e: Echange): string {
   if (e.type === 'email') return e.sens === 'recu' ? 'Email reçu' : 'Email envoyé'
   const duree = e.duree_min ? ` (${e.duree_min} min)` : ''
   return LIBELLES_TYPE_ECHANGE[e.type] + duree
+}
+
+/** « Relance du 21 déc. annulée : passage en Pas pour cette fois » (sans motif : annulée par l'utilisateur) */
+function titreAnnulation(a: Action, aujourdHui: Date): string {
+  const motif = a.motif_annulation ? ` : ${a.motif_annulation}` : ''
+  return `${LIBELLES_TYPE_ACTION[a.type]} du ${jourCourt(a.date_prevue, aujourdHui)} annulée${motif}`
 }
 
 interface HistoriqueProps {
@@ -206,10 +213,16 @@ export default function Historique({ opportuniteId, contacts, elements, aVenir, 
       ) : (
         <ol className="mt-3">
           {visibles.map((el, i) => {
-            const Icone = el.genre === 'echange' ? ICONES[el.echange.type] : CheckCircleIcon
+            const annulee = el.genre === 'action' && el.action.statut === 'annulee'
+            const Icone = el.genre === 'echange' ? ICONES[el.echange.type] : annulee ? XCircleIcon : CheckCircleIcon
             const titre =
-              el.genre === 'echange' ? titreEchange(el.echange) : `Action faite : ${LIBELLES_TYPE_ACTION[el.action.type]}`
-            const texte = el.genre === 'echange' ? el.echange.resume : el.action.contexte
+              el.genre === 'echange'
+                ? titreEchange(el.echange)
+                : annulee
+                  ? titreAnnulation(el.action, aujourdHui)
+                  : `Action faite : ${LIBELLES_TYPE_ACTION[el.action.type]}`
+            // Une annulation tient en une ligne
+            const texte = el.genre === 'echange' ? el.echange.resume : annulee ? null : el.action.contexte
             const contact = contactDe(el.genre === 'echange' ? el.echange.contact_id : el.action.contact_id)
             const dernier = i === visibles.length - 1
             return (
