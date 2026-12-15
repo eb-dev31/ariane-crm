@@ -106,7 +106,7 @@ export default function AFaireAujourdhui({ enRetard, aujourdhui, derniere, ...co
             {...commun}
             id="groupe-en-retard"
             titre="En retard"
-            icone={<WarningIcon aria-hidden="true" className="text-destructive" />}
+            icone={<WarningIcon aria-hidden="true" size={16} className="text-destructive" />}
             elements={enRetard}
             enRetard
           />
@@ -114,7 +114,7 @@ export default function AFaireAujourdhui({ enRetard, aujourdhui, derniere, ...co
             {...commun}
             id="groupe-aujourdhui"
             titre="Aujourd’hui"
-            icone={<CalendarDotsIcon aria-hidden="true" />}
+            icone={<CalendarDotsIcon aria-hidden="true" size={16} />}
             elements={aujourdhui}
             enRetard={false}
           />

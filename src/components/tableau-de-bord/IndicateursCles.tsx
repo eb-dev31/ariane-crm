@@ -13,13 +13,13 @@ interface IndicateurProps {
 
 /**
  * Tuiles neutres, toutes identiques : la couleur est réservée aux choses à faire.
- * Icône violet du menu dans un rond violet pâle.
+ * Icône violet du menu (20 px) dans un rond violet pâle de 40 px : même proportion que l’ancien 16 / 32, l’icône ne colle pas au bord.
  */
 function Indicateur({ libelle, valeur, icone: Icone, className }: IndicateurProps) {
   return (
     <li className={cn('rounded-lg bg-card px-4 py-3 shadow-sm', className)}>
-      <span aria-hidden="true" className="mb-2 grid size-8 place-items-center rounded-full bg-violet-pastel">
-        <Icone size={16} className="text-sidebar" />
+      <span aria-hidden="true" className="mb-2 grid size-10 place-items-center rounded-full bg-violet-pastel">
+        <Icone size={20} className="text-sidebar" />
       </span>
       {/* Libellé à gauche, chiffre à droite sur la même ligne */}
       <div className="flex items-center justify-between gap-3">
