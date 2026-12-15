@@ -34,13 +34,13 @@ export default function BandeauAccueil({ prenom, aujourdHui, actionsDuJour, rend
 
       <div className="grid items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-10">
         <div>
-          <p className="text-sm font-medium opacity-90">
+          <p className="text-sm font-medium">
             <time dateTime={jourISO(aujourdHui)}>{dateLongue(aujourdHui)}</time>
           </p>
           <h1 id="titre-accueil" className="mt-1 text-2xl font-semibold tracking-tight">
             Bonjour{prenom && ` ${prenom}`} <span aria-hidden="true">👋</span>
           </h1>
-          <p className="mt-2 max-w-md opacity-90">{resume}</p>
+          <p className="mt-2 max-w-md">{resume}</p>
         </div>
         <AjoutEnUnePhrase exemple="Rencontré Julie, gérante de la boulangerie Maison Rivage à Montauban, veut un site pour le printemps" />
       </div>
