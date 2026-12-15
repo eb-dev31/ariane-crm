@@ -57,3 +57,10 @@ Détail du passage en production du 15 déc. :
 - Cas 2 raté : « il veut un design system pour janvier » devient « pour fin janvier » dans le résumé et l'action, une précision inventée. **prompt-v2** ajoute une règle : dates, délais et quantités repris exactement comme dans la phrase ; seul `action.date` convertit en date.
 - Cas 5 raté côté application, pas côté IA : la fenêtre proposait bien 1 500 € et « pas de site », mais l'ajout à une fiche existante ne les enregistrait pas. Corrigé : le montant va sur la carte ouverte, le statut du site sur l'entreprise (sauf « à vérifier », qui ne remplace rien). Le champ Site web reste visible après « Ajouter à cette fiche ».
 - Doublon : « Bioiful Pain » n'était pas rapproché de « Biotiful Pain ». Détection tolérante aux fautes de frappe (voir `docs/decisions-techniques.md`).
+
+| 15 déc. 2026 (production) | claude-sonnet-5-5 | prompt-v2 | – | ✅ | – | – | ✅ | Corrections validées, on garde prompt-v2 |
+
+Détail du passage en production avec prompt-v2 (seuls les cas corrigés ont été rejoués ; les cas 1, 3 et 4, réussis avec prompt-v1 le matin même, ne l'ont pas été : « – ») :
+- Cas 2 : « pour janvier » repris tel quel dans le résumé et l'action, plus de « fin janvier ».
+- Cas 5 : après « Ajouter à cette fiche », la carte a bien 1 500 € et l'entreprise « pas de site ».
+- Doublon : « Bioiful Pain » affiche « Doublon possible » vers « Biotiful Pain ».
