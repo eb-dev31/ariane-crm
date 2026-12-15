@@ -1,6 +1,6 @@
 import { tables } from '@/data/memoire'
 import { CARACTERISTIQUES_PORTEUR, evaluerOpportunite } from '@/lib/score'
-import type { Etape, SignalPotentiel, TypeAction, TypeEchange } from '@/types/database'
+import type { Etape, SignalPotentiel, SiteStatut, TypeAction, TypeEchange } from '@/types/database'
 import type { ChampsEntreprise } from './useFicheProspect'
 
 /** Fiche vérifiée par l'utilisateur dans la fenêtre « Ajouter en une phrase », prête à enregistrer */
@@ -8,7 +8,14 @@ export interface FicheValidee {
   /** La phrase d'origine, gardée dans l'échange */
   phrase: string
   /** Entreprise déjà enregistrée (« Ajouter à cette fiche »), nouvelle entreprise, ou aucune (porteur de projet) */
-  entreprise: { genre: 'existante'; id: string } | { genre: 'nouvelle'; champs: ChampsEntreprise } | { genre: 'aucune' }
+  entreprise:
+    | {
+        genre: 'existante'
+        id: string
+        /** Statut du site appris dans la phrase, à enregistrer sur l'entreprise (null = rien de nouveau) */
+        site: { site_statut: SiteStatut; site_web: string | null } | null
+      }
+    | { genre: 'nouvelle'; champs: ChampsEntreprise } | { genre: 'aucune' }
   /** Contact déjà enregistré dans l'entreprise, nouveau contact, ou null (aucun champ rempli, personne en particulier) */
   contact:
     | { genre: 'existant'; id: string }
@@ -63,8 +70,11 @@ function horodatage(jour: string): string {
 export function enregistrerFiche(fiche: FicheValidee): string {
   // Entreprise
   let entrepriseId: string | null = null
-  if (fiche.entreprise.genre === 'existante') entrepriseId = fiche.entreprise.id
-  else if (fiche.entreprise.genre === 'nouvelle')
+  if (fiche.entreprise.genre === 'existante') {
+    entrepriseId = fiche.entreprise.id
+    // Statut du site appris dans la phrase (le score suit : useRecalculScores)
+    if (fiche.entreprise.site) tables.entreprises.modifier(entrepriseId, fiche.entreprise.site)
+  } else if (fiche.entreprise.genre === 'nouvelle')
     entrepriseId = tables.entreprises.ajouter({
       ...fiche.entreprise.champs,
       google_place_id: null,
@@ -124,6 +134,8 @@ export function enregistrerFiche(fiche: FicheValidee): string {
     const changements = {
       ...(!carte.contact_id && contactId ? { contact_id: contactId } : {}),
       ...(signaux.length > carte.signaux.length ? { signaux } : {}),
+      // Montant chiffré dans la phrase (et vérifié dans la fenêtre) : il remplace l'estimation de la carte
+      ...(fiche.carte.montant != null ? { montant: fiche.carte.montant } : {}),
     }
     if (Object.keys(changements).length > 0) tables.opportunites.modifier(carte.id, changements)
   } else {

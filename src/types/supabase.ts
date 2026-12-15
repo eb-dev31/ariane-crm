@@ -1073,7 +1073,23 @@ export type Database = {
           nombre: number
         }[]
       }
+      doublons_contact: {
+        Args: { p_email?: string; p_nom: string; p_prenom: string }
+        Returns: string[]
+      }
+      doublons_entreprise: {
+        Args: {
+          p_exclure?: string
+          p_nom: string
+          p_raison_sociale?: string
+          p_siret?: string
+        }
+        Returns: string[]
+      }
       est_administrateur: { Args: never; Returns: boolean }
+      normaliser_nom: { Args: { texte: string }; Returns: string }
+      normaliser_nom_entreprise: { Args: { texte: string }; Returns: string }
+      noms_proches: { Args: { a: string; b: string }; Returns: boolean }
       reinitialiser_compte_demo: { Args: never; Returns: undefined }
     }
     Enums: {

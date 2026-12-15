@@ -17,6 +17,7 @@ import { LIBELLES_SITE_STATUT as LIBELLES_SITE, LIBELLES_TYPE_CIBLE, TRANCHES_EF
 import { idErreur } from '@/lib/formulaire'
 import { enCasseTitre, type ResultatEntreprise } from '@/lib/recherche-entreprises'
 import { doublonsPossibles, nomCorrespond } from '@/lib/noms-entreprise'
+import { useDoublonsEntrepriseBase } from '@/hooks/useDoublonsBase'
 import { tables } from '@/data/memoire'
 import { useTable } from '@/hooks/useTable'
 import { useCriteres } from '@/hooks/useCriteres'
@@ -121,11 +122,19 @@ function Formulaire({ entreprise, onEnregistrer }: DialogueEntrepriseProps) {
 
   // Doublons possibles parmi les entreprises déjà enregistrées (nom affiché ou raison sociale, ou même SIRET)
   const enregistrees = useTable(tables.entreprises)
+  const siretSaisi = vide(siret.replace(/\s/g, ''))
+  // Comparaison par mots (application) + tolérance aux fautes de frappe (base, extension fuzzystrmatch)
+  const idsProches = useDoublonsEntrepriseBase({
+    nom,
+    raisonSociale: officiel.raison_sociale,
+    siret: siretSaisi,
+    exclure: entreprise?.id,
+  })
+  const parMots = nom.trim()
+    ? doublonsPossibles({ id: entreprise?.id, nom, raison_sociale: officiel.raison_sociale, siret: siretSaisi }, enregistrees)
+    : []
   const doublons = nom.trim()
-    ? doublonsPossibles(
-        { id: entreprise?.id, nom, raison_sociale: officiel.raison_sociale, siret: vide(siret.replace(/\s/g, '')) },
-        enregistrees,
-      )
+    ? [...parMots, ...enregistrees.filter((e) => idsProches.includes(e.id) && !parMots.includes(e))]
     : []
   const aideNom = [alerteNom && 'entreprise-nom-officiel', doublons.length > 0 && 'entreprise-nom-doublons']
     .filter(Boolean)

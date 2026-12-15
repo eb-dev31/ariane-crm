@@ -27,6 +27,7 @@ import { DEPARTEMENTS, libelleDepartement, nomDepartement } from '@/lib/departem
 import { idErreur } from '@/lib/formulaire'
 import { analyserPhrase, type PropositionIA } from '@/lib/ia'
 import { doublonsPossibles } from '@/lib/noms-entreprise'
+import { useDoublonsContactBase, useDoublonsEntrepriseBase } from '@/hooks/useDoublonsBase'
 import { ETAPES_EN_JEU } from '@/lib/opportunites'
 import { dateSelonRythme } from '@/lib/prochaine-seance'
 import {
@@ -369,26 +370,34 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
     setNouveauContact(true)
     setContactDevine(false)
   }
-  const doublonsEntreprise = useMemo(
-    () =>
-      existanteId || !nom.trim()
-        ? []
-        : doublonsPossibles(
-            {
-              nom,
-              raison_sociale: officiel?.raison_sociale ?? null,
-              siret: officiel?.siret ?? null,
-            },
-            entreprises,
-          ),
-    [existanteId, nom, officiel, entreprises],
-  )
+  // Doublons tolérants aux fautes de frappe, calculés par la base (« Bioiful Pain » → « Biotiful Pain »)
+  const idsEntreprisesProches = useDoublonsEntrepriseBase({
+    nom,
+    raisonSociale: officiel?.raison_sociale,
+    siret: officiel?.siret,
+    actif: !existanteId,
+  })
+  const idsContactsProches = useDoublonsContactBase({ prenom, nom: nomContact, email, actif: !existanteId })
+  const doublonsEntreprise = useMemo(() => {
+    if (existanteId || !nom.trim()) return []
+    const parMots = doublonsPossibles(
+      {
+        nom,
+        raison_sociale: officiel?.raison_sociale ?? null,
+        siret: officiel?.siret ?? null,
+      },
+      entreprises,
+    )
+    const parBase = entreprises.filter((e) => idsEntreprisesProches.includes(e.id) && !parMots.includes(e))
+    return [...parMots, ...parBase]
+  }, [existanteId, nom, officiel, entreprises, idsEntreprisesProches])
   const doublonsContact = useMemo(() => {
     if (existanteId) return []
     return contacts
       .filter((c) => !c.pseudonymise_le)
       .filter(
         (c) =>
+          idsContactsProches.includes(c.id) ||
           (email.trim() && minuscules(c.email) === minuscules(email)) ||
           (prenom.trim() &&
             nomContact.trim() &&
@@ -403,7 +412,7 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
         }
       })
       .filter(({ entreprise }) => !doublonsEntreprise.some((d) => d.id === entreprise?.id))
-  }, [existanteId, contacts, postes, entreprises, email, prenom, nomContact, doublonsEntreprise])
+  }, [existanteId, contacts, postes, entreprises, email, prenom, nomContact, doublonsEntreprise, idsContactsProches])
 
   /* Ne plus contacter : même prénom et nom, pas encore débloqué → alerte bloquante */
   const refusBloquant = refus.find(
@@ -476,7 +485,7 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
           ? 'Indiquez au moins le nom d’une entreprise ou d’une personne.'
           : undefined,
       action: !dateAction ? 'Choisissez une date pour la prochaine action.' : undefined,
-      site: !existanteId && siteStatut === 'renseigne' && !siteWeb.trim() ? 'Indiquez l’adresse du site.' : undefined,
+      site: siteStatut === 'renseigne' && !siteWeb.trim() ? 'Indiquez l’adresse du site.' : undefined,
       refus: refusBloquant
         ? 'Cette personne a demandé à ne plus être contactée : débloquez-la d’abord, ou annulez.'
         : undefined,
@@ -501,7 +510,15 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
     const fiche: FicheValidee = {
       phrase,
       entreprise: existanteId
-        ? { genre: 'existante', id: existanteId }
+        ? {
+            genre: 'existante',
+            id: existanteId,
+            // « À vérifier » = rien d'appris : on ne touche pas au site déjà connu
+            site:
+              siteStatut === 'a_verifier'
+                ? null
+                : { site_statut: siteStatut, site_web: siteStatut === 'renseigne' ? vide(siteWeb) : null },
+          }
         : nom.trim()
           ? {
               genre: 'nouvelle',
@@ -563,6 +580,38 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
     onEnregistree(libelle, chemin)
   }
 
+  /** Statut du site (et son adresse), pour une nouvelle entreprise comme pour une fiche existante */
+  const champsSite = (
+    <>
+      <Champ id="ajout-statut-site" libelle="Site web">
+        <Select value={siteStatut} onValueChange={(v) => setSiteStatut(v as SiteStatut)}>
+          <SelectTrigger id="ajout-statut-site" className="h-10! w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {(Object.keys(LIBELLES_SITE_STATUT) as SiteStatut[]).map((s) => (
+              <SelectItem key={s} value={s} className="min-h-10">
+                {LIBELLES_SITE_STATUT[s]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Champ>
+      {siteStatut === 'renseigne' && (
+        <Champ id="ajout-site" libelle="Adresse du site" erreur={erreurs.site} className="sm:col-span-2">
+          <Input
+            id="ajout-site"
+            value={siteWeb}
+            onChange={(e) => setSiteWeb(e.target.value)}
+            aria-invalid={!!erreurs.site}
+            aria-describedby={erreurs.site ? idErreur('ajout-site') : undefined}
+            className="h-10"
+          />
+        </Champ>
+      )}
+    </>
+  )
+
   return (
     <form onSubmit={valider} noValidate className="grid gap-6">
       <DialogHeader>
@@ -604,7 +653,10 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
               Créer une nouvelle entreprise
             </Button>
           </div>
-        ) : (
+        ) : null}
+        {/* Fiche existante : le statut du site repéré dans la phrase reste visible et s'enregistre sur l'entreprise */}
+        {entrepriseExistante && <div className="grid gap-4 sm:grid-cols-2">{champsSite}</div>}
+        {entrepriseExistante ? null : (
           <>
             {[
               ...doublonsEntreprise.map((e) => ({
@@ -710,32 +762,7 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
                   </SelectContent>
                 </Select>
               </Champ>
-              <Champ id="ajout-statut-site" libelle="Site web">
-                <Select value={siteStatut} onValueChange={(v) => setSiteStatut(v as SiteStatut)}>
-                  <SelectTrigger id="ajout-statut-site" className="h-10! w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {(Object.keys(LIBELLES_SITE_STATUT) as SiteStatut[]).map((s) => (
-                      <SelectItem key={s} value={s} className="min-h-10">
-                        {LIBELLES_SITE_STATUT[s]}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Champ>
-              {siteStatut === 'renseigne' && (
-                <Champ id="ajout-site" libelle="Adresse du site" erreur={erreurs.site} className="sm:col-span-2">
-                  <Input
-                    id="ajout-site"
-                    value={siteWeb}
-                    onChange={(e) => setSiteWeb(e.target.value)}
-                    aria-invalid={!!erreurs.site}
-                    aria-describedby={erreurs.site ? idErreur('ajout-site') : undefined}
-                    className="h-10"
-                  />
-                </Champ>
-              )}
+              {champsSite}
             </div>
           </>
         )}
