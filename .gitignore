@@ -36,3 +36,6 @@ docs/CLAUDE.ancien.md
 
 # Cache local de la CLI Supabase
 supabase/.temp/
+
+# Réglages locaux de Claude Code (autorisations propres à ce poste)
+.claude/settings.local.json
