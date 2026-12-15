@@ -362,7 +362,7 @@ export const echanges: Echange[] = [
 
 /* ---------- Actions ---------- */
 
-const actionVide = { heure: null, contexte: null, faite_le: null }
+const actionVide = { heure: null, contexte: null, faite_le: null, annulee_le: null, motif_annulation: null }
 
 export const actions: Action[] = [
   { ...base('action', 1), ...actionVide, opportunite_id: O.atelierNord, contact_id: C.sophie, type: 'relance', date_prevue: '2026-11-20', statut: 'a_faire', origine: 'automatique', contexte: 'Premier message envoyé le 10 nov., pas de réponse depuis.' },

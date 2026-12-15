@@ -21,7 +21,7 @@ import { useAujourdhui } from './useAujourdhui'
 import { detailler, useTablesLiees } from './useOpportunites'
 import { useTable } from './useTable'
 
-/** Un élément de l'historique : un échange, ou une action marquée faite */
+/** Un élément de l'historique : un échange, ou une action marquée faite ou annulée */
 export type ElementHistorique =
   | { genre: 'echange'; id: string; date: string; echange: Echange }
   | { genre: 'action'; id: string; date: string; action: Action }
@@ -114,9 +114,15 @@ export function useFicheProspect(cible: CibleFiche): ResultatFiche {
       ...sesEchanges
         .filter((e) => !estAVenir(e))
         .map((e) => ({ genre: 'echange' as const, id: e.id, date: e.date, echange: e })),
+      // Actions faites, et actions annulées (une ligne « Relance du 21 déc. annulée : … »)
       ...liees.actions
-        .filter((a) => a.opportunite_id === idOpp && a.statut === 'faite')
-        .map((a) => ({ genre: 'action' as const, id: a.id, date: a.faite_le ?? a.updated_at, action: a })),
+        .filter((a) => a.opportunite_id === idOpp && (a.statut === 'faite' || a.statut === 'annulee'))
+        .map((a) => ({
+          genre: 'action' as const,
+          id: a.id,
+          date: (a.statut === 'faite' ? a.faite_le : a.annulee_le) ?? a.updated_at,
+          action: a,
+        })),
     ].sort((a, b) => temps(b.date) - temps(a.date))
 
     return {
@@ -140,7 +146,8 @@ export function useFicheProspect(cible: CibleFiche): ResultatFiche {
           (n) => (!!entreprise && n.entreprise_id === entreprise.id) || (!!n.contact_id && idsContacts.has(n.contact_id)),
         ),
         documents: documents.filter((d) => d.opportunite_id === idOpp),
-        derniereActivite: historique[0]?.date ?? null,
+        // Une annulation n'est pas une activité avec le prospect
+        derniereActivite: historique.find((el) => el.genre === 'echange' || el.action.statut === 'faite')?.date ?? null,
       },
     }
   }, [ouverture, cible.genre, cible.id, liees, opportunites, echanges, notes, documents])

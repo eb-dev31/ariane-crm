@@ -20,6 +20,7 @@ export type Database = {
     Tables: {
       actions: {
         Row: {
+          annulee_le: string | null
           contact_id: string | null
           contexte: string | null
           created_at: string
@@ -27,6 +28,7 @@ export type Database = {
           faite_le: string | null
           heure: string | null
           id: string
+          motif_annulation: string | null
           opportunite_id: string
           origine: Database["public"]["Enums"]["origine_action"]
           statut: Database["public"]["Enums"]["statut_action"]
@@ -36,6 +38,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          annulee_le?: string | null
           contact_id?: string | null
           contexte?: string | null
           created_at?: string
@@ -43,6 +46,7 @@ export type Database = {
           faite_le?: string | null
           heure?: string | null
           id?: string
+          motif_annulation?: string | null
           opportunite_id: string
           origine: Database["public"]["Enums"]["origine_action"]
           statut?: Database["public"]["Enums"]["statut_action"]
@@ -51,6 +55,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          annulee_le?: string | null
           contact_id?: string | null
           contexte?: string | null
           created_at?: string
@@ -58,6 +63,7 @@ export type Database = {
           faite_le?: string | null
           heure?: string | null
           id?: string
+          motif_annulation?: string | null
           opportunite_id?: string
           origine?: Database["public"]["Enums"]["origine_action"]
           statut?: Database["public"]["Enums"]["statut_action"]
@@ -1100,7 +1106,7 @@ export type Database = {
         | "decideur_joignable"
       site_statut: "renseigne" | "pas_de_site" | "a_verifier" | "a_refaire"
       source_suggestion: "sirene" | "google_places" | "autre"
-      statut_action: "a_faire" | "faite" | "reportee"
+      statut_action: "a_faire" | "faite" | "reportee" | "annulee"
       statut_agent: "succes" | "echec"
       statut_message: "brouillon" | "envoye"
       statut_poste: "actif" | "a_quitte"
@@ -1289,7 +1295,7 @@ export const Constants = {
       ],
       site_statut: ["renseigne", "pas_de_site", "a_verifier", "a_refaire"],
       source_suggestion: ["sirene", "google_places", "autre"],
-      statut_action: ["a_faire", "faite", "reportee"],
+      statut_action: ["a_faire", "faite", "reportee", "annulee"],
       statut_agent: ["succes", "echec"],
       statut_message: ["brouillon", "envoye"],
       statut_poste: ["actif", "a_quitte"],

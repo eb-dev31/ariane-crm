@@ -45,6 +45,11 @@ supabase.auth.onAuthStateChange((_evenement, session) => {
   for (const t of toutesLesTables) void t.recharger()
 })
 
+/** Attend que les écritures en cours soient parties dans la base (pour relire ce qu'un trigger y a ajouté) */
+export function apresEcritures(): Promise<void> {
+  return fileEcritures
+}
+
 export function tableSupabase<T extends LigneBase>(nom: NomTable): TableSupabase<T> {
   let lignes: T[] = []
   let etat: EtatChargement = 'attente'

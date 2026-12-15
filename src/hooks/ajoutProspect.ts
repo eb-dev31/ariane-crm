@@ -185,6 +185,8 @@ export function enregistrerFiche(fiche: FicheValidee): string {
     origine: 'manuelle',
     contexte: fiche.action.contexte,
     faite_le: null,
+    annulee_le: null,
+    motif_annulation: null,
   })
 
   // Notes « À savoir » : une information privée va sur la personne, le reste sur l'entreprise
