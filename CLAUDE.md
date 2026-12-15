@@ -191,7 +191,9 @@ Pas de culpabilisation : une semaine manquée affiche un message neutre et encou
   - La fiche montre le détail : adéquation critère par critère, et les 4 signaux à cocher.
 - Seul l'utilisateur change l'étape. Passage en Signé ou Pas pour cette fois : confirmation ; retour en arrière toujours possible.
 - Premier passage en Signé : célébration (une seule fois par opportunité, champ `celebree`). Respecter `prefers-reduced-motion`.
-- Signé / Pas pour cette fois : plus aucune action générée. Cartes Signé : date de signature, sans score. Cartes Pas pour cette fois : motif + « À recontacter le… ».
+- Signé / Pas pour cette fois : plus aucune action générée, sauf la **relance programmée**. Cartes Signé : date de signature, sans score. Cartes Pas pour cette fois : motif + « À recontacter le… ».
+- **Relance programmée** (automatisation sans IA, 15 déc.) : dans la confirmation « Pas pour cette fois », case « Programmer une relance » (décochée par défaut) + « Dans 6 mois » / « Dans 1 an » (`relance_refus`), à la place de la date libre. Un trigger de la base (migration `20261215100000_relance_programmee.sql`) calcule `date_recontact` et crée l'action de relance (`origine` automatique). Le même trigger, au passage en « Pas pour cette fois », **annule** toutes les actions encore à faire ou reportées de la carte (sauf la relance programmée) ; retour en arrière, relance retirée ou modifiée : l'ancienne relance est annulée (migration `20261215120000_actions_annulees.sql`). Rien ne change pour Signé.
+- Carte « Pas pour cette fois » sans relance : lien « + Programmer une relance » sur la carte du kanban (à la place de « Pas de date de recontact »), dans son menu « ⋯ » et sur la fiche sous le motif ; petite fenêtre (S) « Dans 6 mois / Dans 1 an », comptés depuis aujourd'hui, date affichée. Relance programmée : « À recontacter le [date] · Modifier · Retirer » aux deux endroits (`components/commun/RelanceProgrammee.tsx`).
 - Site web : saisi par l'utilisateur ou repéré dans sa phrase ; sinon « à vérifier ». L'outil ne devine pas.
 - Seuls l'étape et le contact sont obligatoires.
 
@@ -201,7 +203,7 @@ Pas de culpabilisation : une semaine manquée affiche un message neutre et encou
 - Boutons « Copier » et « Marquer comme envoyé » (crée un échange de type email). **Aucun envoi automatique.**
 - L'IA s'appuie uniquement sur la fiche, l'historique, l'offre de l'utilisateur et le site du prospect s'il est renseigné. Pas de formule commerciale, aucun fait inventé.
 - Actions préparées automatiquement (Claude Cowork) aux jours du rythme : 3 à 5 max par séance, classées par date puis score. Relance proposée après un délai sans réponse (7 jours par défaut, réglable). L'utilisateur peut en ajouter autant qu'il veut.
-- Une action est marquée faite (elle rejoint l'historique) ou reportée.
+- Une action est marquée faite (elle rejoint l'historique), reportée ou **annulée** (15 déc.) : bouton secondaire « Annuler cette action » (bordure blanche, fond transparent) à côté de « Marquer comme fait » sur la fiche, sans confirmation, message « Action annulée · Annuler » quelques secondes pour revenir en arrière. Rien n'est supprimé : l'action annulée quitte les prochaines actions et le tableau de bord, et laisse une ligne dans l'historique (« Relance du 21 déc. annulée : passage en Pas pour cette fois »), qui ne compte pas comme dernière activité.
 - Plan B si Cowork ne peut pas lire Gmail : l'historique repose sur les échanges saisis ; les résumés de mails passent après le MVP. En phase de dev, créer des actions à la main ou via un script de données de test.
 
 ### F5 — Tableau de bord (Must)
@@ -286,7 +288,7 @@ Noms en français, sans accents. Toutes les tables ont `id uuid`, `user_id` (→
 - `postes` : contact_id, entreprise_id, fonction, statut (actif, a_quitte), debut, fin. **Un seul poste actif par contact** (index unique). Sert au parcours « Anciennement chez… ».
 - `opportunites` (les cartes) : entreprise_id **ou** contact_id (au moins un), titre, offre_id, montant, etape, score_adequation, raison_adequation, signaux (liste : besoin_exprime, outils_bricoles, budget_evoque, decideur_joignable), score (affiché, combiné), date_changement_etape (trigger), date_signature (si signe), motif_perte, relance_refus (six_mois, un_an — si pas_pour_cette_fois), date_recontact, celebree, archivee_le. Le contact principal d'une carte est `opportunites.contact_id`.
 - `echanges` : contact_id **ou** entreprise_id (au moins un), opportunite_id (facultatif), type (rencontre, rdv_sur_place, appel, visio, email, note), date, duree_min, resume, texte_origine, sens et lien_email (emails seulement). Un rendez-vous prévu = un échange de type visio / rdv_sur_place / appel daté dans le futur.
-- `actions` : opportunite_id (obligatoire), contact_id, type (premier_contact, relance, reponse, rdv_a_preparer, proposition, document_promis, autre), date_prevue, heure, statut (a_faire, faite, reportee), origine (automatique, manuelle), contexte, faite_le.
+- `actions` : opportunite_id (obligatoire), contact_id, type (premier_contact, relance, reponse, rdv_a_preparer, proposition, document_promis, autre), date_prevue, heure, statut (a_faire, faite, reportee, annulee), origine (automatique, manuelle), contexte, faite_le, annulee_le (posée par trigger), motif_annulation (vide = annulée par l'utilisateur ; sinon « passage en Pas pour cette fois », « relance programmée retirée »…).
 - `messages` : opportunite_id, contact_id, action_id (facultatif), angle, texte, statut (brouillon, envoye), envoye_le. **Le brouillon d'une action est le message lié à cette action** (pas de colonne `brouillon` dans `actions`).
 - `notes_a_savoir` : entreprise_id **ou** contact_id, texte, privee (true = jamais envoyée à l'IA).
 - `documents` : opportunite_id, nom, type (fichier, lien), chemin_storage (`<user_id>/<fichier>` dans le bucket privé `documents`) ou url, description.
@@ -332,8 +334,8 @@ Le score et les chiffres du tableau de bord sont **calculés** (fonction SQL ou 
   ```json
   { "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
   ```
-- Dans Supabase › Authentication › URL Configuration : ajouter l'URL Vercel (et `http://localhost:5173`) aux URL autorisées.
-- Option : sous-domaine personnel (ex. `crm.elisebasty.fr`) pointé vers Vercel par un enregistrement CNAME chez mon hébergeur.
+- **Domaine de production : https://ariane.elisebasty.fr** (sous-domaine personnel pointé vers Vercel, configuré dans Vercel et dans Supabase › Authentication › URL Configuration). Aucune adresse en `.vercel.app` ni `localhost` n'est écrite en dur dans le code : l'app n'utilise que `VITE_SUPABASE_URL` (l'adresse du projet Supabase).
+- Supabase › Authentication › URL Configuration : Site URL = le domaine de production ; `http://localhost:5173` reste dans les URL de redirection autorisées, pour le développement seulement.
 - Le plan Hobby gratuit de Vercel est réservé à un usage personnel non commercial : il suffit pour la formation, mais il faudra passer en Pro (ou changer d'hébergement) avant de vendre des abonnements.
 
 ## Écarts entre PRD et maquettes
