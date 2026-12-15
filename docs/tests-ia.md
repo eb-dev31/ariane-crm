@@ -50,3 +50,10 @@ Détail du passage Sonnet du 9 déc. (environ 4 s et 0,01 $ par phrase) :
 Détail du passage Haiku du 9 déc. (2 à 6 s et moins de 0,001 $ par phrase) :
 - Cas 4 raté : offre « Sites web » proposée alors qu'aucun besoin n'est exprimé (« il a peut-être un site ») : champ inventé. Sonnet laissait l'offre vide.
 - Cas 1 réussi, avec un défaut mineur : une note « Souhaite un site pour le printemps » qui répète le résumé.
+
+| 15 déc. 2026 (production) | claude-sonnet-5-5 | prompt-v1 | ✅ | ❌ | ✅ | ✅ | ❌ | Prompt v2 + correction de l'app, à rejouer |
+
+Détail du passage en production du 15 déc. :
+- Cas 2 raté : « il veut un design system pour janvier » devient « pour fin janvier » dans le résumé et l'action, une précision inventée. **prompt-v2** ajoute une règle : dates, délais et quantités repris exactement comme dans la phrase ; seul `action.date` convertit en date.
+- Cas 5 raté côté application, pas côté IA : la fenêtre proposait bien 1 500 € et « pas de site », mais l'ajout à une fiche existante ne les enregistrait pas. Corrigé : le montant va sur la carte ouverte, le statut du site sur l'entreprise (sauf « à vérifier », qui ne remplace rien). Le champ Site web reste visible après « Ajouter à cette fiche ».
+- Doublon : « Bioiful Pain » n'était pas rapproché de « Biotiful Pain ». Détection tolérante aux fautes de frappe (voir `docs/decisions-techniques.md`).

@@ -54,7 +54,7 @@ _Projet fil rouge · MVP livrable en 6 semaines · Copie du PRD Notion relevée 
 - Chaque échange est rattaché à un contact précis quand il est connu, sinon à l'entreprise.
 - Sans date dans la phrase, la prochaine action est proposée selon le rythme choisi par l'utilisateur.
 - Chaque utilisateur ne voit que ses propres prospects.
-- **Doublons** : à l'ajout, l'outil compare le SIRET, le nom de l'entreprise, l'email et le nom + prénom. S'il trouve une correspondance, il affiche « Doublon possible » avec « Voir la fiche » puis « Ajouter à cette fiche ».
+- **Doublons** : à l'ajout, l'outil compare le SIRET, le nom de l'entreprise, l'email et le nom + prénom. Les noms sont comparés sans tenir compte des majuscules, des accents, de la ponctuation, ni d'une faute de frappe de 1 ou 2 lettres (« Bioiful Pain » retrouve « Biotiful Pain »). S'il trouve une correspondance, il affiche « Doublon possible » avec « Voir la fiche » puis « Ajouter à cette fiche ».
 - **Ne plus contacter** : si le contact est dans cette liste, une alerte bloquante s'affiche. Seul l'utilisateur peut la lever, et le déblocage est tracé (date, canal, contexte, par exemple « me rappelle par téléphone pour un nouveau projet »).
 - Un nouveau contact dans une entreprise où une autre personne a refusé n'est pas bloqué : une alerte informative le signale.
 - **Notes « À savoir »** : sur un contact ou une entreprise, chaque note est soit partagée avec l'IA (pour adapter les messages), soit privée (jamais envoyée). À la validation de la fiche, l'outil propose de classer en note privée ce qui ressemble à une information personnelle (santé, famille, vie privée).
