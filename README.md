@@ -1,12 +1,24 @@
 # Ariane — CRM de prospection pour freelances
 
-Ariane est un CRM léger pour les freelances du web et du design qui démarchent des TPE et PME. Il se tient à jour presque tout seul et dit, au rythme choisi, **qui contacter, quoi écrire et quand relancer**, en quelques minutes par séance. L'utilisateur garde toujours la main : rien n'est enregistré sans validation, rien n'est envoyé à sa place.
+Ariane est un CRM léger qui dit aux freelances du web et du design, au rythme qu'ils choisissent, **qui contacter, quoi écrire et quand relancer**, sans jamais rien enregistrer ni envoyer sans leur validation.
 
-- **Application en ligne** : https://ariane.elisebasty.fr
-- **Compte de démonstration** : identifiants transmis aux formateurs et au jury (données entièrement fictives)
-- Projet fil rouge d'une formation product builder (MVP en 6 semaines)
+## Accès
 
-## Fonctionnalités
+- **Application** : https://ariane.elisebasty.fr
+- **Compte de démonstration** : `demo@example.com` (mot de passe transmis aux formateurs et au jury). Données entièrement fictives ; ce compte n'est pas administrateur et ne voit donc pas Monitoring.
+
+## Stack
+
+| Brique | Outil |
+| --- | --- |
+| Front | React 19 + TypeScript, Vite 8, React Router 7 |
+| Interface | Tailwind CSS 4, shadcn/ui (Radix), icônes Phosphor |
+| Base, connexion, back-end | Supabase, région Paris : Postgres, Auth, RLS, Storage, Edge Functions, Realtime |
+| IA | API Claude (Anthropic, Sonnet), appelée uniquement depuis une Edge Function |
+| Données entreprises | API Recherche d'entreprises (État), API Découpage administratif |
+| Mise en ligne | Vercel, déploiement automatique depuis GitHub |
+
+## Fonctionnalités principales
 
 | | Fonctionnalité |
 | --- | --- |
@@ -19,18 +31,7 @@ Ariane est un CRM léger pour les freelances du web et du design qui démarchent
 
 Le détail est dans [`docs/prd.md`](docs/prd.md).
 
-## Stack
-
-| Brique | Outil |
-| --- | --- |
-| Front | React 19 + TypeScript, Vite 8, React Router 7 |
-| Interface | Tailwind CSS 4, shadcn/ui (Radix), icônes Phosphor |
-| Base, connexion, back-end | Supabase, région Paris : Postgres, Auth, RLS, Storage, Edge Functions, Realtime |
-| IA | API Claude (Anthropic), appelée uniquement depuis une Edge Function |
-| Données entreprises | API Recherche d'entreprises (État), API Découpage administratif |
-| Mise en ligne | Vercel, déploiement automatique depuis GitHub |
-
-## Lancer le projet en local
+## Installation en local
 
 Prérequis : Node.js 22 ou plus, un projet Supabase.
 
@@ -47,63 +48,46 @@ npm run dev                  # http://localhost:5173
 | `npm run lint` | Analyse du code (oxlint) |
 | `npm run preview` | Aperçu de la version compilée |
 
-### Base de données et Edge Function
+## Variables d'environnement
 
-Le schéma est versionné dans [`supabase/migrations/`](supabase/migrations) : c'est la source de vérité, jamais modifiée à la main dans Supabase.
+Les variables du front sont listées, sans valeur, dans [`.env.example`](.env.example) : à copier en `.env.local` (jamais commité) et à reporter dans Vercel.
+
+La clé de l'API Claude (`ANTHROPIC_API_KEY`) et la clé `service_role` ne vont jamais dans le front ni dans le dépôt : uniquement dans les secrets de l'Edge Function.
+
+## Déploiement
+
+- **Front (Vercel, automatique)** : chaque push sur la branche `main` déclenche un nouveau déploiement sur https://ariane.elisebasty.fr.
+- **Supabase (manuel)** : le schéma est versionné dans [`supabase/migrations/`](supabase/migrations), source de vérité, jamais modifié à la main dans Supabase. Migrations et Edge Function se déploient avec la CLI :
 
 ```bash
 npx supabase link --project-ref <identifiant-du-projet>
-npx supabase db push                                 # applique les migrations
-npx supabase secrets set ANTHROPIC_API_KEY=<clé>     # secret de l'Edge Function
-npx supabase functions deploy ajout-une-phrase
+npx supabase db push                                 # applique les nouvelles migrations
+npx supabase secrets set ANTHROPIC_API_KEY=<clé>     # secret de l'Edge Function (une fois)
+npx supabase functions deploy ajout-une-phrase       # après chaque modification de la fonction
 ```
 
-## Variables d'environnement
+## Historique par module
 
-| Variable | Où | Rôle |
+Les commits sont préfixés par module de la formation, et une étiquette Git (`M1` à `M5`) marque le commit qui clôt chacun :
+
+| Étiquette | Module | Fin du module |
 | --- | --- | --- |
-| `VITE_SUPABASE_URL` | `.env.local`, Vercel | Adresse du projet Supabase |
-| `VITE_SUPABASE_ANON_KEY` | `.env.local`, Vercel | Clé publique, protégée par la RLS |
-| `VITE_SECTION_EXAMEN` | `.env.local`, Vercel | `true` pour afficher Monitoring aux administrateurs |
-| `ANTHROPIC_API_KEY` | Secrets de l'Edge Function **uniquement** | Clé de l'API Claude |
+| `M1` | Cadrage : PRD, CLAUDE.md, socle du projet | 22 nov. |
+| `M2` | Front : écrans, design system, accessibilité | 28 nov. |
+| `M3` | Données et back : Supabase, migrations, RLS, API entreprises | 7 déc. |
+| `M4` | IA et automatisation : Edge Function, prompt, tests | 9 déc. |
+| `M5` | Dashboards et déploiement : Monitoring temps réel, compte démo | 15 déc. |
 
-Aucune clé secrète dans le front ni dans le dépôt : voir [`.env.example`](.env.example).
-
-## Organisation du code
-
-```
-src/
-  pages/          un fichier par écran
-  components/     par groupe : layout, commun, opportunites, fiche-prospect, tableau-de-bord, parametres, monitoring, ui (shadcn)
-  hooks/          accès aux données
-  lib/            score, critères, dates, couleurs…
-  types/          types des tables
-supabase/
-  migrations/     schéma SQL, RLS, triggers
-  functions/      Edge Function ajout-une-phrase (IA)
-docs/             PRD, décisions, audits, documentation technique
-```
+Les finitions faites après ces dates (audits, documentation) gardent le préfixe de leur module.
 
 ## Documentation
 
-- [Documentation technique](docs/documentation-technique.md) : architecture, données, intégrations, déploiement
+- [Documentation technique](docs/documentation-technique.md) : architecture, données et RLS, intégrations, déploiement, points de vigilance
 - [PRD](docs/prd.md) : fonctionnalités, règles, critères d'acceptation
 - [Décisions techniques](docs/decisions-techniques.md) : chaque choix et sa justification
 - [Tests de l'IA](docs/tests-ia.md) : les 5 cas de test et leurs résultats
 - [Audit de sécurité](docs/audit-securite.md) et [audit d'accessibilité](docs/audit-accessibilite.md)
 
-## Historique et modules
+## Auteur
 
-Les commits sont préfixés par module de la formation, et une étiquette Git marque la fin de chacun :
-
-| Module | Contenu |
-| --- | --- |
-| M1 | Cadrage : PRD, CLAUDE.md, décisions |
-| M2 | Front : écrans, design system, accessibilité |
-| M3 | Données et back : Supabase, migrations, RLS |
-| M4 | IA et automatisation : Edge Function, prompt, relance programmée |
-| M5 | Dashboards, sécurité et déploiement |
-
-## Sécurité et RGPD
-
-Données hébergées dans l'Union européenne (Supabase Paris), RLS sur toutes les tables, clés uniquement côté serveur, notes privées et coordonnées jamais envoyées à l'IA, liste « ne plus contacter » respectée à l'ajout. Détail dans [`docs/audit-securite.md`](docs/audit-securite.md).
+Elise Basty — projet fil rouge de la formation product builder (MVP en 6 semaines). GitHub : [eb-dev31](https://github.com/eb-dev31).
