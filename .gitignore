@@ -39,3 +39,9 @@ supabase/.temp/
 
 # Réglages locaux de Claude Code (autorisations propres à ce poste)
 .claude/settings.local.json
+
+# Tests de bout en bout : identifiants et résultats (session de connexion comprise)
+.env.e2e
+e2e/resultats/
+playwright-report/
+test-results/
