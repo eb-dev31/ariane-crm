@@ -36,12 +36,41 @@ export interface ReponseIA {
  * Lève une erreur avec un message lisible si l'IA ne répond pas.
  */
 export async function analyserPhrase(phrase: string, modele?: ModeleIA): Promise<ReponseIA> {
-  const { data, error } = await supabase.functions.invoke<ReponseIA>('ajout-une-phrase', { body: { phrase, modele } })
+  return appeler<ReponseIA>('ajout-une-phrase', { phrase, modele })
+}
+
+/** Consignes de réécriture du message (mêmes clés que supabase/functions/preparer-message/prompt.ts) */
+export type ConsigneReecriture = 'plus_court' | 'plus_chaleureux' | 'plus_formel' | 'tutoyer' | 'vouvoyer' | 'info'
+
+export interface MessagePropose {
+  angle: string
+  message: string
+}
+
+/**
+ * Demande à l'Edge Function « preparer-message » un angle d'approche et un message pour une carte,
+ * ou, avec une consigne, la réécriture du message actuel. La fonction lit elle-même la fiche (sans
+ * coordonnées ni notes privées) : l'application n'envoie que des identifiants et le texte à réécrire.
+ */
+export async function preparerMessage(demande: {
+  opportunite_id: string
+  contact_id: string | null
+  consigne?: ConsigneReecriture
+  angle?: string
+  message?: string
+  info?: string
+}): Promise<MessagePropose> {
+  return appeler<MessagePropose>('preparer-message', demande)
+}
+
+/** Appelle une Edge Function ; lève une erreur avec un message lisible si elle échoue */
+async function appeler<T>(fonction: string, corps: Record<string, unknown>): Promise<T> {
+  const { data, error } = await supabase.functions.invoke<T>(fonction, { body: corps })
   if (error) {
     let detail = error.message
     if (error instanceof FunctionsHttpError) {
-      const corps = await error.context.json().catch(() => null)
-      if (corps?.erreur) detail = corps.erreur
+      const reponse = await error.context.json().catch(() => null)
+      if (reponse?.erreur) detail = reponse.erreur
     }
     throw new Error(detail)
   }

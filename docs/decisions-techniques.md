@@ -21,6 +21,15 @@ Pour préparer la soutenance : chaque choix, l'alternative écartée et la raiso
 | La **date du jour (heure de Paris)** est envoyée à l'IA ; sans date dans la phrase, l'action est datée **par une règle** selon le rythme de l'utilisateur | Laisser l'IA choisir une date | L'IA ne calcule que ce que la phrase dit (« mi-décembre », « vendredi ») ; tout le reste suit une règle prévisible. |
 | L'IA reçoit le **strict nécessaire** : la phrase, la date et les offres (nom, description) | Envoyer la fiche ou l'historique | RGPD : minimisation des données. Les notes privées et les coordonnées ne repartent jamais vers l'IA. |
 
+## 1 bis. L'IA : préparer un message (16 déc.)
+
+| Décision | Alternative écartée | Pourquoi |
+| --- | --- | --- |
+| L'Edge Function `preparer-message` **lit elle-même la fiche** (avec les droits de l'utilisateur) à partir du seul identifiant de la carte | L'application envoie la fiche déjà préparée | Ce qui part à l'IA est décidé côté serveur : un bug ou une modification du navigateur ne peut pas y glisser une note privée ou une coordonnée. |
+| Noms et coordonnées des contacts **masqués** (« [prénom] ») dans le texte envoyé et dans la réponse, prénom remis par l'application à l'affichage | Envoyer le prénom pour un message prêt à copier | Règle du PRD (« l'IA écrit [prénom] ») ; le masquage rattrape aussi un nom glissé dans un résumé ou une note. L'utilisateur voit quand même un message personnalisé. |
+| Un brouillon déjà préparé pour la prochaine action est montré **sans nouvel appel**, avec « Proposer un autre message » | Toujours rappeler l'IA | Pas de coût inutile ni d'attente quand le travail est déjà fait. |
+| Même modèle que la saisie en une phrase (Sonnet, secret `MODELE_IA` commun), effort `low` | Haiku pour réduire le coût | Le risque principal est le fait inventé, comme pour F1 ; à rejouer avec des cas de test dédiés avant de changer de modèle. |
+
 ## 2. Les scores : par règles, pas par l'IA
 
 | Décision | Alternative écartée | Pourquoi |

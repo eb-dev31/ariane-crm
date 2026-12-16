@@ -25,6 +25,7 @@ Ariane est un CRM léger qui dit aux freelances du web et du design, au rythme q
 | F1 | **Ajouter un prospect en une phrase**, tapée ou dictée : l'IA propose la fiche (contact, entreprise retrouvée dans la base Sirene, échange, prochaine action, notes), à valider. Doublons détectés, même avec une faute de frappe. |
 | F2 | **Parcours de démarrage** en 4 étapes : offres, client idéal, rythme, premiers prospects |
 | F3 | **Opportunités en kanban** (6 étapes) et **score par règles** expliqué (adéquation au client idéal + signaux de potentiel) ; relance programmée à 6 mois ou 1 an |
+| F4 | **Préparer un message** : l'IA propose un angle d'approche et un message court, réécrit à la demande (plus court, plus chaleureux, plus formel, tutoiement, info ajoutée). Rien n'est envoyé à votre place. |
 | F5 | **Tableau de bord** : actions du jour, rendez-vous, pistes en attente, progression de la semaine |
 | F6 | **Compte démo** rempli de données fictives |
 | F8 | **Monitoring** (administratrice seulement) : suivi en temps réel et Design System |
@@ -63,7 +64,8 @@ La clé de l'API Claude (`ANTHROPIC_API_KEY`) et la clé `service_role` ne vont 
 npx supabase link --project-ref <identifiant-du-projet>
 npx supabase db push                                 # applique les nouvelles migrations
 npx supabase secrets set ANTHROPIC_API_KEY=<clé>     # secret de l'Edge Function (une fois)
-npx supabase functions deploy ajout-une-phrase       # après chaque modification de la fonction
+npx supabase functions deploy ajout-une-phrase       # après chaque modification d'une fonction
+npx supabase functions deploy preparer-message
 ```
 
 ## Historique par module

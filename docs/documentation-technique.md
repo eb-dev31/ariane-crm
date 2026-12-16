@@ -13,7 +13,7 @@ Ariane est une application web monopage (SPA) : le navigateur charge l'interface
  │ cache optimiste         │ ◄──────────────── │ Auth (email + mot de passe)  │
  └──────────┬──────────────┘                   │ Storage (bucket privé)       │
             │                                  │ Realtime (Monitoring)        │
-            │ JWT                              │ Edge Function ajout-une-phrase ──► API Claude (Anthropic)
+            │ JWT                              │ Edge Functions ajout-une-phrase, preparer-message ──► API Claude (Anthropic)
             └────────────────────────────────► │   secrets : ANTHROPIC_API_KEY│
             │                                  └──────────────────────────────┘
             └──► API Recherche d'entreprises, API Découpage administratif (publiques, sans clé)
@@ -59,6 +59,7 @@ Principes :
 | `src/types/` | Types générés depuis la base (`supabase.ts`) et types dérivés |
 | `supabase/migrations/` | Schéma SQL, RLS, fonctions et triggers, dans l'ordre |
 | `supabase/functions/ajout-une-phrase/` | Edge Function de la saisie en une phrase (`index.ts`) et son prompt (`prompt.ts`) |
+| `supabase/functions/preparer-message/` | Edge Function « Préparer un message » (F4) et son prompt |
 
 **Accès aux données.** Chaque table est chargée une fois dans un cache en mémoire (`src/data/tableSupabase.ts`). Une modification s'affiche tout de suite (mise à jour optimiste), puis part dans une file d'écritures unique vers Supabase. En cas d'échec, un bandeau d'erreur s'affiche. Après un changement qui déclenche un trigger (relance programmée), l'app relit les tables concernées.
 
@@ -134,6 +135,16 @@ Les variables `VITE_…` sont lues **à la compilation** : après un changement 
 - **Coût** : environ 0,01 $ par phrase avec Sonnet ; plafond de dépense fixé dans la console Anthropic ; coût de chaque appel dans `agent_logs`.
 - **Conditions** : pas d'entraînement sur les données envoyées, suppression sous 30 jours.
 
+### API Claude (Anthropic) — préparation de message (F4)
+
+- **Appel** : uniquement depuis l'Edge Function `preparer-message`. L'application n'envoie que l'identifiant de la carte et du destinataire (et, pour une réécriture, le message actuel, la consigne et l'info ajoutée) : **la fonction lit elle-même la fiche avec les droits de l'utilisateur (RLS)**, c'est donc elle qui garantit ce qui part à l'IA.
+- **Entrée** : l'offre de la carte (toutes les offres s'il n'y en a pas), l'entreprise (nom, ville, secteur, type, site), la fonction du contact, l'étape, les signaux, les 10 derniers échanges, les notes « À savoir » **non privées**, la prochaine action, le prénom du freelance pour signer. Jamais : notes privées, coordonnées, adresse, SIRET, nom des contacts.
+- **Masquage** : les noms et coordonnées des contacts de la fiche sont remplacés par « [prénom] », « [nom] »… dans tout le texte envoyé (résumés, notes, message à réécrire) **et** dans la réponse. L'application remet le prénom à l'affichage.
+- **Sortie** : JSON imposé `{ angle, message }`. Réécritures : plus court, plus chaleureux, plus formel, tutoyer / vouvoyer, info ajoutée (proposée ensuite en note « À savoir »).
+- **Prompt** : `supabase/functions/preparer-message/prompt.ts`, version `message-v1` : aucun fait inventé, aucune formule commerciale toute faite, « [prénom] » à la place du nom.
+- **Journal** : `agent_logs`, agent `preparation_message`, structure seule (mode, consigne, nombre d'échanges et de notes, longueurs), jamais le texte, sauf `LOGS_DETAILLES`.
+- **Échec** : encart rouge « L'IA n'a pas pu préparer le message » + « Réessayer » ; le message reste modifiable à la main.
+
 ### API Recherche d'entreprises (État)
 
 - **Adresse** : `recherche-entreprises.api.gouv.fr`, publique, sans clé, appelée depuis le navigateur.
@@ -148,7 +159,7 @@ Les variables `VITE_…` sont lues **à la compilation** : après un changement 
 | --- | --- | --- |
 | **Front** | Vercel : preset Vite, `npm run build`, dossier `dist`. `vercel.json` renvoie toutes les routes vers `index.html` et ajoute les en-têtes de sécurité | **Automatique** à chaque push sur `main` |
 | **Base** | `npx supabase db push` applique les nouvelles migrations, dans l'ordre et avec leur numéro | **Manuel** |
-| **Edge Function** | `npx supabase functions deploy ajout-une-phrase` | **Manuel**, après chaque changement de `supabase/functions/` |
+| **Edge Functions** | `npx supabase functions deploy ajout-une-phrase` et `npx supabase functions deploy preparer-message` | **Manuel**, après chaque changement de `supabase/functions/` |
 | **Secrets** | `npx supabase secrets set NOM=valeur` ou Supabase › Edge Functions › Secrets | Manuel |
 | **Domaine** | `ariane.elisebasty.fr` pointé vers Vercel ; même adresse dans Supabase › Authentication › URL Configuration | Une fois |
 

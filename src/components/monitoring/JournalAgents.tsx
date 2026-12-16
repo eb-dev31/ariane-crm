@@ -15,7 +15,10 @@ const DOLLARS = new Intl.NumberFormat('fr-FR', {
 const dollars = (n: number) => DOLLARS.format(n).replace(/ /g, ' ')
 const DATE_HEURE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
-const NOMS_AGENT: Record<string, string> = { saisie_phrase: 'Saisie en une phrase' }
+const NOMS_AGENT: Record<string, string> = {
+  saisie_phrase: 'Saisie en une phrase',
+  preparation_message: 'Préparation de message',
+}
 const nomAgent = (n: string) => NOMS_AGENT[n] ?? n
 function nomModele(modele: string | null) {
   if (!modele) return 'Inconnu'

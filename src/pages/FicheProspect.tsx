@@ -42,7 +42,6 @@ import {
 } from '@/hooks/useFicheProspect'
 import { useInfosPage } from '@/hooks/useInfosPage'
 import { changerEtape } from '@/hooks/useOpportunites'
-import { useProfil } from '@/hooks/useProfil'
 import { demandeConfirmation } from '@/lib/opportunites'
 import { evaluerOpportunite } from '@/lib/score'
 import type { Etape, StatutAction } from '@/types/database'
@@ -78,7 +77,6 @@ export default function FicheProspect({ genre }: { genre: CibleFiche['genre'] })
   )
   const criteres = useCriteres()
   const offres = useToutesLesOffres()
-  const profil = useProfil()
   const aujourdHui = useAujourdhui()
   const naviguer = useNavigate()
   const parent = useParent()
@@ -265,7 +263,6 @@ export default function FicheProspect({ genre }: { genre: CibleFiche['genre'] })
           onFermer={() => setPanneauOuvert(false)}
           opportunite={opportunite}
           contacts={contacts}
-          signature={profil.prenom}
           onEnvoye={(message) => {
             marquerMessageEnvoye({ ...message, entreprise_id: entrepriseId, opportunite_id: opportunite.id })
             setPanneauOuvert(false)
