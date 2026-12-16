@@ -18,6 +18,7 @@ const DATE_HEURE = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'sh
 const NOMS_AGENT: Record<string, string> = {
   saisie_phrase: 'Saisie en une phrase',
   preparation_message: 'Préparation de message',
+  pseudonymisation_3_ans: 'Pseudonymisation à 3 ans',
 }
 const nomAgent = (n: string) => NOMS_AGENT[n] ?? n
 function nomModele(modele: string | null) {

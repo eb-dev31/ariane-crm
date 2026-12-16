@@ -108,6 +108,7 @@ Les fonctions appelables par l'API (`est_administrateur`, `coulisses_*`, `doublo
 | `maj_annulation_action` | Date d'annulation posée ou effacée selon le statut |
 | `doublons_entreprise`, `doublons_contact` | Doublons tolérants aux fautes de frappe (extensions `fuzzystrmatch`, `unaccent`) |
 | `purge_agent_logs_90_jours` (pg_cron) | Purge nocturne du journal |
+| `pseudonymisation_3_ans` (pg_cron, le 1er du mois à 4 h UTC) | `pseudonymiser_contacts_inactifs()` : contacts sans échange depuis 3 ans pseudonymisés comme « Supprimer le contact » ; une ligne dans `agent_logs` (nombre de contacts seulement). Migration `20261216100000` |
 
 ## 5. Variables d'environnement et secrets
 

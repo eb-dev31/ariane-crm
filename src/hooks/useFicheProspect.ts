@@ -304,8 +304,10 @@ export function supprimerContact(id: string) {
     tables.echanges.modifier(e.id, { resume: null, texte_origine: null })
   }
   tables.notesASavoir.supprimer((n) => n.contact_id !== id)
-  // Il n'est plus le destinataire des messages de ses cartes
-  for (const o of tables.opportunites.lire().filter((o) => o.contact_id === id)) {
+  // Il n'est plus le destinataire des messages de ses cartes. Une carte sans entreprise (porteur de projet)
+  // garde le lien, que la base exige, vers le contact désormais anonyme (même règle que la pseudonymisation
+  // automatique à 3 ans, migration 20261216100000)
+  for (const o of tables.opportunites.lire().filter((o) => o.contact_id === id && o.entreprise_id)) {
     tables.opportunites.modifier(o.id, { contact_id: null })
   }
 }
