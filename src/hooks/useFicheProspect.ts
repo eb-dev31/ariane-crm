@@ -285,13 +285,37 @@ export function enregistrerContact(
   }
 }
 
+/** Refus noté à la suppression d'un contact : la personne ne veut plus être contactée */
+export interface RefusContact {
+  /** Contexte saisi (« a répondu par email… »), vide si rien n'est saisi */
+  contexte: string | null
+}
+
 /**
  * Supprime un contact à sa demande (droit d'opposition RGPD) : il est pseudonymisé, pas effacé,
  * car la base garde le mini-historique (dates et types d'échanges) et la fonction.
  * Nom et coordonnées vidés, notes le concernant supprimées, résumés de ses échanges effacés.
+ * Avec un refus, on note d'abord la personne dans ne_plus_contacter (prénom, nom, entreprise : relevés avant
+ * l'effacement) : une nouvelle saisie au même prénom et nom déclenche alors l'alerte bloquante.
  */
-export function supprimerContact(id: string) {
+export function supprimerContact(id: string, refus: RefusContact | null = null) {
   const maintenant = new Date().toISOString()
+  const contact = tables.contacts.lire().find((c) => c.id === id)
+  if (refus && contact) {
+    const poste = tables.postes.lire().find((p) => p.contact_id === id && p.statut === 'actif')
+    const entreprise = poste ? tables.entreprises.lire().find((e) => e.id === poste.entreprise_id) : undefined
+    tables.nePlusContacter.ajouter({
+      contact_id: id,
+      prenom: contact.prenom ?? '',
+      nom: contact.nom ?? '',
+      entreprise_nom: entreprise?.nom ?? null,
+      contexte_refus: refus.contexte,
+      refuse_le: maintenant,
+      debloque_le: null,
+      canal_deblocage: null,
+      contexte_deblocage: null,
+    })
+  }
   tables.contacts.modifier(id, {
     prenom: null,
     nom: null,

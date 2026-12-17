@@ -291,8 +291,8 @@ export default function FicheProspect({ genre }: { genre: CibleFiche['genre'] })
           setAnnonce(contactEdite ? 'Contact modifié.' : 'Contact ajouté.')
           setContactEdite(undefined)
         }}
-        onSupprimer={(idContact) => {
-          supprimerContact(idContact)
+        onSupprimer={(idContact, refus) => {
+          supprimerContact(idContact, refus)
           setAnnonce('Contact supprimé.')
           setContactEdite(undefined)
           // Le contact seul d'un porteur de projet n'a plus de fiche
