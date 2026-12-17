@@ -217,9 +217,25 @@ interface StyleTexte {
 }
 
 /** Un style de texte : son rôle, un exemple avec les vraies classes, puis police, graisse, taille et interligne lus sur l'exemple */
+/** Fond réellement visible derrière un élément : le premier fond non transparent en remontant les parents */
+function fondVisible(el: Element) {
+  for (let e: Element | null = el; e; e = e.parentElement) {
+    const fond = getComputedStyle(e).backgroundColor
+    if (fond && fond !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(fond)) return fond
+  }
+  return 'rgb(255, 255, 255)'
+}
+
+/** Contraste d'un style de texte et seuil AA (WCAG : 3 : 1 pour un grand texte, 24 px ou 18,7 px en gras ; sinon 4,5 : 1) */
+interface ContrasteTexte {
+  ratio: number
+  seuil: number
+}
+
 function SpecTypo({ balise, role, classes, exemple }: StyleTexte) {
   const ref = useRef<HTMLParagraphElement>(null)
   const [spec, setSpec] = useState<string>()
+  const [mesure, setMesure] = useState<ContrasteTexte>()
 
   useLayoutEffect(() => {
     const mesurer = () => {
@@ -230,6 +246,9 @@ function SpecTypo({ balise, role, classes, exemple }: StyleTexte) {
       const taille = Math.round(parseFloat(s.fontSize))
       const interligne = s.lineHeight === 'normal' ? '–' : `${Math.round(parseFloat(s.lineHeight))} px`
       setSpec(`${famille} · ${poids} · ${taille} px / ${interligne}`)
+      const taillePx = parseFloat(s.fontSize)
+      const grand = taillePx >= 24 || (taillePx >= 18.66 && Number(s.fontWeight) >= 700)
+      setMesure({ ratio: contraste(s.color, fondVisible(ref.current)), seuil: grand ? 3 : 4.5 })
     }
     mesurer()
     // Le titre de page change de taille sur téléphone : on relit les valeurs au redimensionnement
@@ -247,7 +266,20 @@ function SpecTypo({ balise, role, classes, exemple }: StyleTexte) {
         {exemple}
       </p>
       {spec && <p className="mt-1 text-xs text-muted-foreground tabular-nums">{spec}</p>}
+      {mesure && <NiveauAA {...mesure} grand={mesure.seuil === 3} />}
     </li>
+  )
+}
+
+/** « 15,8 : 1 · AA », en vert avec une coche, ou « sous AA » en rouge avec une croix : jamais la couleur seule */
+function NiveauAA({ ratio, seuil, grand }: ContrasteTexte & { grand: boolean }) {
+  const aa = ratio >= seuil
+  return (
+    <p className={cn('mt-0.5 inline-flex items-center gap-1 text-xs font-semibold', aa ? 'text-success' : 'text-destructive')}>
+      {aa ? <CheckCircleIcon aria-hidden="true" size={14} /> : <XCircleIcon aria-hidden="true" size={14} />}
+      {ratio.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} : 1 · {aa ? 'AA' : 'sous AA'}
+      {grand && <span className="font-normal text-muted-foreground"> (grand texte, seuil 3 : 1)</span>}
+    </p>
   )
 }
 
@@ -435,7 +467,7 @@ export default function DesignSystem() {
       <Section
         id="ds-typo"
         titre="Typographie"
-        intro="Poppins pour les titres, DM Sans pour le texte. Texte courant à 13 px, jamais moins de 12 px. Police, graisse, taille et interligne sont lus dans le navigateur sur chaque exemple."
+        intro="Poppins pour les titres, DM Sans pour le texte. Texte courant à 13 px, jamais moins de 12 px. Police, graisse, taille, interligne et contraste sont lus dans le navigateur sur chaque exemple, sur le fond blanc des blocs (AA : 4,5 : 1, ou 3 : 1 pour un grand texte)."
       >
         <div className="grid gap-6 lg:grid-cols-[6fr_5fr_5fr] lg:divide-x lg:divide-border">
           <div className="min-w-0 lg:pr-6">
