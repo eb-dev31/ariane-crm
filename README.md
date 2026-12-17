@@ -70,10 +70,11 @@ npx supabase functions deploy preparer-message
 
 ## Historique par module
 
-Les commits sont préfixés par module de la formation, et une étiquette Git (`M1` à `M5`) marque le commit qui clôt chacun :
+Les commits sont préfixés par module de la formation. Une étiquette Git marque le premier commit du projet (`M0`), puis le commit qui clôt chaque module (`M1` à `M5`) :
 
 | Étiquette | Module | Fin du module |
 | --- | --- | --- |
+| `M0` | Setup initial : Vite, Tailwind, shadcn, thème, layout, routes | 22 nov. |
 | `M1` | Cadrage : PRD, CLAUDE.md, socle du projet | 22 nov. |
 | `M2` | Front : écrans, design system, accessibilité | 28 nov. |
 | `M3` | Données et back : Supabase, migrations, RLS, API entreprises | 7 déc. |
