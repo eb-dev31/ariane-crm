@@ -19,12 +19,14 @@ const NOMS_AGENT: Record<string, string> = {
   saisie_phrase: 'Saisie en une phrase',
   preparation_message: 'Préparation de message',
   pseudonymisation_3_ans: 'Pseudonymisation à 3 ans',
+  preparer_seances: 'Préparer mes séances',
 }
 const nomAgent = (n: string) => NOMS_AGENT[n] ?? n
 function nomModele(modele: string | null) {
   if (!modele) return 'Inconnu'
   if (modele.includes('sonnet')) return 'Sonnet'
   if (modele.includes('haiku')) return 'Haiku'
+  if (modele.includes('opus')) return 'Opus'
   return modele
 }
 
@@ -183,7 +185,13 @@ export default function JournalAgents({ journal, majLe }: { journal?: PassageAge
                     <td className="py-2 pr-3 text-right tabular-nums">
                       {p.duree_ms === null ? '–' : `${(p.duree_ms / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} s`}
                     </td>
-                    <td className="py-2 text-right tabular-nums">{p.cout_usd === null ? '–' : dollars(p.cout_usd)}</td>
+                    <td className="py-2 text-right tabular-nums">
+                      {p.nom_agent === 'preparer_seances'
+                        ? 'inclus (abonnement)'
+                        : p.cout_usd === null
+                          ? '–'
+                          : dollars(p.cout_usd)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
