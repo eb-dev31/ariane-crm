@@ -1,6 +1,6 @@
 # Audit d'accessibilité — Ariane
 
-_Audit du 15 déc. 2026 sur les écrans principaux : tableau de bord, Opportunités (kanban), fiche prospect, fenêtre « Ajouter un prospect ». Référence : WCAG 2.2 niveau AA, sur deux points : le contraste des couleurs et la navigation au clavier._
+_Audit du 15 déc. 2026 sur les écrans principaux : tableau de bord, Opportunités (kanban), fiche prospect, fenêtre « Ajouter un prospect ». Référence : WCAG 2.2 niveau AA, sur deux points : le contraste des couleurs et la navigation au clavier. Mis à jour le 17 déc. 2026 (focus des onglets, contrastes des styles de texte dans le Design System)._
 
 ## Résumé
 
@@ -10,14 +10,14 @@ _Audit du 15 déc. 2026 sur les écrans principaux : tableau de bord, Opportunit
 | Contraste des éléments graphiques (3:1) | ✅ Bordure des champs 3,57:1, contour de l'étoile 3,63:1 |
 | Boutons icônes nommés (`aria-label`) | ✅ Tous |
 | Navigation au clavier | ✅ Tout est atteignable ; alternative au glisser-déposer |
-| Focus visible | ✅ Contour violet du thème, jamais retiré sur un élément interactif |
+| Focus visible | ✅ Contour violet du thème, jamais retiré sur un élément interactif ; **1 défaut corrigé** (anneau des onglets resté affiché après un clic) |
 | Animations | ✅ Coupées par `prefers-reduced-motion` |
 
 ## 1. Méthode
 
 - **Contraste** : ratios calculés selon la formule WCAG (luminance relative) à partir des couleurs du thème (`src/index.css`, thème clair), pour chaque paire texte / fond réellement utilisée sur ces écrans. Les fonds semi-transparents (ex. `bg-destructive/10`) et les textes avec opacité sont calculés après mélange avec le fond réel.
 - **Clavier et sémantique** : lecture du code des composants des quatre écrans (boutons, liens, champs, fenêtres, menus), recherche des pièges courants : clic sur un élément non interactif, `tabIndex` positif, contour de focus retiré, bouton icône sans nom.
-- La page **Monitoring › Design System** mesure aussi les contrastes en direct dans le navigateur, avec les vrais composants.
+- La page **Monitoring › Design System** mesure aussi les contrastes en direct dans le navigateur, avec les vrais composants : paires texte / fond (pastels et étiquettes fortes) et, depuis le 17 déc., chaque style de texte (titres H1 à H4, texte courant, petit texte, bouton, étiquette, chiffre clé), avec le seuil des grands textes (3:1 à partir de 24 px, ou de 18,7 px en gras). Ces styles sont mesurés sur le fond blanc des blocs ; le bandeau d'accueil, en blanc sur dégradé, est calculé dans le tableau ci-dessous.
 
 ## 2. Contraste des couleurs
 
@@ -55,6 +55,12 @@ La date et la phrase de résumé du bandeau étaient en blanc à **90 % d'opacit
 - Carte du kanban pendant le glisser (40 % d'opacité) : état transitoire.
 - Formes décoratives du bandeau (`aria-hidden`).
 
+### Défaut corrigé : anneau de focus des onglets après un clic
+
+Sur les onglets (Monitoring, Paramètres, historique de la fiche), un clic à la souris laissait l'anneau de focus violet affiché jusqu'au clic suivant. Chrome classe le focus d'un onglet Radix en « focus clavier » (`:focus-visible`) même après un clic, ce qu'il ne fait pas pour un bouton ordinaire. Ce n'est pas un défaut au sens des WCAG (un focus trop visible ne gêne pas l'accès), mais il brouillait l'onglet actif.
+
+**Correction :** l'onglet note qu'il vient d'être cliqué, et l'anneau n'apparaît plus dans ce cas ; une touche pressée ou la perte du focus le rétablit (`components/ui/tabs.tsx`). Vérifié dans le navigateur : aucun anneau après un clic, anneau visible dès la navigation aux flèches du clavier.
+
 ## 3. Navigation au clavier
 
 | Écran | Ce qui a été vérifié |
@@ -73,6 +79,7 @@ Les boutons icônes ont tous un nom (`aria-label`), et les icônes décoratives 
 | Correction | Fichier |
 | --- | --- |
 | Texte du bandeau d'accueil en blanc plein (4,03 → 4,61:1 dans le pire cas) | `src/components/tableau-de-bord/BandeauAccueil.tsx` |
+| Anneau de focus des onglets au clavier seulement, plus après un clic (17 déc.) | `src/components/ui/tabs.tsx` |
 
 ## 5. Limites et tests restant à faire à la main
 
