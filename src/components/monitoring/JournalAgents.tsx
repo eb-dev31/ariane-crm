@@ -30,6 +30,15 @@ function nomModele(modele: string | null) {
   return modele
 }
 
+/** Agents qui tournent dans l'abonnement Claude (Cowork), pas avec la clé de l'API : coût « inclus », jamais en dollars */
+const AGENTS_ABONNEMENT = new Set(['preparer_seances'])
+const parAbonnement = (p: PassageAgent) => AGENTS_ABONNEMENT.has(p.nom_agent)
+/** « Cowork · Opus » pour un passage de l'abonnement (« Cowork » si le modèle n'est pas noté), sinon le modèle de l'API */
+function libelleModele(p: PassageAgent) {
+  if (parAbonnement(p)) return p.modele ? `Cowork · ${nomModele(p.modele)}` : 'Cowork'
+  return nomModele(p.modele)
+}
+
 /** Abonnements de la stack : tous en plan gratuit pour le MVP */
 const ABONNEMENTS = [
   { nom: 'Supabase', plan: 'Free' },
@@ -65,27 +74,37 @@ export default function JournalAgents({ journal, majLe }: { journal?: PassageAge
   const cout = (liste: PassageAgent[]) => liste.reduce((s, p) => s + (p.cout_usd ?? 0), 0)
   const echecs = journal.filter((p) => p.statut === 'echec').length
   const coutMois = cout(ceMois)
+  // Moyenne sur les seuls passages payés par la clé de l'API : ceux de l'abonnement (0 $) la feraient baisser
+  const passagesApi = journal.filter((p) => !parAbonnement(p))
+  const passages = (n: number) => `${n} passage${n > 1 ? 's' : ''}`
 
-  // Coût comparé par modèle (Sonnet / Haiku)
+  // Coût comparé par modèle (Sonnet / Haiku), puis Cowork à part : inclus dans l'abonnement, sans barre
   const parModele = new Map<string, PassageAgent[]>()
   for (const p of journal) {
-    const nom = nomModele(p.modele)
+    const nom = libelleModele(p)
     parModele.set(nom, [...(parModele.get(nom) ?? []), p])
   }
   const modeles = [...parModele.entries()]
-    .map(([nom, liste]) => ({ nom, passages: liste.length, total: cout(liste), moyen: cout(liste) / liste.length }))
-    .sort((a, b) => b.passages - a.passages)
-  const moyenMax = Math.max(...modeles.map((m) => m.moyen), Number.EPSILON)
+    .map(([nom, liste]) => ({
+      nom,
+      abonnement: parAbonnement(liste[0]),
+      passages: liste.length,
+      total: cout(liste),
+      moyen: cout(liste) / liste.length,
+    }))
+    .sort((a, b) => Number(a.abonnement) - Number(b.abonnement) || b.passages - a.passages)
+  const moyenMax = Math.max(...modeles.filter((m) => !m.abonnement).map((m) => m.moyen), Number.EPSILON)
 
   return (
     <Bloc id="coulisses-journal" titre="Journal des agents IA" aDroite={<MiseAJour le={majLe} />}>
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Chiffre libelle="Coût ce mois" valeur={dollars(coutMois)} detail={`${ceMois.length} passages`} />
+        <Chiffre libelle="Coût ce mois" valeur={dollars(coutMois)} detail={passages(ceMois.length)} />
         <Chiffre libelle="Coût sur 90 jours" valeur={dollars(cout(journal))} detail="Journal purgé à 90 jours" />
         <Chiffre libelle="Passages sur 90 jours" valeur={String(journal.length)} detail={`dont ${echecs} en échec`} />
         <Chiffre
           libelle="Coût moyen par passage"
-          valeur={journal.length ? dollars(cout(journal) / journal.length) : '–'}
+          valeur={passagesApi.length ? dollars(cout(passagesApi) / passagesApi.length) : '–'}
+          detail="API Claude, hors abonnement"
         />
       </dl>
 
@@ -102,17 +121,26 @@ export default function JournalAgents({ journal, majLe }: { journal?: PassageAge
                 <div key={m.nom}>
                   <div className="flex items-baseline justify-between gap-2 text-sm">
                     <dt className="font-medium">{m.nom}</dt>
-                    <dd className="tabular-nums">
-                      <span className="font-semibold">{dollars(m.moyen)}</span>
-                      <span className="text-muted-foreground"> par passage · {m.passages} passages · {dollars(m.total)}</span>
-                    </dd>
+                    {m.abonnement ? (
+                      <dd className="tabular-nums">
+                        <span className="font-semibold">inclus (abonnement)</span>
+                        <span className="text-muted-foreground"> · {passages(m.passages)}</span>
+                      </dd>
+                    ) : (
+                      <dd className="tabular-nums">
+                        <span className="font-semibold">{dollars(m.moyen)}</span>
+                        <span className="text-muted-foreground"> par passage · {passages(m.passages)} · {dollars(m.total)}</span>
+                      </dd>
+                    )}
                   </div>
-                  <div aria-hidden="true" className="mt-1 h-2 rounded-full bg-secondary">
-                    <div
-                      className="h-full rounded-full bg-linear-to-r from-violet to-rose"
-                      style={{ width: `${(m.moyen / moyenMax) * 100}%` }}
-                    />
-                  </div>
+                  {!m.abonnement && (
+                    <div aria-hidden="true" className="mt-1 h-2 rounded-full bg-secondary">
+                      <div
+                        className="h-full rounded-full bg-linear-to-r from-violet to-rose"
+                        style={{ width: `${(m.moyen / moyenMax) * 100}%` }}
+                      />
+                    </div>
+                  )}
                 </div>
               ))}
             </dl>
@@ -168,7 +196,7 @@ export default function JournalAgents({ journal, majLe }: { journal?: PassageAge
                   <tr key={p.id}>
                     <td className="py-2 pr-3 whitespace-nowrap">{DATE_HEURE.format(new Date(p.created_at))}</td>
                     <td className="py-2 pr-3">{nomAgent(p.nom_agent)}</td>
-                    <td className="py-2 pr-3">{nomModele(p.modele)}</td>
+                    <td className="py-2 pr-3">{libelleModele(p)}</td>
                     <td className="py-2 pr-3">
                       {p.statut === 'succes' ? (
                         <span className="inline-flex items-center gap-1.5">
@@ -186,7 +214,7 @@ export default function JournalAgents({ journal, majLe }: { journal?: PassageAge
                       {p.duree_ms === null ? '–' : `${(p.duree_ms / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} s`}
                     </td>
                     <td className="py-2 text-right tabular-nums">
-                      {p.nom_agent === 'preparer_seances'
+                      {parAbonnement(p)
                         ? 'inclus (abonnement)'
                         : p.cout_usd === null
                           ? '–'
