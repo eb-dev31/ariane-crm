@@ -177,87 +177,97 @@ export default function RendezVousPage() {
       <p role="status" className="sr-only">
         {annonce}
       </p>
-      <div className="flex flex-col gap-6">
-        <CalendrierRendezVous
-          nombreParJour={nombreParJour}
-          jourChoisi={jourChoisi}
-          onChoisir={choisirJour}
-          aujourdHui={maintenant}
-        />
+      {/* Liste sur 2/3 à gauche, calendrier sur 1/3 à droite ; sur téléphone, calendrier (replié) au-dessus */}
+      <div className="grid gap-6 lg:grid-cols-3 lg:items-start">
+        <div className="lg:order-2">
+          <CalendrierRendezVous
+            nombreParJour={nombreParJour}
+            jourChoisi={jourChoisi}
+            onChoisir={choisirJour}
+            aujourdHui={maintenant}
+          />
+        </div>
 
-        {jourChoisi ? (
-          <Bloc
-            id="rendez-vous-du-jour"
-            titre={dateLongue(lireJour(jourChoisi))}
-            aDroite={
-              <Button size="sm" variant="outline" onClick={voirTous}>
-                Voir tous
-              </Button>
-            }
-          >
-            {duJour.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Aucun rendez-vous ce jour-là.</p>
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {duJour.map((r) => (
-                  <LigneRendezVous key={r.echange.id} rendezVous={r} contacts={contacts} maintenant={maintenant} />
-                ))}
-              </ul>
-            )}
-          </Bloc>
-        ) : (
-          <>
-            <Bloc id="rendez-vous-a-venir" titre="À venir">
-              {aVenir.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Aucun rendez-vous prévu</p>
+        <div className="flex flex-col gap-6 lg:order-1 lg:col-span-2">
+          {jourChoisi ? (
+            <Bloc
+              id="rendez-vous-du-jour"
+              titre={dateLongue(lireJour(jourChoisi))}
+              aDroite={
+                <Button size="sm" variant="outline" onClick={voirTous}>
+                  Voir tous
+                </Button>
+              }
+            >
+              {duJour.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Aucun rendez-vous ce jour-là.</p>
               ) : (
-                <div className="flex flex-col gap-5">
-                  {parJour(aVenir).map(([jour, liste]) => (
-                    <section key={jour} aria-labelledby={`jour-${jour}`}>
-                      <h3 id={`jour-${jour}`} className="mb-2 text-sm font-semibold">
-                        {dateLongue(lireJour(jour))}
-                      </h3>
-                      <ul className="flex flex-col gap-2">
-                        {liste.map((r) => (
-                          <LigneRendezVous
-                            key={r.echange.id}
-                            rendezVous={r}
-                            contacts={contacts}
-                            maintenant={maintenant}
-                          />
-                        ))}
-                      </ul>
-                    </section>
+                <ul className="flex flex-col gap-2">
+                  {duJour.map((r) => (
+                    <LigneRendezVous key={r.echange.id} rendezVous={r} contacts={contacts} maintenant={maintenant} />
                   ))}
-                </div>
+                </ul>
               )}
             </Bloc>
-
-            {/* Repliés par défaut (details natif : ouvert ou fermé au clavier, état annoncé par les lecteurs d'écran) */}
-            <details className="group rounded-lg bg-card p-5 shadow-sm md:p-6">
-              <summary className="-m-2 flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full p-2 [&::-webkit-details-marker]:hidden">
-                <CaretRightIcon
-                  aria-hidden="true"
-                  size={16}
-                  className="transition-transform group-open:rotate-90 motion-reduce:transition-none"
-                />
-                <h2 className="text-base font-semibold">Rendez-vous passés</h2>
-                <span className="text-sm text-muted-foreground">· 30 derniers jours · {passes.length}</span>
-              </summary>
-              <div className="mt-4">
-                {passes.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">Aucun rendez-vous ces 30 derniers jours.</p>
+          ) : (
+            <>
+              <Bloc id="rendez-vous-a-venir" titre="À venir">
+                {aVenir.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">Aucun rendez-vous prévu</p>
                 ) : (
-                  <ul className="flex flex-col gap-2">
-                    {passes.map((r) => (
-                      <LigneRendezVous key={r.echange.id} rendezVous={r} contacts={contacts} maintenant={maintenant} />
+                  <div className="flex flex-col gap-5">
+                    {parJour(aVenir).map(([jour, liste]) => (
+                      <section key={jour} aria-labelledby={`jour-${jour}`}>
+                        <h3 id={`jour-${jour}`} className="mb-2 text-sm font-semibold">
+                          {dateLongue(lireJour(jour))}
+                        </h3>
+                        <ul className="flex flex-col gap-2">
+                          {liste.map((r) => (
+                            <LigneRendezVous
+                              key={r.echange.id}
+                              rendezVous={r}
+                              contacts={contacts}
+                              maintenant={maintenant}
+                            />
+                          ))}
+                        </ul>
+                      </section>
                     ))}
-                  </ul>
+                  </div>
                 )}
-              </div>
-            </details>
-          </>
-        )}
+              </Bloc>
+
+              {/* Repliés par défaut (details natif : ouvert ou fermé au clavier, état annoncé par les lecteurs d'écran) */}
+              <details className="group rounded-lg bg-card p-5 shadow-sm md:p-6">
+                <summary className="-m-2 flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-full p-2 [&::-webkit-details-marker]:hidden">
+                  <CaretRightIcon
+                    aria-hidden="true"
+                    size={16}
+                    className="transition-transform group-open:rotate-90 motion-reduce:transition-none"
+                  />
+                  <h2 className="text-base font-semibold">Rendez-vous passés</h2>
+                  <span className="text-sm text-muted-foreground">· 30 derniers jours · {passes.length}</span>
+                </summary>
+                <div className="mt-4">
+                  {passes.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">Aucun rendez-vous ces 30 derniers jours.</p>
+                  ) : (
+                    <ul className="flex flex-col gap-2">
+                      {passes.map((r) => (
+                        <LigneRendezVous
+                          key={r.echange.id}
+                          rendezVous={r}
+                          contacts={contacts}
+                          maintenant={maintenant}
+                        />
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </details>
+            </>
+          )}
+        </div>
       </div>
     </>
   )

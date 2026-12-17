@@ -197,8 +197,8 @@ export default function CalendrierRendezVous({ nombreParJour, jourChoisi, onChoi
             ))}
           </tbody>
         </table>
-        <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <span aria-hidden="true" className={cn('size-1.5 rounded-full', ROSE.pastille)} />
+        <p className="mt-2 flex items-start gap-1.5 text-xs text-muted-foreground">
+          <span aria-hidden="true" className={cn('mt-1.5 size-1.5 shrink-0 rounded-full', ROSE.pastille)} />
           Jour avec un rendez-vous · cliquez sur un jour pour n’afficher que ses rendez-vous
         </p>
       </div>
