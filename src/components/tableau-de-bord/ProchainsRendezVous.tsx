@@ -6,10 +6,14 @@ import Bloc from '@/components/commun/Bloc'
 import DialoguePlanifierRendezVous from '@/components/commun/DialoguePlanifierRendezVous'
 import { Button } from '@/components/ui/button'
 import { MODES_RENDEZ_VOUS as MODES } from '@/components/commun/ModesRendezVous'
+import { COULEURS_ETAPE } from '@/lib/couleurs'
 import { jourSemaineEtHeure } from '@/lib/dates'
+import { cn } from '@/lib/utils'
 import type { RendezVous } from '@/lib/tableau-de-bord'
 
-/** Les 3 prochains rendez-vous (échanges datés dans le futur), en violet pâle neutre : la couleur est réservée aux tâches */
+/** Les 3 prochains rendez-vous (échanges datés dans le futur), en rose : la couleur de l'étape « En discussion » */
+const ROSE = COULEURS_ETAPE.en_discussion
+
 export default function ProchainsRendezVous({
   rendezVous,
   onAnnonce,
@@ -42,12 +46,12 @@ export default function ProchainsRendezVous({
             return (
               <li
                 key={echange.id}
-                className="rounded-carte border-l-4 border-l-violet/30 bg-background p-3"
+                className={cn('rounded-carte border-l-4 bg-background p-3', ROSE.bordure)}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <time
                     dateTime={echange.date}
-                    className="rounded-full bg-violet-pastel px-2.5 py-0.5 text-xs font-semibold text-violet-texte"
+                    className={cn('rounded-full px-2.5 py-0.5 text-xs font-semibold', ROSE.etiquette)}
                   >
                     {jourSemaineEtHeure(echange.date)}
                   </time>

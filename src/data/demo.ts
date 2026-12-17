@@ -358,6 +358,10 @@ export const echanges: Echange[] = [
   echange(13, O.projetElan, E.projetElan, C.thomas, { type: 'visio', date: '2026-11-24T14:30:00+01:00', duree_min: 45, resume: 'Présenter trois pistes de design pour le salon de thé.' }),
   echange(14, O.jardinsVerts, E.jardinsVerts, C.claire, { type: 'rdv_sur_place', date: '2026-11-26T10:00:00+01:00', resume: 'Présenter la proposition à Claire et Paul.' }),
   echange(15, O.atelierNord, E.atelierNord, C.sophie, { type: 'appel', date: '2026-11-27T11:15:00+01:00', resume: 'Point sur le budget et le calendrier.' }),
+  // Rendez-vous à venir de la page Rendez-vous : dans 1, 3 et 10 jours (le 4e, dans 6 jours, est celui d'Inès plus bas)
+  echange(17, O.cafeHalles, E.cafeHalles, C.marion, { type: 'rdv_sur_place', date: '2026-11-23T15:00:00+01:00', duree_min: 45, resume: 'Rendez-vous au café avec Marion : relever la carte et les horaires pour le site.' }),
+  echange(18, O.studioAlto, E.studioAlto, C.marc, { type: 'appel', date: '2026-11-25T09:30:00+01:00', duree_min: 20, resume: 'Appel avec Marc : volume de refontes prévu et tarif à la journée.' }),
+  echange(20, O.projetElan, E.projetElan, C.thomas, { type: 'rdv_sur_place', date: '2026-12-02T10:00:00+01:00', duree_min: 60, resume: 'Visite du futur salon de thé avec Thomas pour les photos du site.' }),
 ]
 
 /* ---------- Actions ---------- */
@@ -443,6 +447,7 @@ export const porteurSansEntreprise = {
   ] satisfies Opportunite[],
   echanges: [
     { ...base('echange', 16), ...echangeVide, opportunite_id: O_INES, entreprise_id: null, contact_id: INES, type: 'rencontre', date: '2026-11-21T16:30:00+01:00', resume: 'Rencontrée au marché des créateurs : lance sa marque de céramique, veut vendre en ligne au printemps.' },
+    { ...base('echange', 19), ...echangeVide, opportunite_id: O_INES, entreprise_id: null, contact_id: INES, type: 'visio', duree_min: 30, date: '2026-11-28T11:00:00+01:00', resume: 'Visio avec Inès : choisir la solution de boutique en ligne.' },
   ] satisfies Echange[],
   actions: [
     { ...base('action', 7), ...actionVide, opportunite_id: O_INES, contact_id: INES, type: 'premier_contact', date_prevue: '2026-11-23', statut: 'a_faire', origine: 'manuelle', contexte: 'Rencontrée au marché des créateurs le 21 nov.' },

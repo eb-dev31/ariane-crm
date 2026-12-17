@@ -174,7 +174,7 @@ export default function Historique({ opportuniteId, contacts, elements, aVenir, 
       }
     >
       {aVenir.length > 0 && (
-        <section aria-labelledby="titre-a-venir" className="mb-5 rounded-lg bg-secondary p-4">
+        <section aria-labelledby="titre-a-venir" className="mb-5 rounded-lg bg-rose-pastel p-4">
           <h3 id="titre-a-venir" className="text-sm font-semibold">
             À venir
           </h3>
@@ -183,13 +183,13 @@ export default function Historique({ opportuniteId, contacts, elements, aVenir, 
               const Icone = ICONES[e.type]
               return (
                 <li key={e.id} className="flex items-start gap-3 text-sm">
-                  <Icone aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-violet-texte" />
+                  <Icone aria-hidden="true" size={16} className="mt-0.5 shrink-0 text-rose-texte" />
                   <div className="min-w-0">
                     <p>
                       <span className="font-semibold">{titreEchange(e)}</span>
-                      <span className="text-muted-foreground"> · {dateEtHeure(e.date, aujourdHui)}</span>
+                      <span className="text-rose-texte"> · {dateEtHeure(e.date, aujourdHui)}</span>
                     </p>
-                    <p className="text-muted-foreground">{e.resume}</p>
+                    <p>{e.resume}</p>
                   </div>
                 </li>
               )

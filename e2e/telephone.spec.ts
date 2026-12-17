@@ -17,3 +17,14 @@ for (const chemin of ['/tableau-de-bord', '/opportunites', '/prospects', '/rende
     expect(releve.console).toEqual([])
   })
 }
+
+test('téléphone /rendez-vous : calendrier replié, puis déplié au clic', async ({ page }) => {
+  await page.goto('/rendez-vous')
+  const calendrier = page.locator('section[aria-labelledby="titre-calendrier"]')
+  const bouton = calendrier.getByRole('button', { name: 'Afficher le calendrier' })
+  await expect(bouton).toHaveAttribute('aria-expanded', 'false')
+  await expect(calendrier.getByRole('grid')).toBeHidden()
+  await bouton.click()
+  await expect(calendrier.getByRole('grid')).toBeVisible()
+  await expect(calendrier.getByRole('button', { name: 'Masquer le calendrier' })).toHaveAttribute('aria-expanded', 'true')
+})

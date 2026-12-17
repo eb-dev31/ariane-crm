@@ -94,7 +94,8 @@ Routes (en français) : `/connexion`, `/bienvenue` (parcours de démarrage), `/t
 - **La couleur est réservée aux choses à faire et aux étapes** :
   - étapes du kanban : À contacter bleu, Contacté orange, En discussion rose, Proposition envoyée violet nuit, Signé vert, Pas pour cette fois gris. En-têtes de colonne en **pastel** (fond pastel + texte `-texte`), mêmes couleurs dans « Opportunités par étape » ;
   - tâches de « À faire aujourd'hui » : couleur du type d'action sur le tag **et** sur la bordure gauche (`COULEURS_TYPE_ACTION`) ; le tag est en couleur vive avec texte foncé (`etiquetteForte`, 4,6 à 5,5 : 1 ; Proposition en violet nuit avec texte blanc) car le pastel ne ressortait pas sur le fond gris des tâches, et le texte blanc sur couleur vive ne passe pas AA (15 déc.), calée sur l'étape correspondante : Premier contact bleu (À contacter), Relance orange (Contacté), Réponse, Rendez-vous à préparer et Document promis rose (En discussion), Proposition violet nuit (Proposition envoyée). La relance, tâche la plus fréquente, porte volontairement la couleur chaude ;
-  - tout le reste est neutre : chiffres clés (tuiles blanches, icône violet nuit dans un rond violet pâle), prochains rendez-vous (bordure gauche et date en violet pâle pour tous).
+  - rendez-vous à venir (17 déc.) : rose de l'étape En discussion (`COULEURS_ETAPE.en_discussion` : bordure gauche, date en pastel, pastille du calendrier, encart « À venir » de la fiche) ; rendez-vous passés en gris neutre ;
+  - tout le reste est neutre : chiffres clés (tuiles blanches, icône violet nuit dans un rond violet pâle).
 - Une couleur n'est **jamais la seule information** : toujours avec son libellé.
 - Barres de progression et barres de score : dégradé `from-violet to-rose`.
 - Cases à cocher : carré vide bordé ; cochée = petite coche blanche sur fond violet (`primary`, réglé dans `components/ui/checkbox.tsx`, ne pas surcharger). Autres petits contrôles (interrupteur, radio, curseur) : même logique, violet quand actif.
@@ -265,7 +266,7 @@ Les maquettes sont des wireframes en gris : reprends leur **structure**, et appl
 - **Barre du haut** (14 déc.), tous les éléments à 40 px de haut : à gauche, fil d'Ariane (chemin de navigation, à ne pas confondre avec le nom de l'outil) + champ de recherche (« Rechercher un prospect, une entreprise… »), qui prend toute la largeur libre : recherche simple sur le nom de l'entreprise (nom affiché ou raison sociale) et le nom du contact, résultats en liste qui ouvrent la fiche ; **à droite : le bouton « Ajouter un prospect »** (icône `Sparkle`, ouvre la saisie en une phrase sur toutes les pages, raccourci clavier **N** hors champ texte), **puis le profil** (avatar à initiales, menu : Paramètres, Se déconnecter). Pas de notifications (hors périmètre V1). **La date du jour est dans la barre latérale**, sous le logo.
 - Sur téléphone : barre de navigation en bas d'écran avec les 5 entrées.
 
-**Prospects** : liste simple triable des entreprises (nom, type de cible, étape, score, prochaine action). **Rendez-vous** : page « Bientôt disponible ». Ces deux pages seront améliorées à la fin si le temps le permet.
+**Prospects** : liste simple triable des entreprises (nom, type de cible, étape, score, prochaine action). **Rendez-vous** (17 déc.) : calendrier du mois en lecture seule (pastille sur les jours qui ont un rendez-vous, clic = ce jour seul, « Voir tous » ; replié sur téléphone), rendez-vous à venir groupés par jour, passés repliés. « Planifier un rendez-vous » (date à venir seulement, le passé se note dans l'historique) sur cette page, sur le tableau de bord et sur la fiche (`components/commun/DialoguePlanifierRendezVous.tsx`).
 
 Responsive : utilisable dès la plus petite largeur de téléphone courante.
 

@@ -104,6 +104,45 @@ test('rendez-vous : à venir par jour, passés repliés, lien « Agenda » du ta
   sansErreur(releve)
 })
 
+test('rendez-vous : calendrier du mois, clavier, filtre par jour et « Voir tous »', async ({ page }) => {
+  const releve = releverErreurs(page)
+  await page.goto('/rendez-vous')
+  const calendrier = page.locator('section[aria-labelledby="titre-calendrier"]')
+  const grille = calendrier.getByRole('grid')
+  await expect(grille).toBeVisible()
+  // Aujourd'hui mis en évidence, seul jour dans l'ordre de tabulation
+  const aujourdhui = grille.locator('button[aria-current="date"]')
+  await expect(aujourdhui).toHaveCount(1)
+  await expect(aujourdhui).toHaveAttribute('tabindex', '0')
+  // Clavier : la flèche droite passe au lendemain
+  await aujourdhui.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('[data-jour]:focus')).not.toHaveAttribute('aria-current', 'date')
+  // Mois suivant, puis retour
+  const mois = calendrier.locator('#mois-calendrier')
+  const libelle = (await mois.textContent()) ?? ''
+  await calendrier.getByRole('button', { name: 'Mois suivant' }).click()
+  await expect(mois).not.toHaveText(libelle)
+  await calendrier.getByRole('button', { name: 'Mois précédent' }).click()
+  await expect(mois).toHaveText(libelle)
+  // Clic sur un jour qui a des rendez-vous : la liste ne montre que ce jour, « Voir tous » revient à la liste complète
+  const aVenir = page.locator('section[aria-labelledby="rendez-vous-a-venir"]')
+  const duJour = page.locator('section[aria-labelledby="rendez-vous-du-jour"]')
+  const avecRdv = grille.locator('button[aria-label*="rendez-vous"]').first()
+  const jour = (await avecRdv.count()) ? avecRdv : aujourdhui
+  const nombre = Number(/(\d+) rendez-vous/.exec((await jour.getAttribute('aria-label')) ?? '')?.[1] ?? 0)
+  await jour.click()
+  await expect(jour).toHaveAttribute('aria-pressed', 'true')
+  await expect(duJour).toBeVisible()
+  await expect(aVenir).toHaveCount(0)
+  if (nombre > 0) await expect(duJour.getByRole('listitem')).toHaveCount(nombre)
+  else await expect(duJour.getByText('Aucun rendez-vous ce jour-là.')).toBeVisible()
+  await duJour.getByRole('button', { name: 'Voir tous' }).click()
+  await expect(aVenir).toBeVisible()
+  await expect(duJour).toHaveCount(0)
+  sansErreur(releve)
+})
+
 test('compte démo : pas de Monitoring (entrée absente, page introuvable)', async ({ page }) => {
   await page.goto('/tableau-de-bord')
   await expect(page.getByRole('link', { name: 'Monitoring' })).toHaveCount(0)
