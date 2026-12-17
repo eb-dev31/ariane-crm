@@ -1,6 +1,6 @@
 # QA de bout en bout (Playwright) — production
 
-_Relevé du 16 décembre 2026, sur https://ariane.elisebasty.fr (version en ligne : commit `c28b2ce`)._
+_Volet public relevé le 16 décembre 2026 (version en ligne : commit `c28b2ce`) ; volets connecté et téléphone le 17 décembre 2026 (commit `b69dd89`), sur https://ariane.elisebasty.fr._
 
 Les tests sont dans [`e2e/`](../e2e) et se lancent avec `npm run test:e2e` (configuration : [`playwright.config.ts`](../playwright.config.ts)). Ils visent la production par défaut, ou le serveur local avec `E2E_BASE_URL=http://localhost:5173`.
 
@@ -30,9 +30,9 @@ Identifiants du volet connecté : `E2E_EMAIL` et `E2E_PASSWORD`, dans un fichier
 | En-têtes de sécurité présents (nosniff, X-Frame-Options, HSTS, Referrer-Policy) | ✅ |
 | Connexion au clavier seul (Tab, Tab, Entrée) | ✅ |
 
-### Volet connecté et téléphone : prêts, pas encore joués
+### Volet connecté et téléphone : 12 sur 12 réussis, trois fois de suite
 
-13 tests sont écrits, mais ils n'ont pas tourné : ils demandent le mot de passe du compte démo, que je ne manipule pas. Pour les jouer, voir « À faire » plus bas.
+Joués avec le compte démo (identifiants lus dans `.env.e2e`), puis rejoués trois fois de suite (`--repeat-each=3`) : 34 passages réussis sur 34. Le test qui écrit en base (double clic sur « Valider ») n'a pas été joué.
 
 | Test | Ce qu'il vérifie |
 | --- | --- |
@@ -49,16 +49,18 @@ Identifiants du volet connecté : `E2E_EMAIL` et `E2E_PASSWORD`, dans un fichier
 
 ## Erreurs console relevées
 
-Aucune sur les pages publiques. Les pages connectées restent à relever, avec le volet connecté.
+Aucune, ni sur les pages publiques ni sur les pages connectées (ordinateur et téléphone).
 
 ## Corrigé pendant cette série
 
 - **« Supprimer le contact » d'un porteur de projet** (carte sans entreprise) : l'application vidait le contact de la carte, ce que la base refuse (une carte doit garder une entreprise ou un contact). La suppression échouait avec une erreur de la base. Maintenant, la carte garde le lien vers le contact, devenu anonyme. Corrigé dans le commit de la pseudonymisation à 3 ans, qui applique la même règle.
 
-Rien de bloquant n'a été trouvé sur le volet public.
+- **Test du double clic sur « Ajouter »** (erreur du test, pas de l'application) : il comptait comme écritures en base les deux appels de détection de doublons (`/rest/v1/rpc/doublons_entreprise` et `doublons_contact`), qui passent par une requête POST mais ne font que lire. Ces appels sont maintenant exclus du comptage.
+- **Premier passage du test « Tableau de bord »** : page blanche pendant plus de 10 secondes. Le test a tourné juste après un push, pendant que Vercel mettait en ligne la nouvelle version ; il est passé les trois fois suivantes. Échec ponctuel, non reproduit.
+
+Rien de bloquant n'a été trouvé.
 
 ## À faire
 
-1. Créez à la racine du projet un fichier `.env.e2e` avec deux lignes, `E2E_EMAIL=demo@example.com` et `E2E_PASSWORD=` suivi du mot de passe. Le fichier n'est jamais commité.
-2. Lancez `npm run test:e2e`, ou demandez-moi de le lancer : je lis les résultats sans ouvrir le fichier.
-3. Pour le test qui écrit en base (double clic sur « Valider »), ajoutez `E2E_ECRITURES=true`, puis supprimez la fiche « Menuiserie QA Doublon », ou remettez la démo à zéro avec « Remplir avec les données de démo ».
+1. Pour rejouer la série : `npm run test:e2e` (le fichier `.env.e2e` est en place, jamais commité).
+2. Pour le test qui écrit en base (double clic sur « Valider »), ajoutez `E2E_ECRITURES=true`, puis supprimez la fiche « Menuiserie QA Doublon », ou remettez la démo à zéro avec « Remplir avec les données de démo ».

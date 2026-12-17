@@ -131,7 +131,9 @@ test('tableau de bord : double clic sur « Ajouter » = une seule analyse, « An
   const appels = appelsFonction(page, 'ajout-une-phrase')
   let ecritures = 0
   page.on('request', (r) => {
-    if (r.url().includes('/rest/v1/') && ['POST', 'PATCH', 'DELETE'].includes(r.method())) ecritures++
+    // Les appels /rest/v1/rpc/ (détection de doublons) sont des POST en lecture seule : exclus
+    const url = r.url()
+    if (url.includes('/rest/v1/') && !url.includes('/rest/v1/rpc/') && ['POST', 'PATCH', 'DELETE'].includes(r.method())) ecritures++
   })
   await page.goto('/tableau-de-bord')
   const champ = page.getByLabel('Ajouter un prospect en une phrase')
