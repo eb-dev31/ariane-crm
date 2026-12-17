@@ -254,12 +254,9 @@ function SpecTypo({ balise, role, classes, exemple }: StyleTexte) {
 const TITRES: StyleTexte[] = [
   { balise: 'H1', role: 'Titre de page (22 px sur téléphone)', classes: 'font-heading text-2xl font-bold tracking-tight md:text-3xl', exemple: 'Opportunités' },
   { balise: 'H1', role: 'Bandeau d’accueil du tableau de bord', classes: 'font-heading text-2xl font-semibold tracking-tight', exemple: 'Bonjour Camille' },
-  { balise: 'H2', role: 'Titre de bloc', classes: 'font-heading text-base font-semibold', exemple: 'À faire aujourd’hui' },
-  { balise: 'H2', role: 'Titre de fenêtre', classes: 'font-heading text-base leading-none font-medium', exemple: 'Ajouter un prospect' },
-  { balise: 'H2 · H3', role: 'Colonne du kanban, rubrique d’un bloc', classes: 'font-heading text-sm font-semibold', exemple: 'En discussion' },
-  { balise: 'H3', role: 'Nom sur une carte du kanban', classes: 'font-heading text-sm leading-snug font-semibold', exemple: 'Boulangerie Martin' },
+  { balise: 'H2', role: 'Titre de bloc et de fenêtre', classes: 'font-heading text-base font-semibold', exemple: 'À faire aujourd’hui' },
+  { balise: 'H3', role: 'Rubrique d’un bloc ou d’une fenêtre, colonne et carte du kanban', classes: 'font-heading text-sm font-semibold', exemple: 'En discussion' },
   { balise: 'H4', role: 'Sous-groupe dans une rubrique', classes: 'text-xs font-semibold text-muted-foreground', exemple: 'Sur l’entreprise' },
-  { balise: 'Chiffre', role: 'Chiffre clé', classes: 'font-heading text-xl font-semibold tracking-tight', exemple: '12 400 €' },
 ]
 
 const TEXTES: StyleTexte[] = [
@@ -268,6 +265,7 @@ const TEXTES: StyleTexte[] = [
   { balise: 'Bouton', role: 'Libellé des boutons', classes: 'text-sm font-medium', exemple: 'Ouvrir la fiche' },
   { balise: 'Petit', role: 'Dates, aides, légendes, sources', classes: 'text-xs text-muted-foreground', exemple: 'Il y a 3 jours · Source : INSEE (base Sirene)' },
   { balise: 'Étiquette', role: 'Tags, compteurs, pastilles', classes: 'text-xs font-semibold', exemple: 'Relance' },
+  { balise: 'Chiffre', role: 'Chiffre clé', classes: 'font-heading text-xl font-semibold tracking-tight', exemple: '12 400 €' },
 ]
 
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz'
@@ -646,13 +644,12 @@ export default function DesignSystem() {
             </Alerte>
           </div>
         </div>
-        <Etiquette className="mt-6">Hors encart : texte rouge sans fond</Etiquette>
+        <Etiquette className="mt-6">Hors encart : « En retard », en texte rouge sans fond</Etiquette>
         <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
           <p className="inline-flex items-center gap-1.5 text-sm text-destructive">
             <WarningIcon aria-hidden="true" size={16} />
             En retard de 2 jours
           </p>
-          <p className="text-sm text-destructive">Erreur sous un champ : « Cet email ne semble pas valide. »</p>
         </div>
       </Section>
 

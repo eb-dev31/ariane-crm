@@ -639,7 +639,7 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
 
       {/* ---- Entreprise ---- */}
       <section aria-labelledby="ajout-titre-entreprise" className="grid gap-4">
-        <h3 id="ajout-titre-entreprise" className="font-heading text-base font-semibold">
+        <h3 id="ajout-titre-entreprise" className="font-heading text-sm font-semibold">
           Entreprise
         </h3>
 
@@ -770,7 +770,7 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
 
       {/* ---- Contact ---- */}
       <section aria-labelledby="ajout-titre-contact" className="grid gap-4">
-        <h3 id="ajout-titre-contact" className="font-heading text-base font-semibold">
+        <h3 id="ajout-titre-contact" className="font-heading text-sm font-semibold">
           Contact
         </h3>
         {refusBloquant && (
@@ -944,7 +944,7 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
 
       {/* ---- Opportunité ---- */}
       <section aria-labelledby="ajout-titre-carte" className="grid gap-4">
-        <h3 id="ajout-titre-carte" className="font-heading text-base font-semibold">
+        <h3 id="ajout-titre-carte" className="font-heading text-sm font-semibold">
           Opportunité
         </h3>
         {entrepriseExistante && (
@@ -1009,7 +1009,7 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
       {/* ---- Échange ---- */}
       {p?.echange && (
         <section aria-labelledby="ajout-titre-echange" className="grid gap-4">
-          <h3 id="ajout-titre-echange" className="font-heading text-base font-semibold">
+          <h3 id="ajout-titre-echange" className="font-heading text-sm font-semibold">
             Échange
           </h3>
           <div className="flex min-h-10 items-center gap-3">
@@ -1084,7 +1084,7 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
 
       {/* ---- Prochaine action ---- */}
       <section aria-labelledby="ajout-titre-action" className="grid gap-4">
-        <h3 id="ajout-titre-action" className="font-heading text-base font-semibold">
+        <h3 id="ajout-titre-action" className="font-heading text-sm font-semibold">
           Prochaine action
         </h3>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -1139,7 +1139,7 @@ function Formulaire({ phrase, proposition: p, message, onAnnuler, onEnregistree 
 
       {/* ---- À savoir ---- */}
       <section aria-labelledby="ajout-titre-notes" className="grid gap-3">
-        <h3 id="ajout-titre-notes" className="font-heading text-base font-semibold">
+        <h3 id="ajout-titre-notes" className="font-heading text-sm font-semibold">
           À savoir
         </h3>
         {notes.length === 0 && <p className="text-sm text-muted-foreground">Aucune note.</p>}
