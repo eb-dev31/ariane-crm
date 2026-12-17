@@ -90,24 +90,50 @@ export interface RendezVous {
   opportunite: OpportuniteDetaillee
 }
 
+/**
+ * Rendez-vous à venir (visio, sur place, appel datés dans le futur), du plus proche au plus lointain.
+ * nombre : 3 sur le tableau de bord, tous sur la page Rendez-vous (Infinity).
+ */
 export function prochainsRendezVous(
   echanges: Echange[],
   opportunites: OpportuniteDetaillee[],
   maintenant: Date,
   nombre = 3,
 ): RendezVous[] {
-  return echanges
+  const futurs = echanges
     .filter((e) => TYPES_RENDEZ_VOUS.includes(e.type) && temps(e.date) > maintenant.getTime())
     .sort((a, b) => temps(a.date) - temps(b.date))
+  return avecCarte(futurs, opportunites).slice(0, nombre)
+}
+
+/** Rendez-vous passés des derniers jours (30 par défaut), du plus récent au plus ancien */
+export function rendezVousPasses(
+  echanges: Echange[],
+  opportunites: OpportuniteDetaillee[],
+  maintenant: Date,
+  jours = 30,
+): RendezVous[] {
+  const fin = maintenant.getTime()
+  const debut = fin - jours * UN_JOUR
+  const passes = echanges
+    .filter((e) => TYPES_RENDEZ_VOUS.includes(e.type) && temps(e.date) <= fin && temps(e.date) >= debut)
+    .sort((a, b) => temps(b.date) - temps(a.date))
+  return avecCarte(passes, opportunites)
+}
+
+/** Associe chaque échange à sa carte (pour le nom et le lien vers la fiche) ; sans carte trouvée, il est écarté */
+function avecCarte(echanges: Echange[], opportunites: OpportuniteDetaillee[]): RendezVous[] {
+  return echanges
     .map((echange) => ({
       echange,
-      // La carte de l'échange, ou à défaut celle de son entreprise
-      opportunite:
-        opportunites.find((o) => o.id === echange.opportunite_id) ??
-        (echange.opportunite_id ? undefined : opportunites.find((o) => o.entreprise_id === echange.entreprise_id)),
+      // La carte de l'échange, ou à défaut celle de son entreprise, ou celle de son contact (porteur de projet)
+      opportunite: echange.opportunite_id
+        ? opportunites.find((o) => o.id === echange.opportunite_id)
+        : echange.entreprise_id
+          ? opportunites.find((o) => o.entreprise_id === echange.entreprise_id)
+          : opportunites.find((o) => !o.entreprise_id && o.contact_id === echange.contact_id),
     }))
     .filter((x): x is RendezVous => !!x.opportunite)
-    .slice(0, nombre)
 }
 
 /* ---------- Pistes en attente ---------- */

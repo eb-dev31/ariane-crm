@@ -1,16 +1,10 @@
 import { Link } from 'react-router'
-import { CaretRightIcon, MapPinIcon, PhoneIcon, VideoCameraIcon, type Icon } from '@phosphor-icons/react'
+import { CaretRightIcon } from '@phosphor-icons/react'
 
 import Bloc from '@/components/commun/Bloc'
+import { MODES_RENDEZ_VOUS as MODES } from '@/components/commun/ModesRendezVous'
 import { jourSemaineEtHeure } from '@/lib/dates'
 import type { RendezVous } from '@/lib/tableau-de-bord'
-import type { TypeEchange } from '@/types/database'
-
-const MODES: Partial<Record<TypeEchange, { libelle: string; icone: Icon }>> = {
-  visio: { libelle: 'Visio', icone: VideoCameraIcon },
-  rdv_sur_place: { libelle: 'Sur place', icone: MapPinIcon },
-  appel: { libelle: 'Téléphone', icone: PhoneIcon },
-}
 
 /** Les 3 prochains rendez-vous (échanges datés dans le futur), en violet pâle neutre : la couleur est réservée aux tâches */
 export default function ProchainsRendezVous({ rendezVous }: { rendezVous: RendezVous[] }) {

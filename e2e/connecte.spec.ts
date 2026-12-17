@@ -51,6 +51,59 @@ test('navigation : chaque entrée du menu se charge sans erreur', async ({ page 
   sansErreur(releve)
 })
 
+test('prospects : liste, recherche, tri par score, ouverture d’une fiche', async ({ page }) => {
+  const releve = releverErreurs(page)
+  await page.goto('/prospects')
+  const tableau = page.getByRole('table')
+  await expect(tableau.getByRole('columnheader', { name: 'Contact principal' })).toBeVisible()
+  const lignes = tableau.locator('tbody tr')
+  await expect(lignes.first()).toBeVisible()
+  const total = await lignes.count()
+  // Recherche par le nom de la première ligne : au moins elle, jamais plus que le total
+  const nom = (await lignes.first().getByRole('link').innerText()).trim()
+  const recherche = page.getByLabel('Rechercher par nom')
+  await recherche.fill(nom)
+  await expect(lignes.first().getByRole('link')).toHaveText(nom)
+  expect(await lignes.count()).toBeLessThanOrEqual(total)
+  // Aucun résultat : message clair
+  await recherche.fill('zzz-aucun-prospect')
+  await expect(page.locator('section[aria-labelledby="liste-prospects"]').getByText(/Aucun prospect ne correspond/)).toBeVisible()
+  await recherche.fill('')
+  await expect(lignes).toHaveCount(total)
+  // Tri par score : scores décroissants (les lignes sans score en dernier)
+  await page.getByLabel('Trier par').click()
+  await page.getByRole('option', { name: 'Score' }).click()
+  const scores = (await tableau.locator('tbody tr td:nth-child(5)').allInnerTexts()).map((t) => parseInt(t) || -1)
+  expect(scores).toEqual([...scores].sort((a, b) => b - a))
+  // Clic sur une ligne : la fiche
+  await lignes.first().getByRole('link').click()
+  await expect(page).toHaveURL(/\/prospects\/(contact\/)?[0-9a-f-]{36}$/)
+  sansErreur(releve)
+})
+
+test('rendez-vous : à venir par jour, passés repliés, lien « Agenda » du tableau de bord', async ({ page }) => {
+  const releve = releverErreurs(page)
+  await page.goto('/tableau-de-bord')
+  await page.getByRole('link', { name: 'Agenda' }).click()
+  await expect(page).toHaveURL(/\/rendez-vous$/)
+  const aVenir = page.locator('section[aria-labelledby="rendez-vous-a-venir"]')
+  await expect(aVenir.getByRole('heading', { name: 'À venir' })).toBeVisible()
+  // Des rendez-vous groupés par jour (titre de jour + liste), ou le message vide
+  const jours = aVenir.locator('section')
+  if ((await jours.count()) > 0) {
+    await expect(jours.first().getByRole('heading')).toBeVisible()
+    await expect(jours.first().getByRole('listitem').first().getByRole('link')).toBeVisible()
+  } else {
+    await expect(aVenir.getByText('Aucun rendez-vous prévu')).toBeVisible()
+  }
+  // Rendez-vous passés : repliés, puis ouverts au clic
+  const passes = page.locator('details')
+  await expect(passes).not.toHaveAttribute('open')
+  await passes.getByText('Rendez-vous passés').click()
+  await expect(passes).toHaveAttribute('open')
+  sansErreur(releve)
+})
+
 test('compte démo : pas de Monitoring (entrée absente, page introuvable)', async ({ page }) => {
   await page.goto('/tableau-de-bord')
   await expect(page.getByRole('link', { name: 'Monitoring' })).toHaveCount(0)
