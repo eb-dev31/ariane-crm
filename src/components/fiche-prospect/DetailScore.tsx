@@ -162,7 +162,7 @@ function LigneCritere({ ligne }: { ligne: LigneDetailScore }) {
  * (sur 40), chacune remplie selon ses points. Dessous : « Profil 42 / 60 · Échanges 10 / 40 ».
  * echanges null : pas de carte, donc pas de signaux à cocher.
  */
-function BarreDeuxParties({ profil, echanges }: { profil: number; echanges: number | null }) {
+export function BarreDeuxParties({ profil, echanges }: { profil: number; echanges: number | null }) {
   return (
     <>
       <div aria-hidden="true" className="flex h-1.5 gap-1">

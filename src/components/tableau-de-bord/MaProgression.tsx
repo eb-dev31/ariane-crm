@@ -8,7 +8,7 @@ interface MaProgressionProps {
 }
 
 /** Barre de progression en dégradé violet → rose ; l’information est portée par le texte */
-function Barre({ valeur, max }: { valeur: number; max: number }) {
+export function Barre({ valeur, max }: { valeur: number; max: number }) {
   const part = max > 0 ? Math.min(valeur / max, 1) * 100 : 0
   return (
     <div aria-hidden="true" className="mt-2 h-2.5 overflow-hidden rounded-full bg-secondary">

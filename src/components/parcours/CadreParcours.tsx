@@ -13,7 +13,7 @@ export const NOMBRE_ETAPES = ETAPES.length
  * Progression : « Étape 2 sur 4 · Clients idéaux » centré au-dessus d'une barre en dégradé violet → rose.
  * Le texte porte l'information, la barre est décorative.
  */
-function Progression({ etape }: { etape: number }) {
+export function Progression({ etape }: { etape: number }) {
   return (
     <div>
       <p className="text-center text-sm text-muted-foreground">
