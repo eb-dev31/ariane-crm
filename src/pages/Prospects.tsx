@@ -11,11 +11,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { tables } from '@/data/memoire'
 import { useAjoutProspect } from '@/hooks/useAjoutProspect'
 import { useChargement } from '@/hooks/useChargement'
-import { useOpportunites } from '@/hooks/useOpportunites'
-import { useTable } from '@/hooks/useTable'
+import { useLignesProspects } from '@/hooks/useProspects'
 import { COULEURS_ETAPE } from '@/lib/couleurs'
 import { jourCourt, jourISO } from '@/lib/dates'
-import { filtrerEtTrier, lignesProspects, type LigneProspect, type TriProspects } from '@/lib/prospects'
+import { filtrerEtTrier, type LigneProspect, type TriProspects } from '@/lib/prospects'
 import { cn } from '@/lib/utils'
 import type { Etape } from '@/types/database'
 import { LIBELLES_ETAPE } from '@/types/libelles'
@@ -45,19 +44,11 @@ const echange = (l: LigneProspect) => (l.dernierEchange ? jourCourt(jourISO(new 
  */
 export default function Prospects() {
   const chargement = useChargement(tables.entreprises, tables.contacts, tables.postes, tables.opportunites, tables.echanges)
-  const { opportunites } = useOpportunites()
-  const entreprises = useTable(tables.entreprises)
-  const contacts = useTable(tables.contacts)
-  const postes = useTable(tables.postes)
-  const echanges = useTable(tables.echanges)
+  const toutes = useLignesProspects()
   const ajouter = useAjoutProspect()
   const [recherche, setRecherche] = useState('')
   const [tri, setTri] = useState<TriProspects>('nom')
 
-  const toutes = useMemo(
-    () => lignesProspects(entreprises, contacts, postes, opportunites, echanges),
-    [entreprises, contacts, postes, opportunites, echanges],
-  )
   const lignes = useMemo(() => filtrerEtTrier(toutes, recherche, tri), [toutes, recherche, tri])
 
   const entete = <EnTetePage titre="Prospects" description="Toutes vos entreprises et vos porteurs de projet." />

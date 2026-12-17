@@ -135,7 +135,7 @@ export default function TableauDeBord() {
           />
         </div>
         <div className="flex min-w-0 flex-col gap-6">
-          <ProchainsRendezVous rendezVous={prochainsRendezVous(echanges, opportunites, aujourdHui)} />
+          <ProchainsRendezVous rendezVous={prochainsRendezVous(echanges, opportunites, aujourdHui)} onAnnonce={setAnnonce} />
           <PistesEnAttente pistes={pistes} delaiJours={profil.delai_relance} onAjouter={ajouterPiste} />
         </div>
       </div>

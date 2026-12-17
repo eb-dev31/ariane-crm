@@ -47,6 +47,7 @@ import { evaluerOpportunite } from '@/lib/score'
 import type { Etape, StatutAction } from '@/types/database'
 import type { ContactFiche } from '@/types/vues'
 import { LIBELLES_ETAPE } from '@/types/libelles'
+import DialoguePlanifierRendezVous from '@/components/commun/DialoguePlanifierRendezVous'
 
 /** D'où vient-on ? Le fil d'Ariane remonte vers les opportunités si on vient du kanban, sinon vers les prospects */
 function useParent() {
@@ -89,6 +90,7 @@ export default function FicheProspect({ genre }: { genre: CibleFiche['genre'] })
   const [entrepriseEditee, setEntrepriseEditee] = useState(false)
   const [montantEdite, setMontantEdite] = useState(false)
   const [annonce, setAnnonce] = useState('')
+  const [planification, setPlanification] = useState(false)
   const [relanceOuverte, setRelanceOuverte] = useState(false)
   // Action tout juste annulée : message « Action annulée · Annuler » pendant quelques secondes
   const [annulation, setAnnulation] = useState<{ id: string; statut: StatutAction } | null>(null)
@@ -205,6 +207,13 @@ export default function FicheProspect({ genre }: { genre: CibleFiche['genre'] })
               })
               setAnnonce('Échange ajouté en haut de l’historique.')
             }}
+            onPlanifier={() => setPlanification(true)}
+          />
+          <DialoguePlanifierRendezVous
+            ouvert={planification}
+            onFermer={() => setPlanification(false)}
+            prospectId={entreprise?.id ?? contactSeul?.id}
+            onPlanifie={setAnnonce}
           />
         </div>
         <BlocEntreprise entreprise={entreprise} onModifier={() => setEntrepriseEditee(true)}>

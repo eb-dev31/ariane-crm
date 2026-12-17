@@ -63,6 +63,8 @@ interface HistoriqueProps {
   aVenir: Echange[]
   aujourdHui: Date
   onAjouter: (echange: { type: TypeEchange; texte: string; contact_id: string | null }) => void
+  /** Ouvre la fenêtre « Planifier un rendez-vous » */
+  onPlanifier: () => void
 }
 
 /** Saisie d'un échange (phase 1 : le texte est enregistré tel quel ; étape 5 : l'IA en tire type, date, contact et résumé) */
@@ -141,7 +143,7 @@ function SaisieEchange({ contacts, onAjouter }: Pick<HistoriqueProps, 'contacts'
 }
 
 /** Historique des échanges : saisie, onglets, ligne de temps verticale (le plus récent en haut) */
-export default function Historique({ opportuniteId, contacts, elements, aVenir, aujourdHui, onAjouter }: HistoriqueProps) {
+export default function Historique({ opportuniteId, contacts, elements, aVenir, aujourdHui, onAjouter, onPlanifier }: HistoriqueProps) {
   const [onglet, setOnglet] = useState<Onglet>('tous')
   const [toutVoir, setToutVoir] = useState(false)
 
@@ -157,10 +159,18 @@ export default function Historique({ opportuniteId, contacts, elements, aVenir, 
       id="bloc-historique"
       titre="Historique des échanges"
       aDroite={
-        <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold">
-          {elements.length}
-          <span className="sr-only"> élément{elements.length > 1 ? 's' : ''}</span>
-        </span>
+        <div className="flex items-center gap-3">
+          {/* Un rendez-vous à venir ne se saisit pas dans l'historique (le passé) : il se planifie */}
+          {opportuniteId && (
+            <Button size="sm" variant="outline" onClick={onPlanifier}>
+              Planifier un rendez-vous
+            </Button>
+          )}
+          <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-semibold">
+            {elements.length}
+            <span className="sr-only"> élément{elements.length > 1 ? 's' : ''}</span>
+          </span>
+        </div>
       }
     >
       {aVenir.length > 0 && (

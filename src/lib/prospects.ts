@@ -21,6 +21,12 @@ export interface LigneProspect {
   /** Date du dernier échange passé (horodatage) */
   dernierEchange: string | null
   lien: string
+  /** Pour rattacher un nouvel échange (rendez-vous planifié) : entreprise, carte en cours, contacts possibles */
+  entrepriseId: string | null
+  opportuniteId: string | null
+  contacts: { id: string; nom: string }[]
+  /** Contact principal de la carte en cours, sinon le premier contact */
+  contactParDefautId: string | null
 }
 
 export type TriProspects = 'nom' | 'score' | 'dernier_echange'
@@ -64,6 +70,10 @@ export function lignesProspects(
     const idsCartes = new Set(cartes.map((c) => c.id))
     const posteActif = postes.find((p) => p.entreprise_id === e.id && p.statut === 'actif' && actifs.has(p.contact_id))
     const contact = carte?.contactPrincipal ?? (posteActif ? actifs.get(posteActif.contact_id) : undefined)
+    const sesContacts = postes
+      .filter((p) => p.entreprise_id === e.id && p.statut === 'actif' && actifs.has(p.contact_id))
+      .map((p) => actifs.get(p.contact_id)!)
+      .map((c) => ({ id: c.id, nom: nomContact(c) }))
     lignes.push({
       id: e.id,
       nom: e.nom,
@@ -82,6 +92,10 @@ export function lignesProspects(
         t,
       ),
       lien: `/prospects/${e.id}`,
+      entrepriseId: e.id,
+      opportuniteId: carte?.id ?? null,
+      contacts: sesContacts,
+      contactParDefautId: contact?.id ?? sesContacts[0]?.id ?? null,
     })
   }
 
@@ -106,6 +120,10 @@ export function lignesProspects(
         t,
       ),
       lien: `/prospects/contact/${c.id}`,
+      entrepriseId: null,
+      opportuniteId: carte?.id ?? null,
+      contacts: [{ id: c.id, nom: nomContact(c) }],
+      contactParDefautId: c.id,
     })
   }
   return lignes

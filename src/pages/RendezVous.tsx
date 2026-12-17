@@ -1,8 +1,10 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { CaretRightIcon } from '@phosphor-icons/react'
 
 import Bloc from '@/components/commun/Bloc'
+import DialoguePlanifierRendezVous from '@/components/commun/DialoguePlanifierRendezVous'
+import { Button } from '@/components/ui/button'
 import EnTetePage from '@/components/commun/EnTetePage'
 import { MODES_RENDEZ_VOUS } from '@/components/commun/ModesRendezVous'
 import { tables } from '@/data/memoire'
@@ -32,18 +34,20 @@ function parJour(liste: RendezVous[]): [jour: string, RendezVous[]][] {
 }
 
 /** Un rendez-vous : heure, mode, entreprise (lien vers la fiche), contact et objet */
-function LigneRendezVous({ rendezVous, contacts, avecDate = false }: { rendezVous: RendezVous; contacts: Contact[]; avecDate?: boolean }) {
+function LigneRendezVous({ rendezVous, contacts }: { rendezVous: RendezVous; contacts: Contact[] }) {
   const { echange, opportunite } = rendezVous
   const mode = MODES_RENDEZ_VOUS[echange.type]
   const Icone = mode?.icone
   const contact = contacts.find((c) => c.id === echange.contact_id && !c.pseudonymise_le) ?? opportunite.contactPrincipal
   return (
     <li className="flex gap-3 rounded-carte border-l-4 border-l-violet/30 bg-background p-3">
+      {/* Largeur fixe : les noms restent alignés d'une ligne à l'autre */}
       <time
         dateTime={echange.date}
-        className="h-fit shrink-0 rounded-full bg-violet-pastel px-2.5 py-0.5 text-xs font-semibold text-violet-texte tabular-nums"
+        className="flex h-fit w-24 shrink-0 flex-col items-center rounded-carte bg-violet-pastel px-2 py-1.5 text-center text-xs text-violet-texte tabular-nums"
       >
-        {avecDate ? `${dateCourte(new Date(echange.date)).replace(/ \d{4}$/, '')} · ${heure(echange.date)}` : heure(echange.date)}
+        <span>{dateCourte(new Date(echange.date)).replace(/ \d{4}$/, '')}</span>
+        <span className="font-semibold">{heure(echange.date)}</span>
       </time>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -73,11 +77,19 @@ export default function RendezVousPage() {
   const echanges = useTable(tables.echanges)
   const contacts = useTable(tables.contacts)
   const maintenant = useAujourdhui()
+  const [planification, setPlanification] = useState(false)
+  const [annonce, setAnnonce] = useState('')
 
   const aVenir = useMemo(() => prochainsRendezVous(echanges, opportunites, maintenant, Infinity), [echanges, opportunites, maintenant])
   const passes = useMemo(() => rendezVousPasses(echanges, opportunites, maintenant), [echanges, opportunites, maintenant])
 
-  const entete = <EnTetePage titre="Rendez-vous" description="Vos rendez-vous à venir avec vos prospects." />
+  const entete = (
+    <EnTetePage titre="Rendez-vous" description="Vos rendez-vous à venir avec vos prospects.">
+      <Button size="sm" className="font-semibold" onClick={() => setPlanification(true)}>
+        Planifier un rendez-vous
+      </Button>
+    </EnTetePage>
+  )
 
   if (chargement === 'chargement' && echanges.length === 0) {
     return (
@@ -93,6 +105,10 @@ export default function RendezVousPage() {
   return (
     <>
       {entete}
+      <DialoguePlanifierRendezVous ouvert={planification} onFermer={() => setPlanification(false)} onPlanifie={setAnnonce} />
+      <p role="status" className="sr-only">
+        {annonce}
+      </p>
       <div className="flex flex-col gap-6">
         <Bloc id="rendez-vous-a-venir" titre="À venir">
           {aVenir.length === 0 ? (
@@ -130,7 +146,7 @@ export default function RendezVousPage() {
             ) : (
               <ul className="flex flex-col gap-2">
                 {passes.map((r) => (
-                  <LigneRendezVous key={r.echange.id} rendezVous={r} contacts={contacts} avecDate />
+                  <LigneRendezVous key={r.echange.id} rendezVous={r} contacts={contacts} />
                 ))}
               </ul>
             )}

@@ -1,13 +1,23 @@
 import { Link } from 'react-router'
+import { useState } from 'react'
 import { CaretRightIcon } from '@phosphor-icons/react'
 
 import Bloc from '@/components/commun/Bloc'
+import DialoguePlanifierRendezVous from '@/components/commun/DialoguePlanifierRendezVous'
+import { Button } from '@/components/ui/button'
 import { MODES_RENDEZ_VOUS as MODES } from '@/components/commun/ModesRendezVous'
 import { jourSemaineEtHeure } from '@/lib/dates'
 import type { RendezVous } from '@/lib/tableau-de-bord'
 
 /** Les 3 prochains rendez-vous (échanges datés dans le futur), en violet pâle neutre : la couleur est réservée aux tâches */
-export default function ProchainsRendezVous({ rendezVous }: { rendezVous: RendezVous[] }) {
+export default function ProchainsRendezVous({
+  rendezVous,
+  onAnnonce,
+}: {
+  rendezVous: RendezVous[]
+  onAnnonce: (texte: string) => void
+}) {
+  const [planification, setPlanification] = useState(false)
   return (
     <Bloc
       id="bloc-rendez-vous"
@@ -60,6 +70,10 @@ export default function ProchainsRendezVous({ rendezVous }: { rendezVous: Rendez
           })}
         </ul>
       )}
+      <Button size="sm" variant="pointille" className="mt-3 h-10 w-full" onClick={() => setPlanification(true)}>
+        <span aria-hidden="true">+</span> Planifier un rendez-vous
+      </Button>
+      <DialoguePlanifierRendezVous ouvert={planification} onFermer={() => setPlanification(false)} onPlanifie={onAnnonce} />
     </Bloc>
   )
 }
